@@ -1,0 +1,56 @@
+"""Copy the curated phase 1 results from outputs/ into the repo's results/ folder.
+
+results/ holds only finished tables (CSV), charts (PNG), and small JSON summaries, a few MB in total, plus
+CHECKSUMS.sha256 and SOURCES.json, which tie each file to the outputs and frozen inputs it came from. The results
+notebook reads only this folder.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+
+from common import OUTPUT_DIR, PROJECT_DIR, sha256, write_json
+
+RESULTS_DIR = PROJECT_DIR / "results"
+SELECTED = {
+    "build": ["station_assignments.csv", "build_report.json"],
+    "analysis": ["estimates.csv", "event_study.csv", "event_study_year_over_year.csv", "coverage_by_period.csv",
+                 "monthly_by_zone.csv", "results.json", "event_study.png", "monthly_index.png", "sensitivity.png",
+                 "omny_share.png"],
+    "benchmarks": ["annual_comparison.csv", "zone_annual_comparison.csv", "monthly_ratio_to_daily_ridership.csv",
+                   "published_zone_figures.csv", "station_name_crosswalk.csv", "benchmark_report.json"],
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--outputs", type=Path, default=OUTPUT_DIR)
+    args = parser.parse_args()
+    RESULTS_DIR.mkdir(exist_ok=True)
+    sources, checksums = {}, []
+    for step, names in SELECTED.items():
+        manifest_name = {"build": "build_manifest.json", "analysis": "analysis_manifest.json",
+                         "benchmarks": "benchmark_manifest.json"}[step]
+        manifest = json.loads((args.outputs / step / manifest_name).read_text())
+        sources[step] = {"manifest": manifest_name, "manifest_sha256": sha256(args.outputs / step / manifest_name),
+                         "inputs_sha256": manifest.get("inputs_sha256")}
+        for name in names:
+            source = args.outputs / step / name
+            if name in manifest.get("outputs_sha256", {}) and sha256(source) != manifest["outputs_sha256"][name]:
+                raise ValueError(f"{source} does not match {manifest_name}")
+            target = RESULTS_DIR / name
+            shutil.copyfile(source, target)
+            checksums.append(f"{sha256(target)}  {target.name}")
+    write_json(RESULTS_DIR / "SOURCES.json", {
+        "published_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "steps": sources})
+    (RESULTS_DIR / "CHECKSUMS.sha256").write_text("\n".join(sorted(checksums, key=lambda l: l.split()[1])) + "\n")
+    total = sum(p.stat().st_size for p in RESULTS_DIR.iterdir())
+    print(f"Published {len(checksums)} files to {RESULTS_DIR} ({total / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    main()
