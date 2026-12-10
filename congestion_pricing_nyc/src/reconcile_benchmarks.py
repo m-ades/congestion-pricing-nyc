@@ -34,12 +34,20 @@ FUZZY_CUTOFF = 0.6
 # Published figures about subway ridership and the zone, with what each one measures. Sources were read on
 # 2026-12-10. "comparable" says whether this project's station-entry measure can be set
 # beside the figure directly.
+REPORT = ("MTA Bridges and Tunnels, Congestion Relief Zone Tolling First Evaluation Report (January 2026; "
+          "mta.info/document/195631; archived in data/benchmarks/)")
 PUBLISHED = [
-    {"source": "Governor Hochul, 'Less Traffic, Better Transit', January 5, 2026 (governor.ny.gov)",
-     "figure": "+9%", "measure": "subway trips entering the zone, 'according to MTA data'",
-     "period": "not stated", "comparable": "partly",
-     "note": "No period, day types, or method given. The release links the MTA first-year report "
-             "(mta.info/document/195631), which this project could not download."},
+    {"source": REPORT + ", p. 41 and Table 4-3", "figure": "+9%",
+     "measure": "average daily subway trips into the CRZ, from origin-destination estimates (trips ending in the zone)",
+     "period": "January 5 to September 30, 2025 vs. the same period of 2024 (January 1 to 4 excluded in all years)",
+     "comparable": "no",
+     "note": "Destination-based, not entries at zone stations. Table 4-3 gives the same measure for earlier years: "
+             "+17% (2022 to 2023) and +2% (2023 to 2024); the report says 2025 continues the pre-toll trend. "
+             "Compare in the OD extension. The governor's January 5, 2026 release repeats the +9% without a period."},
+    {"source": REPORT + ", Table 4-4", "figure": "2,692,621; 3,120,286; 3,192,829; 3,477,379 (+8.9% in 2025)",
+     "measure": "systemwide average daily subway ridership, from MTA Daily Ridership and Traffic",
+     "period": "January to September of 2022, 2023, 2024, and 2025", "comparable": "yes",
+     "note": "Recomputed from the frozen daily ridership file; see report_table_4_4_check in benchmark_report.json."},
     {"source": "PCAC, 'Ridership Returns: Mapping Post-Congestion Pricing Ridership Trends' (pcac.org)",
      "figure": "+7.1% (20,182,143 more rides)", "measure": "total rides to the CRZ, from origin-destination estimates",
      "period": "2025 vs. 2024", "comparable": "no",
@@ -60,6 +68,8 @@ PUBLISHED = [
                 "employees; includes a systemwide adjustment not allocated to stations",
      "period": "calendar years", "comparable": "yes", "note": "See the annual and station-level comparison."},
 ]
+# Table 4-4 of the first evaluation report: average daily subway ridership, January to September.
+REPORT_TABLE_4_4 = {2022: 2_692_621, 2023: 3_120_286, 2024: 3_192_829, 2025: 3_477_379}
 
 ABBREVIATIONS = [
     (r"\bavenues?\b", "av"), (r"\baves?\b", "av"), (r"\bavs\b", "avs"), (r"\bstreets?\b", "st"),
@@ -245,6 +255,17 @@ def main() -> None:
                 "median_station_ratio": float((group[f"ours_{year}"] / group[f"official_{year}"]).median())})
     zone_summary = pd.DataFrame(zone_summary)
 
+    # Recompute the report's Table 4-4 subway row from the frozen daily file (two candidate start days).
+    table_4_4 = []
+    for year, published in REPORT_TABLE_4_4.items():
+        for start_day in (1, 5):
+            window = (daily.date >= f"{year}-01-{start_day:02d}") & (daily.date <= f"{year}-09-30")
+            mine = (day.date >= f"{year}-01-{start_day:02d}") & (day.date <= f"{year}-09-30")
+            recomputed = float(daily.loc[window, "mta_daily_subway"].mean())
+            table_4_4.append({"year": year, "window_start": f"{year}-01-{start_day:02d}", "published": published,
+                              "daily_ridership_recomputed": recomputed, "gap": recomputed - published,
+                              "hourly_entries_average": float(day.loc[mine].groupby("date").entries.sum().mean())})
+
     # 3. Published zone figures, with this project's nearest descriptive analogs.
     inside = day[day.zone == "inside"]
     pre = inside[(inside.date >= "2024-01-05") & (inside.date < "2025-01-05") & ~((inside.date.dt.month == 2) &
@@ -292,6 +313,7 @@ def main() -> None:
                                                               set(xwalk.station_complex_id.dropna()))},
         "zone_annual": zone_summary.to_dict(orient="records"),
         "descriptive_analogs": analogs,
+        "report_table_4_4_check": table_4_4,
     }
     write_json(args.out / "benchmark_report.json", report)
     write_json(args.out / "benchmark_manifest.json", {

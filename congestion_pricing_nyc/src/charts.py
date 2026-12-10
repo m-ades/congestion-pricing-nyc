@@ -36,7 +36,15 @@ plt.rcParams.update({
     "axes.facecolor": SURFACE, "legend.frameon": False, "axes.titlesize": 11, "axes.titleweight": "bold",
     "axes.titlelocation": "left", "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round",
 })
-PCT = FuncFormatter(lambda v, _: f"{v:+.0%}" if v else "0%")
+def _signed_pct(value: float, _=None) -> str:
+    """Signed percent for axis ticks, with one decimal only when the tick needs it (+2.5%, +10%)."""
+    if abs(value) < 1e-12:
+        return "0%"
+    text = f"{value * 100:+.1f}"
+    return (text[:-2] if text.endswith(".0") else text) + "%"
+
+
+PCT = FuncFormatter(_signed_pct)
 MARKER = {"marker": "o", "markersize": 6, "markeredgecolor": SURFACE, "markeredgewidth": 1.2}
 
 
@@ -60,7 +68,10 @@ def _end_labels(ax, ends: list[tuple], fmt) -> None:
                     color=INK, fontsize=8)
 
 
-def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path) -> None:
+def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path,
+                title: str = "Subway entries inside the Congestion Relief Zone compared with outside, by quarter",
+                note: str = "") -> None:
+    yoy = yoy[yoy.comparison == "same season, before the toll"] if "comparison" in yoy else yoy
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     ax.axhline(0, color=AXIS, linewidth=0.8, zorder=1)
     ax.axvline(-0.5, color=INK_2, linewidth=0.8, zorder=1)
@@ -80,17 +91,21 @@ def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path) -> None:
                 yerr=[yoy.relative_change - yoy.ci95_low, yoy.ci95_high - yoy.relative_change],
                 fmt="none", ecolor=OUTSIDE, elinewidth=1.4, capsize=0, zorder=2)
     ax.plot(shifted, yoy.relative_change, linestyle="none", color=OUTSIDE, zorder=3,
-            label="Post quarter vs. same quarter a year earlier", **{**MARKER, "marker": "D", "markersize": 5.5})
+            label="Post quarter vs. same season before the toll", **{**MARKER, "marker": "D", "markersize": 5.5})
     ax.yaxis.set_major_formatter(PCT)
     ax.set_xticks(list(events.quarter))
-    ax.set_xticklabels([f"{q:+d}" if q else "0" for q in events.quarter])
+    partial = events.get("partial", pd.Series(False, index=events.index)).astype(bool)
+    ax.set_xticklabels([(f"{q:+d}" if q else "0") + ("*" if p else "") for q, p in zip(events.quarter, partial)])
+    if partial.any():
+        last = events[partial].iloc[-1]
+        note = f"* Partial quarter: {last.start} to {last.end}. " + note
     ax.set_xlabel("Quarter relative to the toll start (quarter -1 = Oct 5, 2024 to Jan 4, 2025, the reference)")
     ax.set_ylabel("Relative change in average station-day entries")
-    ax.set_title("Subway entries inside the Congestion Relief Zone compared with outside, by quarter", pad=26)
+    ax.set_title(title, pad=26)
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=8, borderaxespad=0.2)
-    _finish(fig, ax, path, "PPML with station-complex and date fixed effects. Bars: 95% intervals, two-way "
-                           "clustered by complex and date, conditional on one treated zone. Source: MTA Subway "
-                           "Hourly Ridership (data.ny.gov).")
+    _finish(fig, ax, path, note + "PPML with station-complex and date fixed effects. Bars: 95% intervals, two-way "
+                                  "clustered by complex and date, conditional on one treated zone. Source: MTA "
+                                  "Subway Hourly Ridership (data.ny.gov).")
 
 
 def monthly_index(monthly: pd.DataFrame, path: Path) -> None:
@@ -171,3 +186,8 @@ def draw_all(out: Path, tables: dict[str, pd.DataFrame]) -> None:
     monthly_index(tables["monthly_by_zone.csv"], out / "monthly_index.png")
     sensitivity(tables["estimates.csv"], out / "sensitivity.png")
     omny_share(tables["monthly_by_zone.csv"], out / "omny_share.png")
+    if "event_study_extended.csv" in tables:
+        event_study(tables["event_study_extended.csv"], tables["event_study_extended_comparisons.csv"],
+                    out / "event_study_extended.png",
+                    title="Secondary: the quarterly comparison extended into the second toll year",
+                    note="Secondary analysis; the primary result covers quarters 0 to +3. ")

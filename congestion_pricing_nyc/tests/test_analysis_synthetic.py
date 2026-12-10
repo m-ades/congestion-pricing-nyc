@@ -18,7 +18,7 @@ EFFECT = 0.08
 
 def make_build(folder: Path, effect=EFFECT, seed=3, stations=60, inside=15):
     rng = np.random.default_rng(seed)
-    dates = pd.date_range("2022-01-01", "2026-01-04", freq="D")
+    dates = pd.date_range("2022-01-01", "2026-12-02", freq="D")
     ids = [str(i) for i in range(1, stations + 1)]
     size = np.exp(rng.normal(8, 0.8, stations))
     day_effect = np.exp(0.15 * np.sin(np.arange(len(dates)) * 2 * np.pi / 7) + rng.normal(0, 0.05, len(dates)))
@@ -96,7 +96,8 @@ def test_command_line_run_writes_every_output(build, tmp_path):
                    check=True, capture_output=True, text=True)
     expected = {"estimates.csv", "event_study.csv", "event_study_year_over_year.csv", "coverage_by_period.csv",
                 "monthly_by_zone.csv", "results.json", "analysis_manifest.json", "event_study.png",
-                "monthly_index.png", "sensitivity.png", "omny_share.png"}
+                "monthly_index.png", "sensitivity.png", "omny_share.png", "secondary_estimates.csv",
+                "event_study_extended.csv", "event_study_extended_comparisons.csv", "event_study_extended.png"}
     assert expected <= {p.name for p in out.iterdir()}
     results = json.loads((out / "results.json").read_text())
     assert abs(results["primary"]["relative_change"] - EFFECT) < 0.01
@@ -109,3 +110,24 @@ def test_fallback_variance_is_positive_and_labeled(build):
     for result in ae.sensitivity(panel, ae.period_sample(panel, ae.TOLL_START)):
         assert result["se"] > 0 and np.isfinite(result["se"])
         assert result["variance_method"].startswith(("two-way", "conservative"))
+
+
+def test_secondary_windows_match_calendar_days_and_recover_the_effect(build):
+    panel, _, _ = ae.load_panel(build)
+    rows, last = ae.secondary(panel)
+    assert last.isoformat() == "2026-12-02"
+    year_two, year_one_same_days, two_vs_one = rows
+    assert year_two["dates"] == 2 * 332 and year_one_same_days["dates"] == 2 * 332
+    for row, truth in ((year_two, np.log1p(EFFECT)), (year_one_same_days, np.log1p(EFFECT)), (two_vs_one, 0.0)):
+        assert abs(row["beta"] - truth) < 4 * row["se"]
+
+
+def test_extended_event_study_marks_the_partial_quarter(build):
+    panel, _, _ = ae.load_panel(build)
+    table, summary = ae.event_study(panel, 7)
+    assert list(table.quarter) == list(range(-8, 8))
+    assert table.set_index("quarter").loc[7, "partial"] and not table.set_index("quarter").loc[6, "partial"]
+    assert table.set_index("quarter").loc[7, "end"] == "2026-12-02"
+    comparisons = pd.DataFrame(summary["year_over_year"])
+    assert set(comparisons.comparison) == {"same season, before the toll", "same season, first toll year"}
+    assert comparisons[comparisons.quarter == 5].compared_with_quarter.tolist() == [-3, 1]

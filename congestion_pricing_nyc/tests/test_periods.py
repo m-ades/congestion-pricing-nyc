@@ -43,3 +43,14 @@ def test_quarter_boundaries(day, quarter):
 def test_dates_outside_the_event_window_get_no_quarter():
     q = ae.quarter_of(pd.Series(pd.to_datetime(["2023-01-04", "2026-01-05"])))
     assert q.isna().all()
+
+
+def test_window_sample_rejects_unequal_windows():
+    with pytest.raises(ValueError):
+        ae.window_sample(_panel(), (date(2024, 1, 5), date(2024, 3, 1)), (date(2025, 1, 5), date(2025, 3, 5)))
+
+
+def test_window_sample_drops_february_29():
+    sample = ae.window_sample(_panel(), (date(2024, 2, 1), date(2024, 3, 1)), (date(2025, 2, 1), date(2025, 3, 1)))
+    assert sample.groupby("post").date.nunique().to_dict() == {0: 29, 1: 29}
+    assert not ((sample.date.dt.month == 2) & (sample.date.dt.day == 29)).any()

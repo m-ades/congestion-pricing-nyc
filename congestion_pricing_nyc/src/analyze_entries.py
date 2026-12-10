@@ -36,7 +36,6 @@ from common import OUTPUT_DIR, sha256, write_json
 
 TOLL_START = date(2025, 1, 5)
 PLACEBO_DATES = (date(2023, 1, 5), date(2024, 1, 5))
-EVENT_QUARTERS = range(-8, 4)
 REFERENCE_QUARTER = -1
 TWO_WAY = {"CRV1": "station + date"}
 Z95 = stats.norm.ppf(0.975)
@@ -181,20 +180,34 @@ def sensitivity(panel: pd.DataFrame, primary: pd.DataFrame) -> list[dict]:
     return rows
 
 
-def quarter_of(dates: pd.Series) -> pd.Series:
-    """Quarter index relative to the toll start: quarter 0 is January 5 to April 4, 2025."""
-    starts = [pd.Timestamp(TOLL_START) + pd.DateOffset(months=3 * k) for k in range(-8, 5)]
+def quarter_of(dates: pd.Series, last_quarter: int = 3) -> pd.Series:
+    """Quarter index relative to the toll start (quarter 0 is January 5 to April 4, 2025), from -8 to last_quarter."""
+    starts = [pd.Timestamp(TOLL_START) + pd.DateOffset(months=3 * k) for k in range(-8, last_quarter + 2)]
     position = np.searchsorted(np.array(starts, dtype="datetime64[ns]"), dates.to_numpy(), side="right") - 1
     quarter = pd.Series(position - 8, index=dates.index)
     quarter[(position < 0) | (position >= len(starts) - 1)] = np.nan
     return quarter
 
 
-def event_study(panel: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    start, end = _shift_years(TOLL_START, -2), _shift_years(TOLL_START, 1)
+def _quarter_bounds(k: int) -> tuple[date, date]:
+    start = (pd.Timestamp(TOLL_START) + pd.DateOffset(months=3 * k)).date()
+    return start, (pd.Timestamp(TOLL_START) + pd.DateOffset(months=3 * (k + 1))).date() - timedelta(days=1)
+
+
+def _nominal_days(k: int) -> int:
+    start, end = _quarter_bounds(k)
+    days = pd.date_range(start, end)
+    return int((~((days.month == 2) & (days.day == 29))).sum())
+
+
+def event_study(panel: pd.DataFrame, last_quarter: int = 3) -> tuple[pd.DataFrame, dict]:
+    """Quarterly event study from quarter -8 to last_quarter (the last one may be partial)."""
+    quarters = range(-8, last_quarter + 1)
+    start = _shift_years(TOLL_START, -2)
+    end = min(_quarter_bounds(last_quarter)[1] + timedelta(days=1), panel.date.max().date() + timedelta(days=1))
     sample = panel[(panel.date >= pd.Timestamp(start)) & (panel.date < pd.Timestamp(end))]
     sample = sample[~((sample.date.dt.month == 2) & (sample.date.dt.day == 29))].copy()
-    sample["quarter"] = quarter_of(sample.date).astype(int)
+    sample["quarter"] = quarter_of(sample.date, last_quarter).astype(int)
     fit = pf.fepois(f"entries ~ i(quarter, inside, ref={REFERENCE_QUARTER}) | station + date", data=sample,
                     vcov=TWO_WAY)
     names = list(fit._coefnames)
@@ -204,11 +217,11 @@ def event_study(panel: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     index = {int(n.split("::")[1].split(":")[0]): i for i, n in enumerate(names)}
 
     rows = []
-    for k in EVENT_QUARTERS:
-        q_start = (pd.Timestamp(TOLL_START) + pd.DateOffset(months=3 * k)).date()
-        q_end = (pd.Timestamp(TOLL_START) + pd.DateOffset(months=3 * (k + 1))).date() - timedelta(days=1)
-        row = {"quarter": k, "start": q_start.isoformat(), "end": q_end.isoformat(),
-               "days": int(sample.loc[sample.quarter == k, "date"].nunique())}
+    for k in quarters:
+        q_start, q_end = _quarter_bounds(k)
+        days = int(sample.loc[sample.quarter == k, "date"].nunique())
+        row = {"quarter": k, "start": q_start.isoformat(), "end": min(q_end, end - timedelta(days=1)).isoformat(),
+               "days": days, "partial": days < _nominal_days(k)}
         if k == REFERENCE_QUARTER:
             row.update({"beta": 0.0, "se": 0.0, "relative_change": 0.0, "ci95_low": 0.0, "ci95_high": 0.0,
                         "reference": True})
@@ -219,21 +232,27 @@ def event_study(panel: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     table = pd.DataFrame(rows)
 
     # Each post quarter against the same quarter a year earlier: beta_k - beta_{k-4}.
+    # Post quarters against the same season before the toll (k - 4 in year one, k - 8 in year two), and
+    # year-two quarters against the same season in year one (k - 4).
     year_over_year = []
-    for k in range(0, 4):
-        a, b = index[k], index.get(k - 4)
-        weights = np.zeros(len(names))
-        weights[a] = 1.0
-        if b is not None:
-            weights[b] = -1.0
-        diff, se = float(weights @ coef), float(np.sqrt(weights @ vcov @ weights))
-        year_over_year.append({"quarter": k, "compared_with_quarter": k - 4, **_interval(diff, se)})
+    for k in range(0, last_quarter + 1):
+        targets = [(k - 4, "same season, before the toll")] if k <= 3 else [
+            (k - 8, "same season, before the toll"), (k - 4, "same season, first toll year")]
+        for other, comparison in targets:
+            weights = np.zeros(len(names))
+            weights[index[k]] = 1.0
+            if other in index:
+                weights[index[other]] = -1.0
+            diff, se = float(weights @ coef), float(np.sqrt(weights @ vcov @ weights))
+            year_over_year.append({"quarter": k, "compared_with_quarter": other, "comparison": comparison,
+                                   "partial": bool(table.loc[table.quarter == k, "partial"].iloc[0]),
+                                   **_interval(diff, se)})
 
-    pre = [index[k] for k in EVENT_QUARTERS if k < REFERENCE_QUARTER]
+    pre = [index[k] for k in quarters if k < REFERENCE_QUARTER]
     b_pre, v_pre = coef[pre], vcov[np.ix_(pre, pre)]
     wald = float(b_pre @ np.linalg.solve(v_pre, b_pre))
     clusters = int(min(sample.station.nunique(), sample.date.nunique()))
-    pretrend = {"quarters": [k for k in EVENT_QUARTERS if k < REFERENCE_QUARTER], "wald_chi2": wald,
+    pretrend = {"quarters": [k for k in quarters if k < REFERENCE_QUARTER], "wald_chi2": wald,
                 "df": len(pre), "p_value_chi2": float(stats.chi2.sf(wald, len(pre))),
                 "f_stat": wald / len(pre), "f_df2": clusters - 1,
                 "p_value_f": float(stats.f.sf(wald / len(pre), len(pre), clusters - 1))}
@@ -242,6 +261,46 @@ def event_study(panel: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
                "two_way_vcov_min_eigenvalue": two_way_min_eigenvalue,
                "used_vcov_min_eigenvalue": float(np.linalg.eigvalsh(vcov).min())}
     return table, summary
+
+
+def window_sample(panel: pd.DataFrame, pre: tuple[date, date], post: tuple[date, date]) -> pd.DataFrame:
+    """Station-days in an inclusive pre window and post window, without February 29; both must have equal days."""
+    def days(window):
+        span = pd.date_range(*window)
+        return span[~((span.month == 2) & (span.day == 29))]
+
+    pre_days, post_days = days(pre), days(post)
+    if len(pre_days) != len(post_days):
+        raise ValueError(f"Windows differ in length: {len(pre_days)} pre days, {len(post_days)} post days")
+    sample = panel[panel.date.isin(pre_days.union(post_days))].copy()
+    sample["post"] = sample.date.isin(post_days).astype(int)
+    sample["treat_post"] = sample.inside * sample.post
+    return sample
+
+
+def secondary(panel: pd.DataFrame) -> tuple[list[dict], date]:
+    """Secondary, labeled analysis of the second toll year so far (January 5, 2026 to the last day of data).
+
+    Each comparison uses the same calendar days in both periods, so seasons match:
+    - year two vs. the pre-period (2024);
+    - the first toll year on the same calendar days vs. the pre-period, to compare the two years like for like;
+    - year two vs. the same days of the first toll year.
+    """
+    last = panel.date.max().date()
+    year_two_start = date(2026, 1, 5)
+    if last < year_two_start:
+        return [], last
+    def back(years: int) -> tuple[date, date]:
+        return _shift_years(year_two_start, -years), _shift_years(last, -years)
+    rows = [
+        fit_did(window_sample(panel, back(2), (year_two_start, last)),
+                f"Year two so far (2026-01-05 to {last}) vs. same days of the pre-period"),
+        fit_did(window_sample(panel, back(2), back(1)),
+                f"Year one on the same calendar days (2025-01-05 to {back(1)[1]}) vs. the pre-period"),
+        fit_did(window_sample(panel, back(1), (year_two_start, last)),
+                f"Year two so far vs. same days of year one"),
+    ]
+    return rows, last
 
 
 def descriptives(panel: pd.DataFrame, primary: pd.DataFrame) -> dict[str, pd.DataFrame]:
@@ -286,6 +345,14 @@ def main() -> None:
     tables["estimates.csv"] = estimates
     tables["event_study.csv"] = events
     tables["event_study_year_over_year.csv"] = pd.DataFrame(event_summary["year_over_year"])
+    secondary_rows, last_day = secondary(panel)
+    extended_summary = None
+    if secondary_rows:
+        tables["secondary_estimates.csv"] = pd.DataFrame(secondary_rows)
+        last_quarter = int(quarter_of(pd.Series([pd.Timestamp(last_day)]), 12).iloc[0])
+        extended, extended_summary = event_study(panel, last_quarter)
+        tables["event_study_extended.csv"] = extended
+        tables["event_study_extended_comparisons.csv"] = pd.DataFrame(extended_summary["year_over_year"])
     for name, frame in tables.items():
         frame.to_csv(args.out / name, index=False, lineterminator="\n")
     if not args.no_charts:
@@ -297,7 +364,12 @@ def main() -> None:
                              "treated zone, so the intervals are conditional on that zone and do not reflect "
                              "uncertainty about how a different zone would respond."),
         "primary": main_fit, "cross_checks": cross_checks, "sensitivity": sens[1:],
-        "event_study": event_summary, "pyfixest_version": pf.__version__,
+        "event_study": event_summary,
+        "secondary": {"label": ("Secondary analysis, not the primary result: the second toll year so far, "
+                                "compared on matching calendar days."),
+                      "last_day": last_day.isoformat(), "estimates": secondary_rows,
+                      "extended_event_study": extended_summary},
+        "pyfixest_version": pf.__version__,
     }
     write_json(args.out / "results.json", results)
     files = sorted(p.name for p in args.out.iterdir() if p.is_file() and p.name != "analysis_manifest.json")

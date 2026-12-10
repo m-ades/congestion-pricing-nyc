@@ -1,6 +1,6 @@
 """Package the frozen inputs as a versioned archive for sharing (for example on Zenodo or as a GitHub release).
 
-It writes one .tar.gz per input folder (the subway pull, the reference tables, and the benchmark workbook) to
+It writes one .tar.gz per input folder (the subway pull, the reference tables, and each benchmark folder) to
 outputs/archive/<version>/, plus SHA256SUMS. It also writes data_archive/<version>.sha256 and
 data_archive/<version>.json in the repo, so anyone who downloads the archive can check it. Nothing is uploaded:
 uploading is a separate, manual step.
@@ -17,8 +17,8 @@ from pathlib import Path
 from common import OUTPUT_DIR, PROJECT_DIR, WORKSPACE, sha256, write_json
 
 
-def _newest(folder: Path) -> Path:
-    return sorted(p for p in folder.iterdir() if (p / "manifest.json").is_file())[-1]
+def _with_manifest(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.iterdir() if (p / "manifest.json").is_file())
 
 
 def _tar(source: Path, target: Path) -> None:
@@ -38,9 +38,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True, help="Archive version label, for example v1.0.0.")
     args = parser.parse_args()
-    folders = {"subway": _newest(WORKSPACE / "data" / "frozen"),
-               "reference": _newest(WORKSPACE / "data" / "reference"),
-               "benchmarks": _newest(WORKSPACE / "data" / "benchmarks")}
+    # The newest subway pull and reference run; every benchmark folder (each holds a different document).
+    folders = {"subway": _with_manifest(WORKSPACE / "data" / "frozen")[-1],
+               "reference": _with_manifest(WORKSPACE / "data" / "reference")[-1],
+               **{f"benchmarks_{p.name}": p for p in _with_manifest(WORKSPACE / "data" / "benchmarks")}}
     out = OUTPUT_DIR / "archive" / args.version
     out.mkdir(parents=True, exist_ok=False)
     sums, record = [], {"version": args.version, "created_at_utc": datetime.now(timezone.utc).isoformat(

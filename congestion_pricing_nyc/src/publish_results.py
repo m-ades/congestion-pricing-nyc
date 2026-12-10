@@ -20,7 +20,8 @@ SELECTED = {
     "build": ["station_assignments.csv", "build_report.json"],
     "analysis": ["estimates.csv", "event_study.csv", "event_study_year_over_year.csv", "coverage_by_period.csv",
                  "monthly_by_zone.csv", "results.json", "event_study.png", "monthly_index.png", "sensitivity.png",
-                 "omny_share.png"],
+                 "omny_share.png", "secondary_estimates.csv", "event_study_extended.csv",
+                 "event_study_extended_comparisons.csv", "event_study_extended.png"],
     "benchmarks": ["annual_comparison.csv", "zone_annual_comparison.csv", "monthly_ratio_to_daily_ridership.csv",
                    "published_zone_figures.csv", "station_name_crosswalk.csv", "benchmark_report.json"],
 }
