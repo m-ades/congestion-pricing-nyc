@@ -1,5 +1,5 @@
 {
-  "published_at_utc": "2026-12-10T18:09:46+00:00",
+  "published_at_utc": "2026-12-10T23:48:30+00:00",
   "steps": {
     "build": {
       "manifest": "build_manifest.json",
@@ -146,6 +146,14 @@
         "build/station_assignments.csv": "6ac06fcbac06121a15390c2d89ed1d1e4d803144d0b489b236cc91733b4ac85c",
         "data/frozen/20261210T155551Z/raw/mta_daily_ridership.csv.gz": "a3d1df53d7823c319de769d2e95e9118d2a02ef420205edb6b222de9de528cb6",
         "data/benchmarks/20261210T162849Z/mta_subway_ridership_2019_2025_doc213556.xlsx": "bd0afde852cf7f26337ba53af1e702be8c64ebe10df8e7f3e0491b9566b42fed"
+      }
+    },
+    "od": {
+      "manifest": "od_manifest.json",
+      "manifest_sha256": "ca71a3d7e605d447302fc3a6fd21daf39854e97ed1b4c562d244251981a0e9f5",
+      "inputs_sha256": {
+        "station_assignments.csv": "6ac06fcbac06121a15390c2d89ed1d1e4d803144d0b489b236cc91733b4ac85c",
+        "station_day.csv.gz": "4778114d81fba8cc6e413995370ec73c776e43326d9554f62a5ed2f83bcc234f"
       }
     }
   }

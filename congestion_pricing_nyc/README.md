@@ -27,8 +27,16 @@ A secondary analysis of the second toll year so far (January 5 to December 2, 20
 3.0% better relative to outside ones (interval +1.4% to +4.5%) than on the same days of 2025. The first-year
 estimate is the headline.
 
-The MTA's widely cited "+9% subway trips into the zone" counts trips ending in the zone, from origin-destination
-estimates, for January 5 to September 30, 2025. That's a different measure from entries at zone stations.
+The MTA's widely cited "+9% subway trips into the zone" comes from origin-destination (OD) estimates, for January 5
+to September 30, 2025. That's a different measure from entries at zone stations, so the OD extension compares trips
+directly. From January 5 to December 31, 2025, subway trips from outside the zone to inside rose 7.3% over the same
+days of 2024 (+8.3% for the MTA's January-to-September window), but trips that start and end outside the zone rose
+8.9%. Relative to those, trips into the zone trailed by 1.4%. In the year before the toll, trips touching the zone
+had outgrown them (trips within the zone by 8.5%), the same pre-toll catch-up as in entries. OD totals fall short
+of station entries in five summer months of 2024 and 2025; scaling them to entries moves the main relative changes
+by at most 0.25 points (see `results/od/`).
+
+![Average daily subway trips by where they start and end, by month, 2023 to 2025](results/od/od_monthly_flows.png)
 
 ## What the estimate means
 
@@ -56,6 +64,11 @@ it.
 | `monthly_by_zone.csv` | Monthly entries, station-days, and OMNY share by zone. |
 | `annual_comparison.csv`, `zone_annual_comparison.csv`, `zone_relative_change_by_year.csv` | Benchmarks against MTA Daily Ridership and the official annual station totals. |
 | `published_zone_figures.csv` | Published zone figures with what each measures and whether it's comparable. |
+| `od/od_changes.csv`, `od/od_changes_scaled_to_entries.csv` | OD extension: changes by flow class, window, and time of day, as published and scaled to station entries. |
+| `od/od_benchmarks.csv` | OD changes beside the MTA's and PCAC's published zone figures. |
+| `od/od_monthly.csv`, `od/od_window_averages.csv`, `od/od_hourly_profile.csv` | Trips per day by flow class, by month, window, and hour. |
+| `od/od_origin_change.csv`, `od/od_destination_change.csv` | Changes by origin and destination complex (for the maps). |
+| `od/od_entries_reconciliation_monthly.csv`, `od/od_entries_scale.csv` | OD origin totals vs. phase 1 entries, and the sensitivity's scale factors. |
 
 ## Method in brief
 
@@ -104,6 +117,16 @@ To rebuild every result from the newest frozen data and execute the notebook, ru
 .venv/bin/python src/run_pipeline.py
 ```
 
+The OD extension has its own pull and analysis. The pull asks the server for grouped tables one month and day of
+week at a time, checks each against the server's totals, and took about 4 hours in December 2026; the analysis
+needs the phase 1 build in `../outputs/build/`:
+
+```bash
+.venv/bin/python src/fetch_od.py
+.venv/bin/python src/analyze_od.py
+.venv/bin/python src/publish_results.py
+```
+
 To run the tests, which include a check of the two-way clustered variance against a hand-coded estimator and a
 synthetic panel with a known effect, run pytest:
 
@@ -127,10 +150,11 @@ where they were uploaded.
 
 ## Scope and next steps
 
-Phase 1, described here, is frozen. Planned extensions, each reported separately:
+Phase 1, described here, is frozen. Extensions, each reported separately:
 
-- Subway origin-destination flows into, out of, and around the zone, for 2023 to 2025.
-- Bus ridership by stop, inside and outside the zone.
+- Subway origin-destination flows into, out of, and around the zone, for 2023 to 2025 (done: `src/fetch_od.py`,
+  `src/analyze_od.py`, results in `results/od/`).
+- Bus ridership by stop, inside and outside the zone (in progress: `src/fetch_bus.py`, `src/analyze_bus.py`).
 - Maps by neighborhood tabulation area (activity at facilities, not where residents live).
 - A descriptive forecast of no-toll ridership, trained on pre-toll data only.
 

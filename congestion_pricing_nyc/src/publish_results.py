@@ -1,8 +1,9 @@
-"""Copy the curated phase 1 results from outputs/ into the repo's results/ folder.
+"""Copy the curated phase 1 and extension results from outputs/ into the repo's results/ folder.
 
 results/ holds only finished tables (CSV), charts (PNG), and small JSON summaries, a few MB in total, plus
 CHECKSUMS.sha256 and SOURCES.json, which tie each file to the outputs and frozen inputs it came from. The results
-notebook reads only this folder.
+notebook reads only this folder. Extension results go in subfolders (results/od/), so their file names can't
+collide with phase 1's.
 """
 
 from __future__ import annotations
@@ -25,7 +26,14 @@ SELECTED = {
     "benchmarks": ["annual_comparison.csv", "zone_annual_comparison.csv", "zone_relative_change_by_year.csv",
                    "monthly_ratio_to_daily_ridership.csv",
                    "published_zone_figures.csv", "station_name_crosswalk.csv", "benchmark_report.json"],
+    "od": ["od_changes.csv", "od_changes_scaled_to_entries.csv", "od_benchmarks.csv", "od_window_averages.csv",
+           "od_monthly.csv", "od_hourly_profile.csv", "od_origin_change.csv", "od_destination_change.csv",
+           "od_entries_reconciliation_monthly.csv", "od_entries_scale.csv", "results.json", "od_monthly_flows.png",
+           "od_hourly_change_weekday.png", "od_hourly_change_weekend.png"],
 }
+MANIFESTS = {"build": "build_manifest.json", "analysis": "analysis_manifest.json",
+             "benchmarks": "benchmark_manifest.json", "od": "od_manifest.json"}
+SUBFOLDERS = {"od": "od"}  # steps whose files go in a subfolder of results/
 
 
 def main() -> None:
@@ -35,8 +43,9 @@ def main() -> None:
     RESULTS_DIR.mkdir(exist_ok=True)
     sources, checksums = {}, []
     for step, names in SELECTED.items():
-        manifest_name = {"build": "build_manifest.json", "analysis": "analysis_manifest.json",
-                         "benchmarks": "benchmark_manifest.json"}[step]
+        manifest_name = MANIFESTS[step]
+        folder = RESULTS_DIR / SUBFOLDERS.get(step, "")
+        folder.mkdir(exist_ok=True)
         manifest = json.loads((args.outputs / step / manifest_name).read_text())
         sources[step] = {"manifest": manifest_name, "manifest_sha256": sha256(args.outputs / step / manifest_name),
                          "inputs_sha256": manifest.get("inputs_sha256")}
@@ -44,13 +53,13 @@ def main() -> None:
             source = args.outputs / step / name
             if name in manifest.get("outputs_sha256", {}) and sha256(source) != manifest["outputs_sha256"][name]:
                 raise ValueError(f"{source} does not match {manifest_name}")
-            target = RESULTS_DIR / name
+            target = folder / name
             shutil.copyfile(source, target)
-            checksums.append(f"{sha256(target)}  {target.name}")
+            checksums.append(f"{sha256(target)}  {target.relative_to(RESULTS_DIR).as_posix()}")
     write_json(RESULTS_DIR / "SOURCES.json", {
         "published_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "steps": sources})
     (RESULTS_DIR / "CHECKSUMS.sha256").write_text("\n".join(sorted(checksums, key=lambda l: l.split()[1])) + "\n")
-    total = sum(p.stat().st_size for p in RESULTS_DIR.iterdir())
+    total = sum(p.stat().st_size for p in RESULTS_DIR.rglob("*") if p.is_file())
     print(f"Published {len(checksums)} files to {RESULTS_DIR} ({total / 1e6:.1f} MB)")
 
 
