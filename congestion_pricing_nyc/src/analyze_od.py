@@ -272,6 +272,26 @@ def monthly_table(flows: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def hourly_profile(flows: pd.DataFrame, years: list[int], window: str = "jan5_dec31") -> pd.DataFrame:
+    """Trips per day at each hour, weekdays and weekends, for each class and year, with year-over-year changes."""
+    rows = []
+    for year in years:
+        start, end = WINDOWS[window](year)
+        for day_type, days_of_week in (("weekday", WEEKDAYS), ("weekend", ["Saturday", "Sunday"])):
+            for hour in range(24):
+                average, _ = window_average(flows, start, end, days_of_week, [hour])
+                rows.extend({"day_type": day_type, "hour_of_day": hour, "class": cls, "year": year,
+                             "trips_per_day": value} for cls, value in average.items())
+    wide = pd.DataFrame(rows).pivot_table(index=["day_type", "hour_of_day", "class"], columns="year",
+                                          values="trips_per_day")
+    wide.columns = [f"trips_{year}" for year in wide.columns]
+    for before, after in zip(years, years[1:]):
+        wide[f"change_{before}_{after}"] = wide[f"trips_{after}"] / wide[f"trips_{before}"] - 1
+    wide = wide.reset_index()
+    wide.insert(0, "window", window)
+    return wide
+
+
 def _per_complex(frame: pd.DataFrame, id_col: str, start: date, end: date) -> pd.Series:
     """Trips per day by complex over [start, end]. A complex with no row for a slice had no trips in it."""
     counts = day_counts(start, end)
@@ -359,6 +379,7 @@ def main() -> None:
                         help="Allow an unfinished run (development only; outputs are labeled partial).")
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "od")
+    parser.add_argument("--no-charts", action="store_true")
     args = parser.parse_args()
     run_dir = (args.run or latest_run(args.partial)).resolve()
     tables, settings, provenance = load_run(run_dir, args.partial)
@@ -393,6 +414,7 @@ def main() -> None:
                "od_entries_reconciliation_monthly.csv": reconciliation_monthly}
     if full_years:
         origin_change, destination_change = complex_changes(tables, groups, [int(y) for y in full_years])
+        outputs["od_hourly_profile.csv"] = hourly_profile(flows, [int(y) for y in full_years])
         outputs["od_origin_change.csv"] = origin_change
         outputs["od_destination_change.csv"] = destination_change
     if (2024 in years and sorted(tables["origin_all"].loc[tables["origin_all"]["year"] == 2024, "month"].unique())
@@ -400,6 +422,9 @@ def main() -> None:
         outputs["station_hour_of_week_2024.csv"] = hour_of_week(tables, 2024)
     for name, frame in outputs.items():
         frame.to_csv(args.out / name, index=False, lineterminator="\n")
+    if not args.no_charts:
+        from charts_od import draw_all
+        draw_all(args.out, outputs)
 
     def pick(window, name, cls, before, after):
         row = change_rows[(change_rows["window"] == window) & (change_rows["filter"] == name)

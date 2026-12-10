@@ -130,3 +130,18 @@ def test_entries_reconciliation_ratio_is_one_when_entries_equal_od_origins():
     june_4 = merged[(merged.month == 6) & (merged.station_complex_id == 4)]
     assert not june_4["complete"].iloc[0]
     assert set(monthly["zone"]) == {"inside", "outside"}
+
+
+def test_charts_are_written_for_full_years(tmp_path):
+    import charts_od
+
+    flows = od.flow_table(_tables(_pairs(years=(2023, 2024, 2025))), GROUPS)
+    tables = {"od_monthly.csv": od.monthly_table(flows),
+              "od_hourly_profile.csv": od.hourly_profile(flows, [2023, 2024, 2025])}
+    profile = tables["od_hourly_profile.csv"]
+    assert {"change_2023_2024", "change_2024_2025"} <= set(profile.columns)
+    changes = profile.loc[profile["class"] == "ending_inside", "change_2024_2025"].dropna()  # hours with trips
+    assert len(changes) == 2 * 3 and changes.tolist() == pytest.approx([0.10] * 6)  # 2 day types x 3 hours
+    charts_od.draw_all(tmp_path, tables)
+    assert sorted(p.name for p in tmp_path.glob("*.png")) == [
+        "od_hourly_change_weekday.png", "od_hourly_change_weekend.png", "od_monthly_flows.png"]
