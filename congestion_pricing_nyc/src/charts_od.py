@@ -106,10 +106,26 @@ def hourly_change(profile: pd.DataFrame, path: Path, day_type: str = "weekday") 
     _finish(fig, axes[1, 0], path, SOURCE + " Hours are start hours of the trip (rounded down).")
 
 
+def _shortfall_note(tables: dict[str, pd.DataFrame]) -> str:
+    """Name the months whose OD origin totals are more than 0.3% below station entries."""
+    rec = tables.get("od_entries_reconciliation_monthly.csv")
+    if rec is None or rec.empty:
+        return ""
+    worst = rec.groupby(["year", "month"])["ratio"].min()
+    low = worst[worst < 0.997]
+    if low.empty:
+        return ""
+    names = [f"{MONTHS[m - 1]} {y}" for y, m in low.index]
+    listed = names[0] if len(names) == 1 else (" and ".join(names) if len(names) == 2
+                                               else ", ".join(names[:-1]) + ", and " + names[-1])
+    return (f"In {listed}, the OD totals are {1 - low.max():.1%} to {1 - low.min():.1%} below station entries, "
+            f"so those months read low.")
+
+
 def draw_all(out: Path, tables: dict[str, pd.DataFrame]) -> None:
     monthly = tables.get("od_monthly.csv")
     if monthly is not None and len(monthly):
-        monthly_flows(monthly, out / "od_monthly_flows.png")
+        monthly_flows(monthly, out / "od_monthly_flows.png", _shortfall_note(tables))
     profile = tables.get("od_hourly_profile.csv")
     if profile is not None and len(profile) and len(profile.filter(like="change_").columns):
         hourly_change(profile, out / "od_hourly_change_weekday.png", "weekday")

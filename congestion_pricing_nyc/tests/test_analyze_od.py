@@ -145,3 +145,25 @@ def test_charts_are_written_for_full_years(tmp_path):
     charts_od.draw_all(tmp_path, tables)
     assert sorted(p.name for p in tmp_path.glob("*.png")) == [
         "od_hourly_change_weekday.png", "od_hourly_change_weekend.png", "od_monthly_flows.png"]
+
+
+def test_scaling_to_entries_restores_short_month_weekdays():
+    pairs = _pairs(years=(2024,), hours=(8,))
+    tables = _tables(pairs)
+    origin = tables["origin_all"].set_index(["month", "day_of_week", od.ORIGIN])[od.VALUE]
+    rows = []
+    for day in pd.date_range("2024-01-01", "2024-12-31", freq="D"):
+        # Entries exceed the OD averages by 25% on July Fridays, as if the published averages fell short there.
+        boost = 1.25 if (day.month, day.day_name()) == (7, "Friday") else 1.0
+        for complex_id in GROUPS:
+            rows.append({"date": day.strftime("%Y-%m-%d"), "station_complex_id": complex_id,
+                         "entries": boost * origin[(day.month, day.day_name(), complex_id)]})
+    scale = od.entries_scale(tables["origin_all"], pd.DataFrame(rows), GROUPS)
+    july_friday = (scale.month == 7) & (scale.day_of_week == "Friday")
+    assert scale.loc[july_friday, "factor"].tolist() == pytest.approx([1.25, 1.25])
+    assert scale.loc[~july_friday, "factor"].tolist() == pytest.approx([1.0] * int((~july_friday).sum()))
+    flows = od.flow_table(tables, GROUPS)
+    scaled = od.scaled_flows(flows, scale)
+    hit = (flows.index.get_level_values("month") == 7) & (flows.index.get_level_values("day_of_week") == "Friday")
+    assert (scaled[hit] / flows[hit]).stack().tolist() == pytest.approx([1.25] * int(hit.sum()) * len(od.CLASSES))
+    assert scaled[~hit].to_numpy() == pytest.approx(flows[~hit].to_numpy())

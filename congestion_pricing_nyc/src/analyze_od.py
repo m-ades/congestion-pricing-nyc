@@ -372,6 +372,53 @@ def entries_reconciliation(origin_all: pd.DataFrame, station_day: pd.DataFrame,
     return merged, monthly.reset_index()
 
 
+# The zone each class's trips start in; the sensitivity scales a class by its origin zone's factor.
+ORIGIN_ZONE = {"inside_to_inside": "inside", "inside_to_outside": "inside", "outside_to_inside": "outside",
+               "manhattan_outside_to_inside": "outside", "other_boroughs_to_inside": "outside",
+               "outside_to_outside": "outside"}
+
+
+def entries_scale(origin_all: pd.DataFrame, station_day: pd.DataFrame, groups: dict[int, str]) -> pd.DataFrame:
+    """Phase 1 entries / OD origin trips for each year, month, day of week, and origin zone (all complexes).
+
+    Some month-weekdays of the OD tables fall short of the entries (June to August 2024, July and August 2025): the
+    published averages fall short there. For the sensitivity only.
+    """
+    zone = origin_all[ORIGIN].map(groups).fillna("outside_unassigned")
+    od = origin_all.assign(zone=zone.where(zone == "inside", "outside"))
+    od = od.groupby(["year", "month", "day_of_week", "zone"])[VALUE].sum().rename("od_average").reset_index()
+    years = sorted(od["year"].unique())
+    counts = pd.concat([day_counts(date(y, 1, 1), date(y, 12, 31)) for y in years])
+    od = od.merge(counts, on=["year", "month", "day_of_week"])
+    od["od_trips"] = od["od_average"] * od["days"]
+    day = pd.to_datetime(station_day["date"])
+    entries = station_day.assign(year=day.dt.year, month=day.dt.month, day_of_week=day.dt.day_name())
+    entries = entries[entries["year"].isin(years)]
+    group = entries["station_complex_id"].map(groups).fillna("outside_unassigned")
+    entries = entries.assign(zone=group.where(group == "inside", "outside"))
+    entries = entries.groupby(["year", "month", "day_of_week", "zone"])["entries"].sum().reset_index()
+    out = od.merge(entries, on=["year", "month", "day_of_week", "zone"], how="left")
+    if out["entries"].isna().any():
+        raise LookupError("Entries missing for some OD month-weekdays")
+    out["factor"] = out["entries"] / out["od_trips"]
+    return out
+
+
+def scaled_flows(flows: pd.DataFrame, scale: pd.DataFrame) -> pd.DataFrame:
+    """Flows with each class scaled by its origin zone's factor; the two sums are rebuilt from the scaled parts."""
+    factors = scale.pivot_table(index=["year", "month", "day_of_week"], columns="zone", values="factor")
+    keys = pd.MultiIndex.from_arrays([flows.index.get_level_values(k) for k in ("year", "month", "day_of_week")])
+    out = flows.copy()
+    for cls, zone in ORIGIN_ZONE.items():
+        out[cls] = flows[cls].to_numpy() * factors[zone].reindex(keys).to_numpy()
+    out["ending_inside"] = out["inside_to_inside"] + out["outside_to_inside"]
+    out["all_trips"] = out["inside_to_inside"] + out["inside_to_outside"] + out["outside_to_inside"] + \
+        out["outside_to_outside"]
+    if out.isna().any().any():
+        raise LookupError("A scale factor is missing for some flows")
+    return out[CLASSES]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", type=Path, help="OD run folder. Default: the newest finished run.")
@@ -405,13 +452,17 @@ def main() -> None:
     full_years = sorted(windows.loc[(windows["window"] == "jan5_dec31") & (windows["filter"] == "all_days"),
                                     "year"].unique()) if len(windows) else []
     reconciliation, reconciliation_monthly = entries_reconciliation(tables["origin_all"], station_day, groups)
+    scale = entries_scale(tables["origin_all"], station_day, groups)
+    scaled_windows, _ = window_table(scaled_flows(flows, scale), years)
+    scaled_changes = changes(scaled_windows)
     seen = set(tables["origin_all"][ORIGIN]) | set(tables["dest_all"][DESTINATION])
 
     args.out.mkdir(parents=True, exist_ok=True)
     outputs = {"od_flows_hourly.csv": flows.reset_index(), "od_monthly.csv": monthly,
                "od_window_averages.csv": windows, "od_changes.csv": change_rows, "od_benchmarks.csv": bench,
                "od_entries_reconciliation.csv": reconciliation,
-               "od_entries_reconciliation_monthly.csv": reconciliation_monthly}
+               "od_entries_reconciliation_monthly.csv": reconciliation_monthly,
+               "od_entries_scale.csv": scale, "od_changes_scaled_to_entries.csv": scaled_changes}
     if full_years:
         origin_change, destination_change = complex_changes(tables, groups, [int(y) for y in full_years])
         outputs["od_hourly_profile.csv"] = hourly_profile(flows, [int(y) for y in full_years])
@@ -426,10 +477,9 @@ def main() -> None:
         from charts_od import draw_all
         draw_all(args.out, outputs)
 
-    def pick(window, name, cls, before, after):
-        row = change_rows[(change_rows["window"] == window) & (change_rows["filter"] == name)
-                          & (change_rows["class"] == cls) & (change_rows["from_year"] == before)
-                          & (change_rows["to_year"] == after)]
+    def pick(window, name, cls, before, after, frame=change_rows):
+        row = frame[(frame["window"] == window) & (frame["filter"] == name) & (frame["class"] == cls)
+                    & (frame["from_year"] == before) & (frame["to_year"] == after)]
         return None if row.empty else row.iloc[0].to_dict()
 
     complete = reconciliation[reconciliation["complete"]]
@@ -441,6 +491,16 @@ def main() -> None:
         "class_labels": CLASS_LABELS,
         "headline_first_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2024, 2025) for cls in CLASSES},
         "pre_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2023, 2024) for cls in CLASSES},
+        "sensitivity_scaled_to_entries": {
+            "note": "Each class scaled by its origin zone's entries / OD factor for each month and day of week, "
+                    "so origin totals equal phase 1 entries. Assumes the trips missing from the OD averages had "
+                    "the same destinations as the rest.",
+            "factor_range": [float(scale["factor"].min()), float(scale["factor"].max())],
+            "month_weekdays_off_by_more_than_1pct": int(((scale["factor"] - 1).abs() > 0.01).sum()),
+            "first_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2024, 2025, scaled_changes)
+                                for cls in CLASSES},
+            "pre_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2023, 2024, scaled_changes)
+                              for cls in CLASSES}},
         "entries_reconciliation": {
             "complex_months_compared": int(len(complete)),
             "overall_ratio": float(complete["od_trips"].sum() / complete["entries"].sum()) if len(complete) else None,
