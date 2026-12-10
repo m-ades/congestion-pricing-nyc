@@ -1,4 +1,13 @@
-linearmodels>=6.0,<8
-matplotlib>=3.8,<4
-pandas>=2.2,<4
-shapely>=2.0,<3
+# Python 3.12. Direct dependencies of the pipeline, pinned to the versions it was run with.
+geopandas==1.2.1
+matplotlib==3.11.2
+numpy==2.5.5
+openpyxl==3.1.5
+pandas==2.3.3
+pyfixest==0.70.1
+pyogrio==0.13.0
+pyproj==3.8.0
+pytest==9.2.0
+scikit-learn==1.10.0
+scipy==1.18.1
+shapely==2.2.0
