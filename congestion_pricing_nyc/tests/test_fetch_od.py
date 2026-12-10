@@ -1,5 +1,6 @@
+import http.client
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from decimal import Decimal
 
 import pytest
@@ -81,33 +82,59 @@ def test_check_slice_rejects_a_mixed_day_of_week():
         check_slice("test", _control(pairs), tables, INSIDE)
 
 
+def _hours(where):
+    match = re.search(r"hour_of_day >= (\d+) AND hour_of_day < (\d+)", where)
+    return (int(match.group(1)), int(match.group(2))) if match else (0, 24)
+
+
 def test_grouped_split_halves_failing_hour_ranges_and_tiles_the_day(monkeypatch):
-    calls = []
+    calls = Counter()
 
     def fake_socrata_json(host, dataset_id, params, attempts=6):
-        where = params["$where"]
-        calls.append((where, attempts))
-        match = re.search(r"hour_of_day >= (\d+) AND hour_of_day < (\d+)", where)
-        first, end = (int(match.group(1)), int(match.group(2))) if match else (0, 24)
+        first, end = _hours(params["$where"])
+        calls[(first, end)] += 1
+        assert "destination_station_complex_id in (1,2)" in params["$where"]
         if end - first > 6:
             raise RuntimeError("reset") from ConnectionResetError()
         return [{"hour_of_day": str(h)} for h in range(first, end)], f"url {first} {end}"
 
     monkeypatch.setattr(fetch_od, "socrata_json", fake_socrata_json)
+    monkeypatch.setattr(fetch_od.time, "sleep", lambda seconds: None)
     params = fetch_od._grouped_params("origin_to_inside", [1, 2])
     rows, pages = fetch_od._grouped_split("x", params, "year = 2024 AND month = 1 AND day_of_week = 'Monday'")
     assert sorted(int(r["hour_of_day"]) for r in rows) == list(range(24))
     failures = [p for p in pages if "failed" in p]
     assert [f["hours"] for f in failures] == [[0, 24], [0, 12], [12, 24]]
     assert all(f["failed"] == "ConnectionResetError" for f in failures)
-    assert all("destination_station_complex_id in (1,2)" in where for where, _ in calls)
-    assert all(attempts == fetch_od.QUICK_ATTEMPTS for _, attempts in calls)
+    assert calls == {(0, 24): fetch_od.QUICK_ATTEMPTS, (0, 12): fetch_od.QUICK_ATTEMPTS,
+                     (12, 24): fetch_od.QUICK_ATTEMPTS, (0, 6): 1, (6, 12): 1, (12, 18): 1, (18, 24): 1}
 
 
 def test_grouped_split_raises_when_a_single_hour_fails(monkeypatch):
+    calls = []
+
     def always_fails(host, dataset_id, params, attempts=6):
+        calls.append(params["$where"])
         raise RuntimeError("reset") from TimeoutError()
 
     monkeypatch.setattr(fetch_od, "socrata_json", always_fails)
+    monkeypatch.setattr(fetch_od.time, "sleep", lambda seconds: None)
     with pytest.raises(RuntimeError):
         fetch_od._grouped_split("x", fetch_od._grouped_params("origin_all", [1]), "year = 2024", 5, 6)
+    assert len(calls) == 6
+
+
+def test_query_retries_a_response_cut_off_mid_body(monkeypatch):
+    responses = [http.client.IncompleteRead(b"partial"), ([{"n": "1"}], "url")]
+
+    def flaky(host, dataset_id, params, attempts=6):
+        response = responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    sleeps = []
+    monkeypatch.setattr(fetch_od, "socrata_json", flaky)
+    monkeypatch.setattr(fetch_od.time, "sleep", sleeps.append)
+    assert fetch_od._query("x", {}) == ([{"n": "1"}], "url")
+    assert sleeps == [5]

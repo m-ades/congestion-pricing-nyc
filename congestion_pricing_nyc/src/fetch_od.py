@@ -30,7 +30,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import http.client
 import json
+import time
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -81,11 +83,27 @@ def _grouped_params(kind: str, inside_ids: list[int]) -> dict:
     return params
 
 
+def _query(dataset_id: str, params: dict, attempts: int = 6) -> tuple[list, str]:
+    """socrata_json, also retrying responses cut off mid-body.
+
+    common.request_bytes retries network errors, but http.client.IncompleteRead (the server closing a chunked
+    response early, seen 2026-12-10) isn't one of them. common.py stays unchanged because the phase 1 pull used it.
+    """
+    for attempt in range(attempts):
+        try:
+            return socrata_json(HOST, dataset_id, params, attempts=1)
+        except (RuntimeError, http.client.HTTPException) as exc:
+            last = exc.__cause__ if isinstance(exc, RuntimeError) and exc.__cause__ else exc
+            if attempt < attempts - 1:
+                time.sleep(min(5 * 2**attempt, 120))
+    raise RuntimeError(f"{dataset_id}: query failed after {attempts} attempts: {last!r}") from last
+
+
 def _paged(dataset_id: str, params: dict, attempts: int) -> tuple[list[dict], list[dict]]:
     rows, pages, offset = [], [], 0
     while True:
         page_params = {**params, "$limit": PAGE_SIZE, "$offset": offset}
-        page, url = socrata_json(HOST, dataset_id, page_params, attempts=attempts)
+        page, url = _query(dataset_id, page_params, attempts=attempts)
         pages.append({"url": url, "rows": len(page), "retrieved_at_utc": _now()})
         rows.extend(page)
         if len(page) < PAGE_SIZE:
@@ -187,7 +205,7 @@ def _fetch_month(run_dir: Path, year: int, month: int, inside_ids: list[int], kn
         where = _slice_where(year, month, day)
         control_params = {"$select": f"sum(estimated_average_ridership) AS {VALUE}, count(*) AS {COUNT}",
                           "$where": where}
-        control_rows, control_url = socrata_json(HOST, dataset_id, control_params)
+        control_rows, control_url = _query(dataset_id, control_params)
         control = {"year": year, "month": month, "day_of_week": day, VALUE: control_rows[0].get(VALUE) or "0",
                    COUNT: control_rows[0].get(COUNT) or "0"}
         pages["control"].append({"url": control_url, "rows": 1, "retrieved_at_utc": _now()})
