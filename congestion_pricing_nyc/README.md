@@ -118,6 +118,11 @@ checksums are in [`data_archive/`](data_archive/). The archive holds the subway 
 (`data/frozen/20261210T155551Z`, January 1, 2022 to December 2, 2026), the station reference tables, and the two
 MTA benchmark documents.
 
+The public deposit (planned for Zenodo; not uploaded yet) holds only the open data from data.ny.gov: the subway
+pull and the reference tables. The two MTA documents (the station ridership workbook and the first evaluation
+report) are MTA publications, so the deposit lists their mta.info links and SHA-256 checksums instead of copies.
+`data_archive/v1.0.0.json` records which files are in the deposit.
+
 ## Scope and next steps
 
 Phase 1, described here, is frozen. Planned extensions, each reported separately:

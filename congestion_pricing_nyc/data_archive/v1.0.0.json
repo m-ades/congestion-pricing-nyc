@@ -1,6 +1,6 @@
 {
   "version": "v1.0.0",
-  "created_at_utc": "2026-12-10T18:15:13+00:00",
+  "created_at_utc": "2026-12-10T18:47:33+00:00",
   "files": {
     "cpn_subway_20261210T155551Z.tar.gz": {
       "source_folder": "data/frozen/20261210T155551Z",
@@ -26,5 +26,31 @@
       "bytes": 13415344,
       "source_manifest_sha256": "4c427fd892bb2df91327891f0dcde0d33fda79d9ab79721071a28efcf9d40088"
     }
+  },
+  "deposit": {
+    "files": [
+      "cpn_subway_20261210T155551Z.tar.gz",
+      "cpn_reference_20261210T161123Z.tar.gz"
+    ],
+    "external_documents": [
+      {
+        "title": "MTA subway ridership by station, 2019-2025 (linked from mta.info/agency/new-york-city-transit/ridership/2025)",
+        "source_url": "https://www.mta.info/document/213556",
+        "file_name": "mta_subway_ridership_2019_2025_doc213556.xlsx",
+        "bytes": 198745,
+        "sha256": "bd0afde852cf7f26337ba53af1e702be8c64ebe10df8e7f3e0491b9566b42fed",
+        "in_local_archive": "cpn_benchmarks_20261210T162849Z.tar.gz"
+      },
+      {
+        "title": "MTA Bridges and Tunnels, Congestion Relief Zone Tolling First Evaluation Report (January 2026; PDF created 2025-12-31; original file name CBDTP_evaluationreport_FIN_v1-1_123125.pdf)",
+        "source_url": "https://www.mta.info/document/195631",
+        "file_name": "mta_crz_first_evaluation_report_2026-01_doc195631.pdf",
+        "bytes": 16275858,
+        "sha256": "ef33a9880713e50c2864db6f837cde2ebaaef972c6c26ec2eedca8f0fd4f5226",
+        "in_local_archive": "cpn_benchmarks_20261210T163948Z.tar.gz"
+      }
+    ],
+    "readme_sha256": "d9dd495fe3741138b2892be91cb64954dbe549eea6cf8a61c9ce7f0ad56dca47",
+    "uploaded": false
   }
 }
