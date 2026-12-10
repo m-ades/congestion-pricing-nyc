@@ -1,0 +1,476 @@
+{
+  "generated_at_utc": "2026-12-10T18:09:45+00:00",
+  "inputs_sha256": {
+    "build/station_day.csv.gz": "4778114d81fba8cc6e413995370ec73c776e43326d9554f62a5ed2f83bcc234f",
+    "build/station_assignments.csv": "6ac06fcbac06121a15390c2d89ed1d1e4d803144d0b489b236cc91733b4ac85c",
+    "data/frozen/20261210T155551Z/raw/mta_daily_ridership.csv.gz": "a3d1df53d7823c319de769d2e95e9118d2a02ef420205edb6b222de9de528cb6",
+    "data/benchmarks/20261210T162849Z/mta_subway_ridership_2019_2025_doc213556.xlsx": "bd0afde852cf7f26337ba53af1e702be8c64ebe10df8e7f3e0491b9566b42fed"
+  },
+  "daily": {
+    "days_compared": 1797,
+    "days_only_in_hourly": 0,
+    "days_only_in_daily": 0,
+    "total_ratio": 1.0095850054355606,
+    "daily_ratio_percentiles": {
+      "0.01": 0.9947528903351345,
+      "0.05": 0.9986026991933314,
+      "0.25": 1.0056425939939808,
+      "0.5": 1.0090815876130521,
+      "0.75": 1.012190613943685,
+      "0.95": 1.0188293428415516,
+      "0.99": 1.0328112362868171
+    },
+    "by_year": [
+      {
+        "year": 2022,
+        "entries": 1016703072.0,
+        "mta": 1012505879.0,
+        "days": 365,
+        "ratio": 1.004145351732817
+      },
+      {
+        "year": 2023,
+        "entries": 1158331841.0,
+        "mta": 1150217108.0,
+        "days": 365,
+        "ratio": 1.0070549576628276
+      },
+      {
+        "year": 2024,
+        "entries": 1206083955.0,
+        "mta": 1194201853.0,
+        "days": 366,
+        "ratio": 1.0099498271336211
+      },
+      {
+        "year": 2025,
+        "entries": 1298516032.0,
+        "mta": 1282466281.0,
+        "days": 365,
+        "ratio": 1.0125147547641449
+      },
+      {
+        "year": 2026,
+        "entries": 1228293943.0,
+        "mta": 1212447814.0,
+        "days": 336,
+        "ratio": 1.0130695348839154
+      }
+    ],
+    "median_ratio_by_weekday": {
+      "Friday": 1.0100169827921766,
+      "Monday": 1.0104972556136556,
+      "Saturday": 1.006360072547534,
+      "Sunday": 1.0073752747569862,
+      "Thursday": 1.0101222906235776,
+      "Tuesday": 1.0101565287192293,
+      "Wednesday": 1.0100936815844408
+    },
+    "largest_gaps": [
+      {
+        "date": "2026-11-04",
+        "entries": 4158821.0,
+        "mta_daily_subway": 4555262.0,
+        "ratio": 0.9129707577741961
+      },
+      {
+        "date": "2024-08-31",
+        "entries": 2336054.0,
+        "mta_daily_subway": 2158004.0,
+        "ratio": 1.0825067979484746
+      },
+      {
+        "date": "2025-05-17",
+        "entries": 3012316.0,
+        "mta_daily_subway": 2806907.0,
+        "ratio": 1.0731798381635016
+      },
+      {
+        "date": "2022-02-23",
+        "entries": 2706237.0,
+        "mta_daily_subway": 2894245.0,
+        "ratio": 0.9350407446501592
+      },
+      {
+        "date": "2025-05-13",
+        "entries": 4361730.0,
+        "mta_daily_subway": 4101901.0,
+        "ratio": 1.0633435570483052
+      },
+      {
+        "date": "2022-11-25",
+        "entries": 2183486.0,
+        "mta_daily_subway": 2058658.0,
+        "ratio": 1.060635617960827
+      },
+      {
+        "date": "2022-11-24",
+        "entries": 1465713.0,
+        "mta_daily_subway": 1382266.0,
+        "ratio": 1.0603697117631483
+      },
+      {
+        "date": "2025-05-16",
+        "entries": 4143138.0,
+        "mta_daily_subway": 3917793.0,
+        "ratio": 1.0575183528073075
+      },
+      {
+        "date": "2025-05-15",
+        "entries": 4467170.0,
+        "mta_daily_subway": 4226351.0,
+        "ratio": 1.0569803596530434
+      },
+      {
+        "date": "2022-12-16",
+        "entries": 3429933.0,
+        "mta_daily_subway": 3270016.0,
+        "ratio": 1.048904042059733
+      }
+    ]
+  },
+  "annual": [
+    {
+      "year": 2022,
+      "hourly_open_data_entries": 1016703072.0,
+      "mta_official_annual": 1013425465.0,
+      "ratio_to_official": 1.0032341865417798,
+      "mta_daily_ridership_sum": 1012505879.0,
+      "ratio_to_daily": 1.004145351732817,
+      "official_systemwide_adjustment": null
+    },
+    {
+      "year": 2023,
+      "hourly_open_data_entries": 1158331841.0,
+      "mta_official_annual": 1151998158.0,
+      "ratio_to_official": 1.0054979975063467,
+      "mta_daily_ridership_sum": 1150217108.0,
+      "ratio_to_daily": 1.0070549576628276,
+      "official_systemwide_adjustment": null
+    },
+    {
+      "year": 2024,
+      "hourly_open_data_entries": 1206083955.0,
+      "mta_official_annual": 1194866357.0,
+      "ratio_to_official": 1.0093881612234563,
+      "mta_daily_ridership_sum": 1194201853.0,
+      "ratio_to_daily": 1.0099498271336211,
+      "official_systemwide_adjustment": null
+    },
+    {
+      "year": 2025,
+      "hourly_open_data_entries": 1298516032.0,
+      "mta_official_annual": 1281883361.4999995,
+      "ratio_to_official": 1.012975182453837,
+      "mta_daily_ridership_sum": 1282466281.0,
+      "ratio_to_daily": 1.0125147547641449,
+      "official_systemwide_adjustment": null
+    }
+  ],
+  "station_match": {
+    "official_station_rows": 423,
+    "pairs_by_method": {
+      "exact": 399,
+      "fuzzy": 22,
+      "manual": 2,
+      "exact, other borough": 1
+    },
+    "fuzzy_pairs": [
+      {
+        "official_name": "Court St (R)/Borough Hall (2,3,4,5)",
+        "station_complex": "Borough Hall/Court St (2,3,4,5,R)",
+        "score": 0.6470588235294118
+      },
+      {
+        "official_name": "Newkirk Av (2,5)",
+        "station_complex": "Newkirk Av-Little Haiti (2,5)",
+        "score": 0.7111111111111111
+      },
+      {
+        "official_name": "President St (2,5)",
+        "station_complex": "President St-Medgar Evers College (2,5)",
+        "score": 0.631578947368421
+      },
+      {
+        "official_name": "West 8 St-New York Aquarium (F,Q)",
+        "station_complex": "W 8 St-NY Aquarium (F,Q)",
+        "score": 0.8888888888888888
+      },
+      {
+        "official_name": "5 Av-53 St (E,F)",
+        "station_complex": "5 Av/53 St (E,M)",
+        "score": 0.875
+      },
+      {
+        "official_name": "5 Av-59 St (N,R,W)",
+        "station_complex": "5 Av/59 St (N,R,W)",
+        "score": 0.9444444444444444
+      },
+      {
+        "official_name": "57 St (M)",
+        "station_complex": "57 St (F)",
+        "score": 0.8888888888888888
+      },
+      {
+        "official_name": "Cathedral Pkwy-110 St (1)",
+        "station_complex": "Cathedral Pkwy (110 St) (1)",
+        "score": 0.9230769230769231
+      },
+      {
+        "official_name": "Cathedral Pkwy-110 St (B,C)",
+        "station_complex": "Cathedral Pkwy (110 St) (C,B)",
+        "score": 0.9285714285714286
+      },
+      {
+        "official_name": "Central Park North-110 St (2,3)/Malcolm X Plaza-110 St",
+        "station_complex": "Central Park North (110 St) (2,3)",
+        "score": 0.6582278481012658
+      },
+      {
+        "official_name": "Lexington Av (N,Q,R)/59 St (4,5,6)",
+        "station_complex": "Lexington Av (N,R,W)/59 St (4,5,6)",
+        "score": 0.9411764705882353
+      },
+      {
+        "official_name": "Lexington Av-53 St (E,F)/51 St (6)",
+        "station_complex": "Lexington Av-53 St (E,M)/51 St (6)",
+        "score": 0.9705882352941176
+      },
+      {
+        "official_name": "Lexington Av-63 St (M,Q)",
+        "station_complex": "Lexington Av/63 St (F,Q)",
+        "score": 0.9166666666666666
+      },
+      {
+        "official_name": "Roosevelt Island (M)",
+        "station_complex": "Roosevelt Island (F)",
+        "score": 0.95
+      },
+      {
+        "official_name": "21 St-Queensbridge (M)",
+        "station_complex": "21 St-Queensbridge (F)",
+        "score": 0.9545454545454546
+      },
+      {
+        "official_name": "39 Av (N,W)",
+        "station_complex": "39 Av-Dutch Kills (N,W)",
+        "score": 0.6470588235294118
+      },
+      {
+        "official_name": "Beach 67 St-Arverne By The Sea (A)",
+        "station_complex": "Beach 67 St (A)",
+        "score": 0.6122448979591837
+      },
+      {
+        "official_name": "Briarwood-Van Wyck Blvd (E,F)",
+        "station_complex": "Briarwood (E,F)",
+        "score": 0.6818181818181818
+      },
+      {
+        "official_name": "Court Sq (E,G,F,7)",
+        "station_complex": "Court Sq (E,G,M,7)",
+        "score": 0.8888888888888888
+      },
+      {
+        "official_name": "Jamaica Center-Parsons-Archer (E,J,Z)",
+        "station_complex": "Jamaica Center-Parsons/Archer (E,J,Z)",
+        "score": 0.9705882352941176
+      },
+      {
+        "official_name": "Queens Plaza (E,F,R)",
+        "station_complex": "Queens Plaza (E,M,R)",
+        "score": 0.95
+      },
+      {
+        "official_name": "Woodside-61 St (7)",
+        "station_complex": "61 St-Woodside (7)",
+        "score": 0.6666666666666666
+      }
+    ],
+    "unmatched": [],
+    "complexes_not_in_official": [
+      "501",
+      "502"
+    ]
+  },
+  "zone_annual": [
+    {
+      "year": 2022,
+      "zone": "inside",
+      "stations": 64,
+      "ours": 396613171.0,
+      "official": 396541104.0,
+      "ratio": 1.0001817390411059,
+      "median_station_ratio": 0.997869163510935
+    },
+    {
+      "year": 2022,
+      "zone": "outside",
+      "stations": 359,
+      "ours": 620089901.0,
+      "official": 616884361.0,
+      "ratio": 1.0051963385727654,
+      "median_station_ratio": 1.003496084496837
+    },
+    {
+      "year": 2023,
+      "zone": "inside",
+      "stations": 64,
+      "ours": 473725373.0,
+      "official": 472519351.0,
+      "ratio": 1.0025523229841227,
+      "median_station_ratio": 0.9999956830628627
+    },
+    {
+      "year": 2023,
+      "zone": "outside",
+      "stations": 359,
+      "ours": 684606466.0,
+      "official": 679478807.0,
+      "ratio": 1.0075464590612315,
+      "median_station_ratio": 1.005563896098862
+    },
+    {
+      "year": 2024,
+      "zone": "inside",
+      "stations": 64,
+      "ours": 506109347.0,
+      "official": 503097696.0,
+      "ratio": 1.0059862150511618,
+      "median_station_ratio": 1.0024435847540158
+    },
+    {
+      "year": 2024,
+      "zone": "outside",
+      "stations": 359,
+      "ours": 699974608.0,
+      "official": 691768661.0,
+      "ratio": 1.0118622705286153,
+      "median_station_ratio": 1.0098615180325912
+    },
+    {
+      "year": 2025,
+      "zone": "inside",
+      "stations": 64,
+      "ours": 541652614.0,
+      "official": 536466910.79999995,
+      "ratio": 1.0096663989811914,
+      "median_station_ratio": 1.0058773814198019
+    },
+    {
+      "year": 2025,
+      "zone": "outside",
+      "stations": 359,
+      "ours": 756863418.0,
+      "official": 745416450.7,
+      "ratio": 1.0153564725989752,
+      "median_station_ratio": 1.0135441772180942
+    }
+  ],
+  "zone_relative_change_by_year": [
+    {
+      "year": 2023,
+      "compared_with": 2022,
+      "ours_inside_growth": 0.19442673022071677,
+      "ours_outside_growth": 0.10404388927469399,
+      "ours_relative_change": 0.08186526081440482,
+      "official_inside_growth": 0.19160244986860175,
+      "official_outside_growth": 0.10146868677061494,
+      "official_relative_change": 0.08183052698688065,
+      "difference": 3.4733827524169314e-05
+    },
+    {
+      "year": 2024,
+      "compared_with": 2023,
+      "ours_inside_growth": 0.06836022692835586,
+      "ours_outside_growth": 0.022448140301380093,
+      "ours_relative_change": 0.04490407368088367,
+      "official_inside_growth": 0.06471342376833156,
+      "official_outside_growth": 0.018087177809505972,
+      "official_relative_change": 0.045797891354594666,
+      "difference": -0.0008938176737109949
+    },
+    {
+      "year": 2025,
+      "compared_with": 2024,
+      "ours_inside_growth": 0.0702284342517785,
+      "ours_outside_growth": 0.08127267667972315,
+      "ours_relative_change": -0.010214114040001832,
+      "official_inside_growth": 0.06632750470795234,
+      "official_outside_growth": 0.07755163355108974,
+      "official_relative_change": -0.010416325764500134,
+      "difference": 0.00020221172449830238
+    }
+  ],
+  "descriptive_analogs": {
+    "inside_zone_entries_change_first_toll_year_vs_prior_365_days": 0.07425765167328535,
+    "inside_zone_entries_change_2025_vs_2024_calendar": 0.0702284342517785,
+    "systemwide_entries_change_2025_vs_2024_calendar": 0.07663817814407459
+  },
+  "report_table_4_4_check": [
+    {
+      "year": 2022,
+      "window_start": "2022-01-01",
+      "published": 2692621,
+      "daily_ridership_recomputed": 2690991.5934065934,
+      "gap": -1629.406593406573,
+      "hourly_entries_average": 2700924.241758242
+    },
+    {
+      "year": 2022,
+      "window_start": "2022-01-05",
+      "published": 2692621,
+      "daily_ridership_recomputed": 2706079.817843866,
+      "gap": 13458.817843866069,
+      "hourly_entries_average": 2716177.3866171003
+    },
+    {
+      "year": 2023,
+      "window_start": "2023-01-01",
+      "published": 3120286,
+      "daily_ridership_recomputed": 3115553.285714286,
+      "gap": -4732.714285714086,
+      "hourly_entries_average": 3134720.5018315017
+    },
+    {
+      "year": 2023,
+      "window_start": "2023-01-05",
+      "published": 3120286,
+      "daily_ridership_recomputed": 3123953.7434944236,
+      "gap": 3667.743494423572,
+      "hourly_entries_average": 3143221.2342007435
+    },
+    {
+      "year": 2024,
+      "window_start": "2024-01-01",
+      "published": 3192829,
+      "daily_ridership_recomputed": 3191216.9270072994,
+      "gap": -1612.0729927006178,
+      "hourly_entries_average": 3222062.0255474453
+    },
+    {
+      "year": 2024,
+      "window_start": "2024-01-05",
+      "published": 3192829,
+      "daily_ridership_recomputed": 3193845.4814814813,
+      "gap": 1016.4814814813435,
+      "hourly_entries_average": 3224817.6333333333
+    },
+    {
+      "year": 2025,
+      "window_start": "2025-01-01",
+      "published": 3477379,
+      "daily_ridership_recomputed": 3478268.399267399,
+      "gap": 889.3992673992179,
+      "hourly_entries_average": 3520714.5750915753
+    },
+    {
+      "year": 2025,
+      "window_start": "2025-01-05",
+      "published": 3477379,
+      "daily_ridership_recomputed": 3489521.0446096654,
+      "gap": 12142.044609665405,
+      "hourly_entries_average": 3532161.029739777
+    }
+  ]
+}

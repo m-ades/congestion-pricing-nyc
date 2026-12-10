@@ -1,0 +1,1295 @@
+{
+  "built_at_utc": "2026-12-10T18:08:25+00:00",
+  "subway_run": "data/frozen/20261210T155551Z",
+  "run_complete": true,
+  "reference_run": "data/reference/20261210T161123Z",
+  "geofence_features": 7,
+  "geofence_rule": "union of all features; a point on the boundary counts as inside",
+  "coverage": {
+    "first_date": "2022-01-01",
+    "last_date": "2026-12-02",
+    "calendar_days": 1797,
+    "days_with_data": 1797,
+    "days_without_data": [],
+    "station_complexes": 426,
+    "station_days": 759665,
+    "missing_station_days": 5857,
+    "complexes_per_day": {
+      "min": 409,
+      "median": 424.0,
+      "max": 425
+    },
+    "complexes_with_missing_days": {
+      "502": 1796,
+      "501": 1795,
+      "202": 134,
+      "201": 128,
+      "207": 124,
+      "203": 123,
+      "200": 122,
+      "206": 121,
+      "208": 120,
+      "199": 119,
+      "334": 109,
+      "205": 99,
+      "209": 90,
+      "204": 81,
+      "247": 80,
+      "253": 66,
+      "282": 51,
+      "86": 51,
+      "252": 38,
+      "82": 35,
+      "286": 33,
+      "249": 32,
+      "85": 26,
+      "284": 26,
+      "84": 23,
+      "224": 20,
+      "246": 17,
+      "111": 16,
+      "145": 13,
+      "113": 13,
+      "251": 12,
+      "114": 12,
+      "463": 10,
+      "89": 10,
+      "88": 10,
+      "81": 9,
+      "446": 9,
+      "124": 9,
+      "283": 8,
+      "103": 8,
+      "130": 8,
+      "144": 8,
+      "437": 7,
+      "79": 7,
+      "131": 7,
+      "353": 7,
+      "197": 6,
+      "193": 6,
+      "43": 6,
+      "110": 6,
+      "37": 6,
+      "344": 6,
+      "134": 6,
+      "95": 5,
+      "349": 5,
+      "91": 5,
+      "41": 4,
+      "96": 4,
+      "50": 4,
+      "46": 4,
+      "47": 4,
+      "445": 4,
+      "276": 4,
+      "244": 4,
+      "90": 4,
+      "292": 4,
+      "108": 4,
+      "53": 4,
+      "80": 3,
+      "443": 3,
+      "350": 3,
+      "191": 3,
+      "436": 3,
+      "354": 3,
+      "107": 3,
+      "136": 3,
+      "280": 3,
+      "109": 3,
+      "94": 3,
+      "347": 3,
+      "248": 3,
+      "238": 3,
+      "93": 2,
+      "137": 2,
+      "351": 2,
+      "287": 2,
+      "45": 2,
+      "250": 2,
+      "126": 2,
+      "388": 2,
+      "362": 2,
+      "141": 2,
+      "363": 2,
+      "156": 2,
+      "457": 2,
+      "431": 2,
+      "380": 2,
+      "36": 2,
+      "133": 1,
+      "160": 1,
+      "444": 1,
+      "146": 1,
+      "357": 1,
+      "189": 1,
+      "361": 1,
+      "358": 1,
+      "366": 1,
+      "364": 1,
+      "373": 1,
+      "425": 1,
+      "419": 1,
+      "422": 1,
+      "423": 1,
+      "387": 1,
+      "381": 1,
+      "385": 1,
+      "370": 1,
+      "441": 1,
+      "52": 1,
+      "56": 1,
+      "135": 1,
+      "293": 1,
+      "301": 1,
+      "297": 1,
+      "296": 1,
+      "294": 1,
+      "343": 1,
+      "290": 1,
+      "306": 1,
+      "221": 1,
+      "87": 1,
+      "125": 1,
+      "122": 1,
+      "123": 1
+    },
+    "station_days_with_zero_entries": 0
+  },
+  "duplicates_and_nulls": {
+    "station_day_rows": 759665,
+    "station_day_duplicate_keys_across_months": 0,
+    "exact_duplicate_fare_rows": 0,
+    "fare_rows_sharing_a_key": 0,
+    "monthly": [
+      {
+        "month": "2022-01",
+        "fare_rows": 104762,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 63813398.0,
+        "control_ridership": 63813398.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-02",
+        "fare_rows": 95122,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 70111552.0,
+        "control_ridership": 70111552.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-03",
+        "fare_rows": 107740,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 87657664.0,
+        "control_ridership": 87657664.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-04",
+        "fare_rows": 103654,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 83650792.0,
+        "control_ridership": 83650792.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-05",
+        "fare_rows": 106407,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 88073364.0,
+        "control_ridership": 88073364.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-06",
+        "fare_rows": 103598,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 88309870.0,
+        "control_ridership": 88309870.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-07",
+        "fare_rows": 104378,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 80842118.0,
+        "control_ridership": 80842118.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-08",
+        "fare_rows": 105690,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 83601127.0,
+        "control_ridership": 83601127.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-09",
+        "fare_rows": 103755,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 91292433.0,
+        "control_ridership": 91292433.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-10",
+        "fare_rows": 109060,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 95493810.0,
+        "control_ridership": 95493810.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-11",
+        "fare_rows": 110071,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 91469945.0,
+        "control_ridership": 91469945.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2022-12",
+        "fare_rows": 114697,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 92386999.0,
+        "control_ridership": 92386999.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-01",
+        "fare_rows": 115628,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 89426128.0,
+        "control_ridership": 89426128.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-02",
+        "fare_rows": 104793,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 84882861.0,
+        "control_ridership": 84882861.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-03",
+        "fare_rows": 117098,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 101642481.0,
+        "control_ridership": 101642481.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-04",
+        "fare_rows": 113039,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 94592791.0,
+        "control_ridership": 94592791.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-05",
+        "fare_rows": 117441,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 104902783.0,
+        "control_ridership": 104902783.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-06",
+        "fare_rows": 113618,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 98093748.0,
+        "control_ridership": 98093748.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-07",
+        "fare_rows": 114415,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 91580897.0,
+        "control_ridership": 91580897.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-08",
+        "fare_rows": 115400,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 94666920.0,
+        "control_ridership": 94666920.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-09",
+        "fare_rows": 112213,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 95990088.0,
+        "control_ridership": 95990088.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-10",
+        "fare_rows": 117684,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 105225533.0,
+        "control_ridership": 105225533.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-11",
+        "fare_rows": 114266,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 99356762.0,
+        "control_ridership": 99356762.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2023-12",
+        "fare_rows": 118020,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 97970849.0,
+        "control_ridership": 97970849.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-01",
+        "fare_rows": 118728,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 92465722.0,
+        "control_ridership": 92465722.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-02",
+        "fare_rows": 110289,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 91275693.0,
+        "control_ridership": 91275693.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-03",
+        "fare_rows": 118706,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 101031532.0,
+        "control_ridership": 101031532.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-04",
+        "fare_rows": 115368,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 100283746.0,
+        "control_ridership": 100283746.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-05",
+        "fare_rows": 120244,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 106915502.0,
+        "control_ridership": 106915502.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-06",
+        "fare_rows": 115917,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 97448213.0,
+        "control_ridership": 97448213.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-07",
+        "fare_rows": 117388,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 95097222.0,
+        "control_ridership": 95097222.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-08",
+        "fare_rows": 118753,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 93824035.0,
+        "control_ridership": 93824035.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-09",
+        "fare_rows": 125553,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 104503330.0,
+        "control_ridership": 104503330.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-10",
+        "fare_rows": 130098,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 114680137.0,
+        "control_ridership": 114680137.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-11",
+        "fare_rows": 125238,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 103606445.0,
+        "control_ridership": 103606445.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2024-12",
+        "fare_rows": 129340,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 104952378.0,
+        "control_ridership": 104952378.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-01",
+        "fare_rows": 126406,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 99908368.0,
+        "control_ridership": 99908368.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-02",
+        "fare_rows": 117844,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 95052323.0,
+        "control_ridership": 95052323.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-03",
+        "fare_rows": 137999,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 109426505.0,
+        "control_ridership": 109426505.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-04",
+        "fare_rows": 135471,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 111146384.0,
+        "control_ridership": 111146384.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-05",
+        "fare_rows": 141513,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 114690418.0,
+        "control_ridership": 114690418.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-06",
+        "fare_rows": 138134,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 107708095.0,
+        "control_ridership": 107708095.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-07",
+        "fare_rows": 142112,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 107446874.0,
+        "control_ridership": 107446874.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-08",
+        "fare_rows": 142429,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 103662841.0,
+        "control_ridership": 103662841.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-09",
+        "fare_rows": 138593,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 112113271.0,
+        "control_ridership": 112113271.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-10",
+        "fare_rows": 142597,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 117325178.0,
+        "control_ridership": 117325178.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-11",
+        "fare_rows": 137164,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 107773402.0,
+        "control_ridership": 107773402.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2025-12",
+        "fare_rows": 139372,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 112262373.0,
+        "control_ridership": 112262373.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-01",
+        "fare_rows": 127824,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 101526068.0,
+        "control_ridership": 101526068.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-02",
+        "fare_rows": 111973,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 96304893.0,
+        "control_ridership": 96304893.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-03",
+        "fare_rows": 122526,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 115956667.0,
+        "control_ridership": 115956667.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-04",
+        "fare_rows": 114169,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 113552550.0,
+        "control_ridership": 113552550.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-05",
+        "fare_rows": 114836,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 114977151.0,
+        "control_ridership": 114977151.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-06",
+        "fare_rows": 109569,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 115340046.0,
+        "control_ridership": 115340046.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-07",
+        "fare_rows": 114397,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 109827791.0,
+        "control_ridership": 109827791.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-08",
+        "fare_rows": 112749,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 105602489.0,
+        "control_ridership": 105602489.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-09",
+        "fare_rows": 91618,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 112268648.0,
+        "control_ridership": 112268648.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-10",
+        "fare_rows": 82492,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 123998130.0,
+        "control_ridership": 123998130.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-11",
+        "fare_rows": 79306,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 109901788.0,
+        "control_ridership": 109901788.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      },
+      {
+        "month": "2026-12-01_to_2026-12-03",
+        "fare_rows": 5169,
+        "exact_duplicate_rows": 0,
+        "rows_sharing_a_key": 0,
+        "conflicting_rows_after_dropping_exact": 0,
+        "null_station_id": 0,
+        "null_payment_method": 0,
+        "null_fare_class": 0,
+        "null_ridership": 0,
+        "negative_ridership_rows": 0,
+        "ridership": 9037722.0,
+        "control_ridership": 9037722.0,
+        "payment_methods": [
+          "metrocard",
+          "omny"
+        ]
+      }
+    ]
+  },
+  "assignments": {
+    "complexes": 426,
+    "inside": 65,
+    "outside_manhattan": 56,
+    "outside_other_borough": 305,
+    "with_more_than_one_attribute_set": 42,
+    "with_more_than_one_name": 38,
+    "with_more_than_one_borough": 0,
+    "with_more_than_one_coordinate_set": 32,
+    "max_coordinate_shift_m": 434.78941159243476,
+    "zone_changes_under_another_observed_coordinate_set": [
+      "635"
+    ],
+    "near_boundary_150m": [
+      "8",
+      "22",
+      "328",
+      "329",
+      "414",
+      "613",
+      "614",
+      "622",
+      "635"
+    ],
+    "entrances_both_sides": [
+      "8",
+      "329",
+      "414",
+      "613",
+      "614",
+      "635"
+    ],
+    "canonical_zone_differs_from_entrance_majority": [],
+    "mta_cbd_flag_disagrees": [],
+    "without_entrance_records": [],
+    "review_flag": [
+      "8",
+      "22",
+      "328",
+      "329",
+      "414",
+      "613",
+      "614",
+      "622",
+      "635"
+    ]
+  }
+}

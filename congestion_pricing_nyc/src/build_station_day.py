@@ -342,8 +342,8 @@ def main() -> None:
         else:
             frame.to_csv(path, index=False, lineterminator="\n", float_format="%.6f")
     report = {
-        "built_at_utc": _now(), "subway_run": str(run_dir), "run_complete": complete,
-        "reference_run": str(reference_dir), "geofence_features": features,
+        "built_at_utc": _now(), "subway_run": _rel(run_dir), "run_complete": complete,
+        "reference_run": _rel(reference_dir), "geofence_features": features,
         "geofence_rule": "union of all features; a point on the boundary counts as inside",
         "coverage": coverage(station_day.assign(date=pd.to_datetime(station_day.date))),
         "duplicates_and_nulls": fare_checks,

@@ -66,7 +66,9 @@ PUBLISHED = [
      "figure": "1,194,866,357 (2024); 1,281,883,362 (2025); +7.3%",
      "measure": "official annual subway ridership: all passengers entering, including bus transfers; excludes "
                 "employees; includes a systemwide adjustment not allocated to stations",
-     "period": "calendar years", "comparable": "yes", "note": "See the annual and station-level comparison."},
+     "period": "calendar years", "comparable": "yes",
+     "note": "See the annual and station-level comparison. In the archived workbook, the Systemwide Adjustment row is "
+             "blank for 2019 to 2025, and the borough rows sum to the System Total."},
 ]
 # Table 4-4 of the first evaluation report: average daily subway ridership, January to September.
 REPORT_TABLE_4_4 = {2022: 2_692_621, 2023: 3_120_286, 2024: 3_192_829, 2025: 3_477_379}
@@ -184,7 +186,8 @@ def main() -> None:
     stations = pd.read_csv(args.build / "station_assignments.csv", dtype={"station_complex_id": str})
     day = day.merge(stations[["station_complex_id", "zone"]], on="station_complex_id")
 
-    run_dir = args.run or Path(json.loads((args.build / "build_report.json").read_text())["subway_run"])
+    # The build report names the run relative to the workspace (older reports used an absolute path).
+    run_dir = args.run or WORKSPACE / json.loads((args.build / "build_report.json").read_text())["subway_run"]
     manifest = json.loads((run_dir / "manifest.json").read_text())
     daily_path = run_dir / manifest["daily_ridership"]["path"]
     if sha256(daily_path) != manifest["daily_ridership"]["sha256"]:
@@ -255,6 +258,22 @@ def main() -> None:
                 "median_station_ratio": float((group[f"ours_{year}"] / group[f"official_{year}"]).median())})
     zone_summary = pd.DataFrame(zone_summary)
 
+    # The same inside-vs-outside comparison on both sources: for each pair of consecutive calendar years,
+    # (inside total growth) / (outside total growth) - 1. Totals over matched stations, not per station-day means,
+    # so this is a check on the data, not a re-estimate of the model.
+    wide = zone_summary.pivot(index="year", columns="zone", values=["ours", "official"])
+    zone_change = []
+    for before, after in zip(station_years, station_years[1:]):
+        row = {"year": after, "compared_with": before}
+        for source in ("ours", "official"):
+            growth = {z: wide.loc[after, (source, z)] / wide.loc[before, (source, z)] for z in ("inside", "outside")}
+            row[f"{source}_inside_growth"] = growth["inside"] - 1
+            row[f"{source}_outside_growth"] = growth["outside"] - 1
+            row[f"{source}_relative_change"] = growth["inside"] / growth["outside"] - 1
+        row["difference"] = row["ours_relative_change"] - row["official_relative_change"]
+        zone_change.append(row)
+    zone_change = pd.DataFrame(zone_change)
+
     # Recompute the report's Table 4-4 subway row from the frozen daily file (two candidate start days).
     table_4_4 = []
     for year, published in REPORT_TABLE_4_4.items():
@@ -287,6 +306,7 @@ def main() -> None:
         "station_annual_comparison.csv": station_table,
         "station_name_crosswalk.csv": xwalk,
         "zone_annual_comparison.csv": zone_summary,
+        "zone_relative_change_by_year.csv": zone_change,
         "official_closures.csv": closures,
         "published_zone_figures.csv": pd.DataFrame(PUBLISHED),
     }
@@ -312,6 +332,7 @@ def main() -> None:
                           "complexes_not_in_official": sorted(set(stations.station_complex_id) -
                                                               set(xwalk.station_complex_id.dropna()))},
         "zone_annual": zone_summary.to_dict(orient="records"),
+        "zone_relative_change_by_year": zone_change.to_dict(orient="records"),
         "descriptive_analogs": analogs,
         "report_table_4_4_check": table_4_4,
     }

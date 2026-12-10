@@ -12,8 +12,8 @@ Design:
 - Uncertainty: two-way clustered by station complex and date (Cameron, Gelbach, and Miller). There is one treated
   zone, so every interval is conditional on that one zone.
 - Cross-checks: OLS on log entries with the same fixed effects, and the raw 2 x 2 ratio of means.
-- Event study: quarters -8 to +3 around the toll, reference quarter -1, plus each post quarter compared with the
-  same quarter a year earlier.
+- Event study: quarters -8 to +3 around the toll, reference quarter -1, plus each quarter from -4 on compared with
+  the same quarter a year earlier (before the toll, this is a placebo check of the same form).
 - Sensitivity: comparison groups, a balanced panel, excluding boundary-flagged complexes, and placebo toll dates.
 
 Missing station-days are left missing, not set to zero: a missing row means no reported entries, which can be a
@@ -32,7 +32,7 @@ import pandas as pd
 import pyfixest as pf
 from scipy import stats
 
-from common import OUTPUT_DIR, sha256, write_json
+from common import OUTPUT_DIR, WORKSPACE, sha256, write_json
 
 TOLL_START = date(2025, 1, 5)
 PLACEBO_DATES = (date(2023, 1, 5), date(2024, 1, 5))
@@ -69,7 +69,9 @@ def load_panel(build_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     panel = panel.rename(columns={"station_complex_id": "station"})
     panel["station"] = panel.station.astype("string")
     panel["inside"] = (panel.zone == "inside").astype(int)
-    return panel, stations, {"build_dir": str(build_dir), "inputs_sha256": inputs,
+    shown = build_dir.resolve()
+    shown = shown.relative_to(WORKSPACE) if shown.is_relative_to(WORKSPACE) else shown
+    return panel, stations, {"build_dir": str(shown), "inputs_sha256": inputs,
                              "build_run_complete": manifest.get("run_complete", False)}
 
 
@@ -231,16 +233,23 @@ def event_study(panel: pd.DataFrame, last_quarter: int = 3) -> tuple[pd.DataFram
         rows.append(row)
     table = pd.DataFrame(rows)
 
-    # Each post quarter against the same quarter a year earlier: beta_k - beta_{k-4}.
-    # Post quarters against the same season before the toll (k - 4 in year one, k - 8 in year two), and
-    # year-two quarters against the same season in year one (k - 4).
+    # Same-season contrasts, beta_k - beta_other, so that the holiday-heavy reference quarter doesn't drive them:
+    # - the pre-toll year's quarters (-4 to -1) against the same season a year earlier (k - 4), a placebo check
+    #   of the same form as the post-period contrasts;
+    # - post quarters against the same season before the toll (k - 4 in year one, k - 8 in year two);
+    # - year-two quarters against the same season in year one (k - 4).
     year_over_year = []
-    for k in range(0, last_quarter + 1):
-        targets = [(k - 4, "same season, before the toll")] if k <= 3 else [
-            (k - 8, "same season, before the toll"), (k - 4, "same season, first toll year")]
+    for k in range(-4, last_quarter + 1):
+        if k < 0:
+            targets = [(k - 4, "same season a year earlier, both before the toll")]
+        elif k <= 3:
+            targets = [(k - 4, "same season, before the toll")]
+        else:
+            targets = [(k - 8, "same season, before the toll"), (k - 4, "same season, first toll year")]
         for other, comparison in targets:
-            weights = np.zeros(len(names))
-            weights[index[k]] = 1.0
+            weights = np.zeros(len(names))  # the reference quarter has no coefficient: its beta is 0
+            if k in index:
+                weights[index[k]] = 1.0
             if other in index:
                 weights[index[other]] = -1.0
             diff, se = float(weights @ coef), float(np.sqrt(weights @ vcov @ weights))
@@ -317,7 +326,10 @@ def descriptives(panel: pd.DataFrame, primary: pd.DataFrame) -> dict[str, pd.Dat
     month = panel.assign(month=panel.date.dt.to_period("M").astype(str))
     monthly = month.groupby(["month", "zone"]).agg(
         station_days=("entries", "size"), stations=("station", "nunique"), entries=("entries", "sum"),
-        entries_omny=("entries_omny", "sum")).reset_index()
+        entries_omny=("entries_omny", "sum"), days_with_data=("date", "nunique")).reset_index()
+    # A month at either end of the data can be partial; charts leave those out.
+    monthly["calendar_days"] = pd.PeriodIndex(monthly.month, freq="M").days_in_month
+    monthly["complete_month"] = monthly.days_with_data == monthly.calendar_days
     monthly["mean_entries_per_station_day"] = monthly.entries / monthly.station_days
     monthly["omny_share"] = monthly.entries_omny / monthly.entries
     base = primary[primary.post == 0].groupby("zone").entries.mean()

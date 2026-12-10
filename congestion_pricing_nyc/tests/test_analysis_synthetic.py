@@ -75,7 +75,9 @@ def test_event_study_is_flat_before_and_shifted_after(build):
     assert (np.abs(est.beta - target) < 4 * est.se).all()  # within 4 standard errors of the truth
     assert summary["pretrend_test"]["df"] == 7
     yoy = pd.DataFrame(summary["year_over_year"])
-    assert (np.abs(yoy.beta - np.log1p(EFFECT)) < 4 * yoy.se).all()
+    assert list(yoy.quarter) == list(range(-4, 4)) and (yoy.compared_with_quarter == yoy.quarter - 4).all()
+    truth = np.where(yoy.quarter >= 0, np.log1p(EFFECT), 0.0)  # pre-toll rows are placebo contrasts
+    assert (np.abs(yoy.beta - truth) < 4 * yoy.se).all()
     assert summary["used_vcov_min_eigenvalue"] > 0
 
 
@@ -129,5 +131,6 @@ def test_extended_event_study_marks_the_partial_quarter(build):
     assert table.set_index("quarter").loc[7, "partial"] and not table.set_index("quarter").loc[6, "partial"]
     assert table.set_index("quarter").loc[7, "end"] == "2026-12-02"
     comparisons = pd.DataFrame(summary["year_over_year"])
-    assert set(comparisons.comparison) == {"same season, before the toll", "same season, first toll year"}
+    assert set(comparisons.comparison) == {"same season a year earlier, both before the toll",
+                                           "same season, before the toll", "same season, first toll year"}
     assert comparisons[comparisons.quarter == 5].compared_with_quarter.tolist() == [-3, 1]

@@ -1,0 +1,425 @@
+official_name,station_complex_id,method,score,station_complex,borough,zone
+"Times Sq-42 St (N,Q,R,S,W,1,2,3,7)/42 St (A,C,E)/Bryant Pk (B,D,F,M)/5 Av (7)",611,manual,1.0,"Times Sq-42 St (N,Q,R,W,S,1,2,3,7)/42 St (A,C,E)",Manhattan,inside
+"Times Sq-42 St (N,Q,R,S,W,1,2,3,7)/42 St (A,C,E)/Bryant Pk (B,D,F,M)/5 Av (7)",609,manual,1.0,"Bryant Pk (B,D,F,M)/5 Av (7)",Manhattan,inside
+"138 St-Grand Concourse (4,5)",391,exact,1.0,"138 St-Grand Concourse (4,5)",Bronx,outside
+"149 St-Grand Concourse (2,4,5)",603,exact,1.0,"149 St-Grand Concourse (2,4,5)",Bronx,outside
+"161 St-Yankee Stadium (B,D,4)",604,exact,1.0,"161 St-Yankee Stadium (B,D,4)",Bronx,outside
+167 St (4),388,exact,1.0,167 St (4),Bronx,outside
+"167 St (B,D)",218,exact,1.0,"167 St (B,D)",Bronx,outside
+170 St (4),387,exact,1.0,170 St (4),Bronx,outside
+"170 St (B,D)",217,exact,1.0,"170 St (B,D)",Bronx,outside
+"174 St (2,5)",428,exact,1.0,"174 St (2,5)",Bronx,outside
+"174-175 Sts (B,D)",216,exact,1.0,"174-175 Sts (B,D)",Bronx,outside
+176 St (4),385,exact,1.0,176 St (4),Bronx,outside
+"182-183 Sts (B,D)",214,exact,1.0,"182-183 Sts (B,D)",Bronx,outside
+183 St (4),383,exact,1.0,183 St (4),Bronx,outside
+"219 St (2,5)",420,exact,1.0,"219 St (2,5)",Bronx,outside
+"225 St (2,5)",419,exact,1.0,"225 St (2,5)",Bronx,outside
+231 St (1),295,exact,1.0,231 St (1),Bronx,outside
+"233 St (2,5)",418,exact,1.0,"233 St (2,5)",Bronx,outside
+238 St (1),294,exact,1.0,238 St (1),Bronx,outside
+3 Av-138 St (6),377,exact,1.0,3 Av-138 St (6),Bronx,outside
+"3 Av-149 St (2,5)",434,exact,1.0,"3 Av-149 St (2,5)",Bronx,outside
+"Allerton Av (2,5)",423,exact,1.0,"Allerton Av (2,5)",Bronx,outside
+Baychester Av (5),443,exact,1.0,Baychester Av (5),Bronx,outside
+"Bedford Park Blvd (B,D)",211,exact,1.0,"Bedford Park Blvd (B,D)",Bronx,outside
+Bedford Park Blvd-Lehman College (4),380,exact,1.0,Bedford Park Blvd-Lehman College (4),Bronx,outside
+"Bronx Park East (2,5)",425,exact,1.0,"Bronx Park East (2,5)",Bronx,outside
+Brook Av (6),376,exact,1.0,Brook Av (6),Bronx,outside
+Buhre Av (6),361,exact,1.0,Buhre Av (6),Bronx,outside
+"Burke Av (2,5)",422,exact,1.0,"Burke Av (2,5)",Bronx,outside
+Burnside Av (4),384,exact,1.0,Burnside Av (4),Bronx,outside
+Castle Hill Av (6),365,exact,1.0,Castle Hill Av (6),Bronx,outside
+Cypress Av (6),375,exact,1.0,Cypress Av (6),Bronx,outside
+East 143 St-St Mary's St (6),374,exact,1.0,E 143 St-St Mary's St (6),Bronx,outside
+East 149 St (6),373,exact,1.0,E 149 St (6),Bronx,outside
+"East 180 St (2,5)",426,exact,1.0,"E 180 St (2,5)",Bronx,outside
+Eastchester-Dyre Av (5),442,exact,1.0,Eastchester-Dyre Av (5),Bronx,outside
+Elder Av (6),369,exact,1.0,Elder Av (6),Bronx,outside
+Fordham Rd (4),382,exact,1.0,Fordham Rd (4),Bronx,outside
+"Fordham Rd (B,D)",213,exact,1.0,"Fordham Rd (B,D)",Bronx,outside
+"Freeman St (2,5)",429,exact,1.0,"Freeman St (2,5)",Bronx,outside
+"Gun Hill Rd (2,5)",421,exact,1.0,"Gun Hill Rd (2,5)",Bronx,outside
+Gun Hill Rd (5),444,exact,1.0,Gun Hill Rd (5),Bronx,outside
+Hunts Point Av (6),371,exact,1.0,Hunts Point Av (6),Bronx,outside
+"Intervale Av (2,5)",431,exact,1.0,"Intervale Av (2,5)",Bronx,outside
+"Jackson Av (2,5)",433,exact,1.0,"Jackson Av (2,5)",Bronx,outside
+Kingsbridge Rd (4),381,exact,1.0,Kingsbridge Rd (4),Bronx,outside
+"Kingsbridge Rd (B,D)",212,exact,1.0,"Kingsbridge Rd (B,D)",Bronx,outside
+Longwood Av (6),372,exact,1.0,Longwood Av (6),Bronx,outside
+Middletown Rd (6),362,exact,1.0,Middletown Rd (6),Bronx,outside
+Morris Park (5),446,exact,1.0,Morris Park (5),Bronx,outside
+Morrison Av-Soundview (6),368,exact,1.0,Morrison Av-Soundview (6),Bronx,outside
+Mosholu Pkwy (4),379,exact,1.0,Mosholu Pkwy (4),Bronx,outside
+Mt Eden Av (4),386,exact,1.0,Mt Eden Av (4),Bronx,outside
+"Nereid Av (2,5)",417,exact,1.0,"Nereid Av (2,5)",Bronx,outside
+Norwood-205 St (D),210,exact,1.0,Norwood-205 St (D),Bronx,outside
+Parkchester (6),366,exact,1.0,Parkchester (6),Bronx,outside
+Pelham Bay Park (6),360,exact,1.0,Pelham Bay Park (6),Bronx,outside
+"Pelham Pkwy (2,5)",424,exact,1.0,"Pelham Pkwy (2,5)",Bronx,outside
+Pelham Pkwy (5),445,exact,1.0,Pelham Pkwy (5),Bronx,outside
+"Prospect Av (2,5)",432,exact,1.0,"Prospect Av (2,5)",Bronx,outside
+"Simpson St (2,5)",430,exact,1.0,"Simpson St (2,5)",Bronx,outside
+St. Lawrence Ave. (6),367,exact,1.0,St Lawrence Av (6),Bronx,outside
+"Tremont Av (B,D)",215,exact,1.0,"Tremont Av (B,D)",Bronx,outside
+Van Cortlandt Park-242 St (1),293,exact,1.0,Van Cortlandt Park-242 St (1),Bronx,outside
+Wakefield-241 St (2),416,exact,1.0,Wakefield-241 St (2),Bronx,outside
+"West Farms Sq-East Tremont Av (2,5)",427,exact,1.0,"West Farms Sq-E Tremont Av (2,5)",Bronx,outside
+Westchester Sq-East Tremont Av (6),363,exact,1.0,Westchester Sq-E Tremont Av (6),Bronx,outside
+Whitlock Av (6),370,exact,1.0,Whitlock Av (6),Bronx,outside
+Woodlawn (4),378,exact,1.0,Woodlawn (4),Bronx,outside
+Zerega Av (6),364,exact,1.0,Zerega Av (6),Bronx,outside
+"15 St-Prospect Park (F,G)",241,exact,1.0,"15 St-Prospect Park (F,G)",Brooklyn,outside
+18 Av (D),66,exact,1.0,18 Av (D),Brooklyn,outside
+18 Av (F),245,exact,1.0,18 Av (F),Brooklyn,outside
+18 Av (N),74,exact,1.0,18 Av (N),Brooklyn,outside
+20 Av (D),67,exact,1.0,20 Av (D),Brooklyn,outside
+20 Av (N),75,exact,1.0,20 Av (N),Brooklyn,outside
+25 Av (D),69,exact,1.0,25 Av (D),Brooklyn,outside
+25 St (R),31,exact,1.0,25 St (R),Brooklyn,outside
+"36 St (D,N,R)",32,exact,1.0,"36 St (D,N,R)",Brooklyn,outside
+"4 Av (F,G)/9 St (R)",608,exact,1.0,"4 Av (F,G)/9 St (R)",Brooklyn,outside
+45 St (R),33,exact,1.0,45 St (R),Brooklyn,outside
+50 St (D),61,exact,1.0,50 St (D),Brooklyn,outside
+53 St (R),34,exact,1.0,53 St (R),Brooklyn,outside
+55 St (D),62,exact,1.0,55 St (D),Brooklyn,outside
+"59 St (N,R)",35,exact,1.0,"59 St (N,R)",Brooklyn,outside
+"7 Av (B,Q)",41,exact,1.0,"7 Av (B,Q)",Brooklyn,outside
+"7 Av (F,G)",240,exact,1.0,"7 Av (F,G)",Brooklyn,outside
+71 St (D),64,exact,1.0,71 St (D),Brooklyn,outside
+77 St (R),37,exact,1.0,77 St (R),Brooklyn,outside
+79 St (D),65,exact,1.0,79 St (D),Brooklyn,outside
+8 Av (N),71,exact,1.0,8 Av (N),Brooklyn,outside
+86 St. (N),79,exact,1.0,86 St (N),Brooklyn,outside
+86 St. (R),38,exact,1.0,86 St (R),Brooklyn,outside
+9 Av (D),59,exact,1.0,9 Av (D),Brooklyn,outside
+Alabama Av (J),91,exact,1.0,Alabama Av (J),Brooklyn,outside
+Atlantic Av (L),133,exact,1.0,Atlantic Av (L),Brooklyn,outside
+"Atlantic Av-Barclays Ctr (B,D,N,Q,R,2,3,4,5)",617,exact,1.0,"Atlantic Av-Barclays Ctr (B,D,N,Q,R,2,3,4,5)",Brooklyn,outside
+Avenue H (Q),48,exact,1.0,Avenue H (Q),Brooklyn,outside
+Avenue I (F),246,exact,1.0,Avenue I (F),Brooklyn,outside
+Avenue J (Q),49,exact,1.0,Avenue J (Q),Brooklyn,outside
+Avenue M (Q),50,exact,1.0,Avenue M (Q),Brooklyn,outside
+Avenue N (F),248,exact,1.0,Avenue N (F),Brooklyn,outside
+Avenue P (F),249,exact,1.0,Avenue P (F),Brooklyn,outside
+Avenue U (F),251,exact,1.0,Avenue U (F),Brooklyn,outside
+Avenue U (N),78,exact,1.0,Avenue U (N),Brooklyn,outside
+Avenue U (Q),52,exact,1.0,Avenue U (Q),Brooklyn,outside
+Avenue X (F),252,exact,1.0,Avenue X (F),Brooklyn,outside
+Bay 50 St (D),70,exact,1.0,Bay 50 St (D),Brooklyn,outside
+Bay Pkwy (D),68,exact,1.0,Bay Pkwy (D),Brooklyn,outside
+Bay Pkwy (F),247,exact,1.0,Bay Pkwy (F),Brooklyn,outside
+Bay Pkwy (N),76,exact,1.0,Bay Pkwy (N),Brooklyn,outside
+Bay Ridge Av (R),36,exact,1.0,Bay Ridge Av (R),Brooklyn,outside
+Bay Ridge-95 St (R),39,exact,1.0,Bay Ridge-95 St (R),Brooklyn,outside
+Bedford Av (L),120,exact,1.0,Bedford Av (L),Brooklyn,outside
+Bedford-Nostrand Avs (G),289,exact,1.0,Bedford-Nostrand Avs (G),Brooklyn,outside
+"Bergen St (2,3)",339,exact,1.0,"Bergen St (2,3)",Brooklyn,outside
+"Bergen St (F,G)",236,exact,1.0,"Bergen St (F,G)",Brooklyn,outside
+Beverley Rd (Q),45,exact,1.0,Beverley Rd (Q),Brooklyn,outside
+"Beverly Rd (2,5)",357,exact,1.0,"Beverly Rd (2,5)",Brooklyn,outside
+"Brighton Beach (B,Q)",55,exact,1.0,"Brighton Beach (B,Q)",Brooklyn,outside
+Broadway (G),286,exact,1.0,Broadway (G),Brooklyn,outside
+"Broadway Junction (A,C,J,L,Z)",621,exact,1.0,"Broadway Junction (A,C,J,L,Z)",Brooklyn,outside
+Bushwick Av-Aberdeen St (L),131,exact,1.0,Bushwick Av-Aberdeen St (L),Brooklyn,outside
+Canarsie-Rockaway Pkwy (L),138,exact,1.0,Canarsie-Rockaway Pkwy (L),Brooklyn,outside
+"Carroll St (F,G)",237,exact,1.0,"Carroll St (F,G)",Brooklyn,outside
+Central Av (M),114,exact,1.0,Central Av (M),Brooklyn,outside
+"Chauncey St (J,Z)",93,exact,1.0,"Chauncey St (J,Z)",Brooklyn,outside
+"Church Av (2,5)",356,exact,1.0,"Church Av (2,5)",Brooklyn,outside
+"Church Av (B,Q)",44,exact,1.0,"Church Av (B,Q)",Brooklyn,outside
+"Church Av (F,G)",243,exact,1.0,"Church Av (F,G)",Brooklyn,outside
+"Clark St (2,3)",334,exact,1.0,"Clark St (2,3)",Brooklyn,outside
+Classon Av (G),290,exact,1.0,Classon Av (G),Brooklyn,outside
+Cleveland St (J),89,exact,1.0,Cleveland St (J),Brooklyn,outside
+Clinton-Washington Avs (C),177,exact,1.0,Clinton-Washington Avs (C),Brooklyn,outside
+Clinton-Washington Avs (G),291,exact,1.0,Clinton-Washington Avs (G),Brooklyn,outside
+"Coney Island-Stillwell Av (D,F,N,Q)",58,exact,1.0,"Coney Island-Stillwell Av (D,F,N,Q)",Brooklyn,outside
+Cortelyou Rd (Q),46,exact,1.0,Cortelyou Rd (Q),Brooklyn,outside
+"Crescent St (J,Z)",87,exact,1.0,"Crescent St (J,Z)",Brooklyn,outside
+"Crown Heights-Utica Av (3,4)",345,exact,1.0,"Crown Hts-Utica Av (3,4)",Brooklyn,outside
+Cypress Hills (J),86,exact,1.0,Cypress Hills (J),Brooklyn,outside
+"DeKalb Av (B,Q,R)",26,exact,1.0,"DeKalb Av (B,Q,R)",Brooklyn,outside
+DeKalb Av (L),127,exact,1.0,DeKalb Av (L),Brooklyn,outside
+Ditmas Av (F),244,exact,1.0,Ditmas Av (F),Brooklyn,outside
+East 105 St (L),137,exact,1.0,East 105 St (L),Brooklyn,outside
+"Eastern Pkwy-Brooklyn Museum (2,3)",341,exact,1.0,"Eastern Pkwy-Brooklyn Museum (2,3)",Brooklyn,outside
+"Euclid Av (A,C)",188,exact,1.0,"Euclid Av (A,C)",Brooklyn,outside
+"Flatbush Av-Brooklyn College (2,5)",359,exact,1.0,"Flatbush Av-Brooklyn College (2,5)",Brooklyn,outside
+Flushing Av (G),287,exact,1.0,Flushing Av (G),Brooklyn,outside
+"Flushing Av (J,M)",98,exact,1.0,"Flushing Av (M,J)",Brooklyn,outside
+Fort Hamilton Pkwy (D),60,exact,1.0,Fort Hamilton Pkwy (D),Brooklyn,outside
+"Fort Hamilton Pkwy (F,G)",242,exact,1.0,"Fort Hamilton Pkwy (F,G)",Brooklyn,outside
+Fort Hamilton Pkwy (N),72,exact,1.0,Fort Hamilton Pkwy (N),Brooklyn,outside
+"Franklin Av (2,3,4,5)/Botanic Garden (S)",626,exact,1.0,"Franklin Av (2,3,4,5)/Botanic Garden (S)",Brooklyn,outside
+"Franklin Av (C,S)",627,exact,1.0,"Franklin Av (C,S)",Brooklyn,outside
+Fulton St (G),292,exact,1.0,Fulton St (G),Brooklyn,outside
+"Gates Av (J,Z)",95,exact,1.0,"Gates Av (J,Z)",Brooklyn,outside
+Graham Av (L),122,exact,1.0,Graham Av (L),Brooklyn,outside
+"Grand Army Plaza (2,3)",340,exact,1.0,"Grand Army Plaza (2,3)",Brooklyn,outside
+Grand St (L),123,exact,1.0,Grand St (L),Brooklyn,outside
+Grant Av (A),189,exact,1.0,Grant Av (A),Brooklyn,outside
+Greenpoint Av (G),283,exact,1.0,Greenpoint Av (G),Brooklyn,outside
+Halsey St (J),94,exact,1.0,Halsey St (J),Brooklyn,outside
+"Hewes St (J,M)",100,exact,1.0,"Hewes St (M,J)",Brooklyn,outside
+"High St (A,C)",173,exact,1.0,"High St (A,C)",Brooklyn,outside
+"Hoyt St (2,3)",336,exact,1.0,"Hoyt St (2,3)",Brooklyn,outside
+"Hoyt-Schermerhorn Sts (A,C,G)",175,exact,1.0,"Hoyt-Schermerhorn Sts (A,C,G)",Brooklyn,outside
+"Jay St-MetroTech (A,C,F,R)",636,exact,1.0,"Jay St-MetroTech (A,C,F,R)",Brooklyn,outside
+Jefferson St (L),126,exact,1.0,Jefferson St (L),Brooklyn,outside
+Junius St (3),349,exact,1.0,Junius St (3),Brooklyn,outside
+"Kings Hwy (B,Q)",51,exact,1.0,"Kings Hwy (B,Q)",Brooklyn,outside
+Kings Hwy (F),250,exact,1.0,Kings Hwy (F),Brooklyn,outside
+Kings Hwy (N),77,exact,1.0,Kings Hwy (N),Brooklyn,outside
+Kingston Av (3),344,exact,1.0,Kingston Av (3),Brooklyn,outside
+Kingston-Throop Avs (C),180,exact,1.0,Kingston-Throop Avs (C),Brooklyn,outside
+Knickerbocker Av (M),113,exact,1.0,Knickerbocker Av (M),Brooklyn,outside
+Kosciuszko St (J),96,exact,1.0,Kosciuszko St (J),Brooklyn,outside
+Lafayette Av (C),176,exact,1.0,Lafayette Av (C),Brooklyn,outside
+Liberty Av (C),185,exact,1.0,Liberty Av (C),Brooklyn,outside
+Livonia Av (L),135,exact,1.0,Livonia Av (L),Brooklyn,outside
+"Lorimer St (J,M)",99,exact,1.0,"Lorimer St (M,J)",Brooklyn,outside
+Lorimer St (L)/Metropolitan Av (G),629,exact,1.0,Lorimer St (L)/Metropolitan Av (G),Brooklyn,outside
+"Marcy Av (J,M,Z)",101,exact,1.0,"Marcy Av (M,J,Z)",Brooklyn,outside
+Montrose Av (L),124,exact,1.0,Montrose Av (L),Brooklyn,outside
+Morgan Av (L),125,exact,1.0,Morgan Av (L),Brooklyn,outside
+"Myrtle Av (J,M,Z)",97,exact,1.0,"Myrtle Av (M,J,Z)",Brooklyn,outside
+Myrtle-Willoughby Avs (G),288,exact,1.0,Myrtle-Willoughby Avs (G),Brooklyn,outside
+"Myrtle-Wyckoff Avs (L,M)",630,exact,1.0,"Myrtle-Wyckoff Avs (L,M)",Brooklyn,outside
+Nassau Av (G),284,exact,1.0,Nassau Av (G),Brooklyn,outside
+Neck Rd (Q),53,exact,1.0,Neck Rd (Q),Brooklyn,outside
+Neptune Av (F),253,exact,1.0,Neptune Av (F),Brooklyn,outside
+"Nevins St (2,3,4,5)",337,exact,1.0,"Nevins St (2,3,4,5)",Brooklyn,outside
+New Lots Av (3),352,exact,1.0,New Lots Av (3),Brooklyn,outside
+New Lots Av (L),136,exact,1.0,New Lots Av (L),Brooklyn,outside
+New Utrecht Av (N)/62 St (D),615,exact,1.0,New Utrecht Av (N)/62 St (D),Brooklyn,outside
+"Newkirk Plaza (B,Q)",47,exact,1.0,"Newkirk Plaza (B,Q)",Brooklyn,outside
+"Norwood Av (J,Z)",88,exact,1.0,"Norwood Av (J,Z)",Brooklyn,outside
+Nostrand Av (3),343,exact,1.0,Nostrand Av (3),Brooklyn,outside
+"Nostrand Av (A,C)",179,exact,1.0,"Nostrand Av (A,C)",Brooklyn,outside
+Ocean Pkwy (Q),56,exact,1.0,Ocean Pkwy (Q),Brooklyn,outside
+Park Pl (S),141,exact,1.0,Park Pl (S),Brooklyn,outside
+Parkside Av (Q),43,exact,1.0,Parkside Av (Q),Brooklyn,outside
+Pennsylvania Av (3),350,exact,1.0,Pennsylvania Av (3),Brooklyn,outside
+Prospect Av (R),30,exact,1.0,Prospect Av (R),Brooklyn,outside
+"Prospect Park (B,Q,S)",42,exact,1.0,"Prospect Park (B,Q,S)",Brooklyn,outside
+Ralph Av (C),182,exact,1.0,Ralph Av (C),Brooklyn,outside
+Rockaway Av (3),348,exact,1.0,Rockaway Av (3),Brooklyn,outside
+Rockaway Av (C),183,exact,1.0,Rockaway Av (C),Brooklyn,outside
+Saratoga Av (3),347,exact,1.0,Saratoga Av (3),Brooklyn,outside
+"Sheepshead Bay (B,Q)",54,exact,1.0,"Sheepshead Bay (B,Q)",Brooklyn,outside
+Shepherd Av (C),187,exact,1.0,Shepherd Av (C),Brooklyn,outside
+"Smith-9 Sts (F,G)",238,exact,1.0,"Smith-9 Sts (F,G)",Brooklyn,outside
+"Sterling St. (2,5)",354,exact,1.0,"Sterling St (2,5)",Brooklyn,outside
+Sutter Av (L),134,exact,1.0,Sutter Av (L),Brooklyn,outside
+Sutter Av-Rutland Rd (3),346,exact,1.0,Sutter Av-Rutland Rd (3),Brooklyn,outside
+Union St (R),28,exact,1.0,Union St (R),Brooklyn,outside
+"Utica Av (A,C)",181,exact,1.0,"Utica Av (A,C)",Brooklyn,outside
+Van Siclen Av (3),351,exact,1.0,Van Siclen Av (3),Brooklyn,outside
+Van Siclen Av (C),186,exact,1.0,Van Siclen Av (C),Brooklyn,outside
+"Van Siclen Av (J,Z)",90,exact,1.0,"Van Siclen Av (J,Z)",Brooklyn,outside
+Wilson Av (L),130,exact,1.0,Wilson Av (L),Brooklyn,outside
+"Winthrop St (2,5)",355,exact,1.0,"Winthrop St (2,5)",Brooklyn,outside
+York St (F),235,exact,1.0,York St (F),Brooklyn,outside
+1 Av (L),119,exact,1.0,1 Av (L),Manhattan,inside
+103 St (1),309,exact,1.0,103 St (1),Manhattan,outside
+103 St (6),395,exact,1.0,103 St (6),Manhattan,outside
+"103 St (B,C)",156,exact,1.0,"103 St (C,B)",Manhattan,outside
+110 St (6),394,exact,1.0,110 St (6),Manhattan,outside
+"116 St (2,3)",440,exact,1.0,"116 St (2,3)",Manhattan,outside
+116 St (6),393,exact,1.0,116 St (6),Manhattan,outside
+"116 St (B,C)",154,exact,1.0,"116 St (C,B)",Manhattan,outside
+116 St-Columbia University (1),307,exact,1.0,116 St-Columbia University (1),Manhattan,outside
+125 St (1),306,exact,1.0,125 St (1),Manhattan,outside
+"125 St (2,3)",439,exact,1.0,"125 St (2,3)",Manhattan,outside
+"125 St (4,5,6)",392,exact,1.0,"125 St (4,5,6)",Manhattan,outside
+"125 St (A,B,C,D)",153,exact,1.0,"125 St (A,C,B,D)",Manhattan,outside
+"135 St (2,3)",438,exact,1.0,"135 St (2,3)",Manhattan,outside
+"135 St (B,C)",152,exact,1.0,"135 St (C,B)",Manhattan,outside
+137 St-City College (1),305,exact,1.0,137 St-City College (1),Manhattan,outside
+"14 St (A,C,E)/8 Av (L)",618,exact,1.0,"14 St (A,C,E)/8 Av (L)",Manhattan,inside
+"14 St (F,M,1,2,3)/6 Av (L)",601,exact,1.0,"14 St (F,M,1,2,3)/6 Av (L)",Manhattan,inside
+"14 St-Union Sq (L,N,Q,R,W,4,5,6)",602,exact,1.0,"14 St-Union Sq (L,N,Q,R,W,4,5,6)",Manhattan,inside
+145 St (1),304,exact,1.0,145 St (1),Manhattan,outside
+145 St (3),437,exact,1.0,145 St (3),Manhattan,outside
+"145 St (A,B,C,D)",151,exact,1.0,"145 St (A,C,B,D)",Manhattan,outside
+"155 St (B,D)",220,exact,1.0,"155 St (B,D)",Manhattan,outside
+155 St (C),150,exact,1.0,155 St (C),Manhattan,outside
+157 St (1),303,exact,1.0,157 St (1),Manhattan,outside
+163 St-Amsterdam Av (C),149,exact,1.0,163 St-Amsterdam Av (C),Manhattan,outside
+"168 St (A,C,1)",605,exact,1.0,"168 St (A,C,1)",Manhattan,outside
+175 St (A),147,exact,1.0,175 St (A),Manhattan,outside
+18 St (1),321,exact,1.0,18 St (1),Manhattan,inside
+181 St (1),301,exact,1.0,181 St (1),Manhattan,outside
+181 St (A),146,exact,1.0,181 St (A),Manhattan,outside
+190 St (A),145,exact,1.0,190 St (A),Manhattan,outside
+191 St (1),300,exact,1.0,191 St (1),Manhattan,outside
+2 Av (F),232,exact,1.0,2 Av (F),Manhattan,inside
+207 St (1),298,exact,1.0,207 St (1),Manhattan,outside
+215 St (1),297,exact,1.0,215 St (1),Manhattan,outside
+23 St (1),320,exact,1.0,23 St (1),Manhattan,inside
+23 St (6),405,exact,1.0,23 St (6),Manhattan,inside
+"23 St (C,E)",165,exact,1.0,"23 St (C,E)",Manhattan,inside
+"23 St (F,M)",228,exact,1.0,"23 St (F,M)",Manhattan,inside
+"23 St (R,W)",14,exact,1.0,"23 St (R,W)",Manhattan,inside
+28 St (1),319,exact,1.0,28 St (1),Manhattan,inside
+28 St (6),404,exact,1.0,28 St (6),Manhattan,inside
+"28 St (R,W)",13,exact,1.0,"28 St (R,W)",Manhattan,inside
+3 Av (L),118,exact,1.0,3 Av (L),Manhattan,inside
+33 St (6),403,exact,1.0,33 St (6),Manhattan,inside
+"34 St-Herald Sq (B,D,F,M,N,Q,R,W)",607,exact,1.0,"34 St-Herald Sq (B,D,F,M,N,Q,R,W)",Manhattan,inside
+34 St-Hudson Yards (7),471,exact,1.0,34 St-Hudson Yards (7),Manhattan,inside
+"34 St-Penn Station (1,2,3)",318,exact,1.0,"34 St-Penn Station (1,2,3)",Manhattan,inside
+"34 St-Penn Station (A,C,E)",164,exact,1.0,"34 St-Penn Station (A,C,E)",Manhattan,inside
+"47-50 Sts-Rockefeller Center (B,D,F,M)",225,exact,1.0,"47-50 Sts-Rockefeller Ctr (B,D,F,M)",Manhattan,inside
+"49 St (N,R,W)",10,exact,1.0,"49 St (N,R,W)",Manhattan,inside
+50 St (1),316,exact,1.0,50 St (1),Manhattan,inside
+"50 St (C,E)",162,exact,1.0,"50 St (C,E)",Manhattan,inside
+"57 St-7 Av (N,Q,R,W)",9,exact,1.0,"57 St-7 Av (N,Q,R,W)",Manhattan,inside
+"59 St-Columbus Circle (A,B,C,D,1)",614,exact,1.0,"59 St-Columbus Circle (A,B,C,D,1)",Manhattan,inside
+66 St-Lincoln Center (1),314,exact,1.0,66 St-Lincoln Center (1),Manhattan,outside
+68 St-Hunter College (6),399,exact,1.0,68 St-Hunter College (6),Manhattan,outside
+"7 Av (B,D,E)",277,exact,1.0,"7 Av (E,B,D)",Manhattan,inside
+"72 St (1,2,3)",313,exact,1.0,"72 St (1,2,3)",Manhattan,outside
+"72 St (B,C)",160,exact,1.0,"72 St (C,B)",Manhattan,outside
+72 St (Q),477,exact,1.0,72 St (Q),Manhattan,outside
+77 St (6),398,exact,1.0,77 St (6),Manhattan,outside
+79 St (1),312,exact,1.0,79 St (1),Manhattan,outside
+"8 St-New York University (R,W)",16,exact,1.0,"8 St-NYU (R,W)",Manhattan,inside
+"81 St-Museum of Natural History (B,C)",159,exact,1.0,"81 St-Museum of Natural History (C,B)",Manhattan,outside
+86 St (1),311,exact,1.0,86 St (1),Manhattan,outside
+"86 St. (4,5,6)",397,exact,1.0,"86 St (4,5,6)",Manhattan,outside
+"86 St. (B,C)",158,exact,1.0,"86 St (C,B)",Manhattan,outside
+86 St (Q),476,exact,1.0,86 St (Q),Manhattan,outside
+"96 St (1,2,3)",310,exact,1.0,"96 St (1,2,3)",Manhattan,outside
+96 St (6),396,exact,1.0,96 St (6),Manhattan,outside
+"96 St (B,C)",157,exact,1.0,"96 St (C,B)",Manhattan,outside
+96 St (Q),475,exact,1.0,96 St (Q),Manhattan,outside
+Astor Place (6),407,exact,1.0,Astor Pl (6),Manhattan,inside
+"Bowery (J,Z)",103,exact,1.0,"Bowery (J,Z)",Manhattan,inside
+"Bowling Green (4,5)",414,exact,1.0,"Bowling Green (4,5)",Manhattan,inside
+"Broad St (J,Z)",107,exact,1.0,"Broad St (J,Z)",Manhattan,inside
+"Broadway-Lafayette St (B,D,F,M)/Bleecker St (6)",619,exact,1.0,"Broadway-Lafayette St (B,D,F,M)/Bleecker St (6)",Manhattan,inside
+"Brooklyn Bridge-City Hall (4,5,6)/Chambers St (J,Z)",622,exact,1.0,"Brooklyn Bridge-City Hall (4,5,6)/Chambers St (J,Z)",Manhattan,inside
+Canal St (1),325,exact,1.0,Canal St (1),Manhattan,inside
+"Canal St (A,C,E)",169,exact,1.0,"Canal St (A,C,E)",Manhattan,inside
+"Canal St (J,N,Q,R,W,Z,6)",623,exact,1.0,"Canal St (J,N,Q,R,W,Z,6)",Manhattan,inside
+"Chambers St (1,2,3)",327,exact,1.0,"Chambers St (1,2,3)",Manhattan,inside
+"Chambers St (A,C)/WTC (E)/Park Place (2,3)/Cortlandt (R,W)",624,exact,1.0,"Chambers St (A,C)/WTC (E)/Park Pl (2,3)/Cortlandt (R,W)",Manhattan,inside
+Christopher St-Sheridan Sq (1),323,exact,1.0,Christopher St-Sheridan Sq (1),Manhattan,inside
+"City Hall (R,W)",20,exact,1.0,"City Hall (R,W)",Manhattan,inside
+"Delancey St (F)/Essex St (J,M,Z)",625,exact,1.0,"Delancey St (F)/Essex St (J,M,Z)",Manhattan,inside
+Dyckman St (1),299,exact,1.0,Dyckman St (1),Manhattan,outside
+Dyckman St (A),144,exact,1.0,Dyckman St (A),Manhattan,outside
+East Broadway (F),234,exact,1.0,East Broadway (F),Manhattan,inside
+Franklin St (1),326,exact,1.0,Franklin St (1),Manhattan,inside
+"Fulton St (A,C,J,Z,2,3,4,5)",628,exact,1.0,"Fulton St (A,C,J,Z,2,3,4,5)",Manhattan,inside
+"Grand Central-42 St (S,4,5,6,7)",610,exact,1.0,"Grand Central-42 St (S,4,5,6,7)",Manhattan,inside
+"Grand St (B,D)",231,exact,1.0,"Grand St (B,D)",Manhattan,inside
+Harlem-148 St (3),436,exact,1.0,Harlem-148 St (3),Manhattan,outside
+Houston St (1),324,exact,1.0,Houston St (1),Manhattan,inside
+Inwood-207 St (A),143,exact,1.0,Inwood-207 St (A),Manhattan,outside
+Marble Hill-225 St (1),296,exact,1.0,Marble Hill-225 St (1),Manhattan,outside
+"Prince St (R,W)",17,exact,1.0,"Prince St (R,W)",Manhattan,inside
+Rector St (1),329,exact,1.0,Rector St (1),Manhattan,inside
+"Rector St (R,W)",22,exact,1.0,"Rector St (R,W)",Manhattan,inside
+"South Ferry (1)/Whitehall St (R,W)",635,exact,1.0,"South Ferry (1)/Whitehall St (R,W)",Manhattan,inside
+Spring St (6),409,exact,1.0,Spring St (6),Manhattan,inside
+"Spring St (C,E)",168,exact,1.0,"Spring St (C,E)",Manhattan,inside
+"Wall St (2,3)",333,exact,1.0,"Wall St (2,3)",Manhattan,inside
+"Wall St (4,5)",413,exact,1.0,"Wall St (4,5)",Manhattan,inside
+"West 4 St-Washington Sq (A,B,C,D,E,F,M)",167,exact,1.0,"W 4 St-Wash Sq (A,C,E,B,D,F,M)",Manhattan,inside
+WTC Cortlandt (1),328,exact,1.0,WTC Cortlandt (1),Manhattan,inside
+103 St-Corona Plaza (7),450,exact,1.0,103 St-Corona Plaza (7),Queens,outside
+104 St (A),193,exact,1.0,104 St (A),Queens,outside
+"104 St (J,Z)",82,exact,1.0,"104 St (J,Z)",Queens,outside
+111 St (7),449,exact,1.0,111 St (7),Queens,outside
+111 St (A),194,exact,1.0,111 St (A),Queens,outside
+111 St (J),81,exact,1.0,111 St (J),Queens,outside
+"121 St (J,Z)",80,exact,1.0,"121 St (J,Z)",Queens,outside
+169 St (F),255,exact,1.0,169 St (F),Queens,outside
+21 St (G),282,exact,1.0,21 St (G),Queens,outside
+"30 Av (N,W)",3,exact,1.0,"30 Av (N,W)",Queens,outside
+33 St-Rawson St (7),460,exact,1.0,33 St-Rawson St (7),Queens,outside
+"36 Av (N,W)",5,exact,1.0,"36 Av (N,W)",Queens,outside
+"36 St (M,R)",272,exact,1.0,"36 St (M,R)",Queens,outside
+40 St-Lowery St (7),459,exact,1.0,40 St-Lowery St (7),Queens,outside
+"46 St (M,R)",270,exact,1.0,"46 St (M,R)",Queens,outside
+46 St-Bliss St (7),458,exact,1.0,46 St-Bliss St (7),Queens,outside
+52 St (7),457,exact,1.0,52 St (7),Queens,outside
+"63 Dr-Rego Park (M,R)",263,exact,1.0,"63 Dr-Rego Park (M,R)",Queens,outside
+"65 St (M,R)",268,exact,1.0,"65 St (M,R)",Queens,outside
+"67 Av (M,R)",262,exact,1.0,"67 Av (M,R)",Queens,outside
+69 St (7),455,exact,1.0,69 St (7),Queens,outside
+"74-Broadway (7)/Jackson Hts-Roosevelt Av (E,F,M,R)",616,exact,1.0,"74-Broadway (7)/Jackson Hts-Roosevelt Av (E,F,M,R)",Queens,outside
+"75 Av (E,F)",260,exact,1.0,"75 Av (E,F)",Queens,outside
+"75 St-Elderts Ln (J,Z)",85,exact,1.0,"75 St-Elderts Ln (J,Z)",Queens,outside
+80 St (A),190,exact,1.0,80 St (A),Queens,outside
+82 St-Jackson Hts (7),453,exact,1.0,82 St-Jackson Hts (7),Queens,outside
+85 St-Forest Pkwy (J),84,exact,1.0,85 St-Forest Pkwy (J),Queens,outside
+88 St (A),191,exact,1.0,88 St (A),Queens,outside
+90 St-Elmhurst Av (7),452,exact,1.0,90 St-Elmhurst Av (7),Queens,outside
+Aqueduct Racetrack (A),196,exact,1.0,Aqueduct Racetrack (A),Queens,outside
+Aqueduct-North Conduit Av (A),197,exact,1.0,Aqueduct-N Conduit Av (A),Queens,outside
+"Astoria Blvd (N,W)",2,exact,1.0,"Astoria Blvd (N,W)",Queens,outside
+"Astoria-Ditmars Blvd (N,W)",1,exact,1.0,"Astoria-Ditmars Blvd (N,W)",Queens,outside
+"Beach 105 St (A,S)",202,exact,1.0,"Beach 105 St (A,S)",Queens,outside
+Beach 25 St (A),208,exact,1.0,Beach 25 St (A),Queens,outside
+Beach 36 St (A),207,exact,1.0,Beach 36 St (A),Queens,outside
+Beach 44 St (A),206,exact,1.0,Beach 44 St (A),Queens,outside
+Beach 60 St (A),205,exact,1.0,Beach 60 St (A),Queens,outside
+"Beach 90 St (A,S)",200,exact,1.0,"Beach 90 St (A,S)",Queens,outside
+"Beach 98 St (A,S)",201,exact,1.0,"Beach 98 St (A,S)",Queens,outside
+"Broad Channel (A,S)",199,exact,1.0,"Broad Channel (A,S)",Queens,outside
+"Broadway (N,W)",4,exact,1.0,"Broadway (N,W)",Queens,outside
+"Elmhurst Av (M,R)",266,exact,1.0,"Elmhurst Av (M,R)",Queens,outside
+Far Rockaway-Mott Av (A),209,exact,1.0,Far Rockaway-Mott Av (A),Queens,outside
+Flushing-Main St (7),447,exact,1.0,Flushing-Main St (7),Queens,outside
+Forest Av (M),110,exact,1.0,Forest Av (M),Queens,outside
+"Forest Hills-71 Av (E,F,M,R)",261,exact,1.0,"Forest Hills-71 Av (E,F,M,R)",Queens,outside
+Fresh Pond Rd (M),109,exact,1.0,Fresh Pond Rd (M),Queens,outside
+"Grand Av-Newtown (M,R)",265,exact,1.0,"Grand Av-Newtown (M,R)",Queens,outside
+Howard Beach-JFK Airport (A),198,exact,1.0,Howard Beach-JFK Airport (A),Queens,outside
+Hunters Point Av (7),463,exact,1.0,Hunters Point Av (7),Queens,outside
+Jamaica-179 St (F),254,exact,1.0,Jamaica-179 St (F),Queens,outside
+Jamaica-Van Wyck (E),280,exact,1.0,Jamaica-Van Wyck (E),Queens,outside
+Junction Blvd (7),451,exact,1.0,Junction Blvd (7),Queens,outside
+"Kew Gardens-Union Turnpike (E,F)",259,exact,1.0,"Kew Gardens-Union Tpke (E,F)",Queens,outside
+Mets-Willets Point (7),448,exact,1.0,Mets-Willets Point (7),Queens,outside
+Middle Village-Metropolitan Av (M),108,exact,1.0,Middle Village-Metropolitan Av (M),Queens,outside
+"Northern Blvd (M,R)",269,exact,1.0,"Northern Blvd (M,R)",Queens,outside
+Ozone Park-Lefferts Blvd (A),195,exact,1.0,Ozone Park-Lefferts Blvd (A),Queens,outside
+Parsons Blvd (F),256,exact,1.0,Parsons Blvd (F),Queens,outside
+"Queensboro Plaza (N,W,7)",461,exact,1.0,"Queensboro Plaza (7,N,W)",Queens,outside
+Rockaway Blvd (A),192,exact,1.0,Rockaway Blvd (A),Queens,outside
+"Rockaway Park-Beach 116 St (A,S)",203,exact,1.0,"Rockaway Park-Beach 116 St (A,S)",Queens,outside
+Seneca Av (M),111,exact,1.0,Seneca Av (M),Queens,outside
+"Steinway St. (M,R)",271,exact,1.0,"Steinway St (M,R)",Queens,outside
+Sutphin Blvd (F),257,exact,1.0,Sutphin Blvd (F),Queens,outside
+"Sutphin Blvd-Archer Av-JFK Airport (E,J,Z)",279,exact,1.0,"Sutphin Blvd-Archer Av-JFK Airport (E,J,Z)",Queens,outside
+Vernon Blvd-Jackson Av (7),464,exact,1.0,Vernon Blvd-Jackson Av (7),Queens,outside
+"Woodhaven Blvd (J,Z)",83,exact,1.0,"Woodhaven Blvd (J,Z)",Queens,outside
+"Woodhaven Blvd (M,R)",264,exact,1.0,"Woodhaven Blvd (M,R)",Queens,outside
+Halsey St (L),129,"exact, other borough",1.0,Halsey St (L),Queens,outside
+"Court St (R)/Borough Hall (2,3,4,5)",620,fuzzy,0.6470588235294118,"Borough Hall/Court St (2,3,4,5,R)",Brooklyn,outside
+"Newkirk Av (2,5)",358,fuzzy,0.7111111111111111,"Newkirk Av-Little Haiti (2,5)",Brooklyn,outside
+"President St (2,5)",353,fuzzy,0.631578947368421,"President St-Medgar Evers College (2,5)",Brooklyn,outside
+"West 8 St-New York Aquarium (F,Q)",57,fuzzy,0.8888888888888888,"W 8 St-NY Aquarium (F,Q)",Brooklyn,outside
+"5 Av-53 St (E,F)",276,fuzzy,0.875,"5 Av/53 St (E,M)",Manhattan,inside
+"5 Av-59 St (N,R,W)",8,fuzzy,0.9444444444444444,"5 Av/59 St (N,R,W)",Manhattan,inside
+57 St (M),224,fuzzy,0.8888888888888888,57 St (F),Manhattan,inside
+Cathedral Pkwy-110 St (1),308,fuzzy,0.9230769230769231,Cathedral Pkwy (110 St) (1),Manhattan,outside
+"Cathedral Pkwy-110 St (B,C)",155,fuzzy,0.9285714285714286,"Cathedral Pkwy (110 St) (C,B)",Manhattan,outside
+"Central Park North-110 St (2,3)/Malcolm X Plaza-110 St",441,fuzzy,0.6582278481012658,"Central Park North (110 St) (2,3)",Manhattan,outside
+"Lexington Av (N,Q,R)/59 St (4,5,6)",613,fuzzy,0.9411764705882353,"Lexington Av (N,R,W)/59 St (4,5,6)",Manhattan,inside
+"Lexington Av-53 St (E,F)/51 St (6)",612,fuzzy,0.9705882352941176,"Lexington Av-53 St (E,M)/51 St (6)",Manhattan,inside
+"Lexington Av-63 St (M,Q)",223,fuzzy,0.9166666666666666,"Lexington Av/63 St (F,Q)",Manhattan,outside
+Roosevelt Island (M),222,fuzzy,0.95,Roosevelt Island (F),Manhattan,outside
+21 St-Queensbridge (M),221,fuzzy,0.9545454545454546,21 St-Queensbridge (F),Queens,outside
+"39 Av (N,W)",6,fuzzy,0.6470588235294118,"39 Av-Dutch Kills (N,W)",Queens,outside
+Beach 67 St-Arverne By The Sea (A),204,fuzzy,0.6122448979591837,Beach 67 St (A),Queens,outside
+"Briarwood-Van Wyck Blvd (E,F)",258,fuzzy,0.6818181818181818,"Briarwood (E,F)",Queens,outside
+"Court Sq (E,G,F,7)",606,fuzzy,0.8888888888888888,"Court Sq (E,G,M,7)",Queens,outside
+"Jamaica Center-Parsons-Archer (E,J,Z)",278,fuzzy,0.9705882352941176,"Jamaica Center-Parsons/Archer (E,J,Z)",Queens,outside
+"Queens Plaza (E,F,R)",273,fuzzy,0.95,"Queens Plaza (E,M,R)",Queens,outside
+Woodside-61 St (7),456,fuzzy,0.6666666666666666,61 St-Woodside (7),Queens,outside

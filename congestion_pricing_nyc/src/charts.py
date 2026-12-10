@@ -49,10 +49,10 @@ MARKER = {"marker": "o", "markersize": 6, "markeredgecolor": SURFACE, "markeredg
 
 
 def _finish(fig, ax, path: Path, note: str) -> None:
-    """Put the source note below the x-axis title, aligned with the figure's left edge."""
+    """Put the source note below the x-axis title, aligned with the left edge of the axis labels."""
     fig.canvas.draw()
-    below = ax.get_tightbbox(fig.canvas.get_renderer()).transformed(fig.transFigure.inverted()).y0
-    fig.text(0.01, below - 0.02, textwrap.fill(note, 150), ha="left", va="top", color=INK_2, fontsize=7)
+    box = ax.get_tightbbox(fig.canvas.get_renderer()).transformed(fig.transFigure.inverted())
+    fig.text(box.x0, box.y0 - 0.02, textwrap.fill(note, 150), ha="left", va="top", color=INK_2, fontsize=7)
     fig.savefig(path, dpi=DPI, bbox_inches="tight", facecolor=SURFACE)
     plt.close(fig)
 
@@ -71,12 +71,13 @@ def _end_labels(ax, ends: list[tuple], fmt) -> None:
 def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path,
                 title: str = "Subway entries inside the Congestion Relief Zone compared with outside, by quarter",
                 note: str = "") -> None:
-    yoy = yoy[yoy.comparison == "same season, before the toll"] if "comparison" in yoy else yoy
+    # One definition for the whole orange series: each quarter against the same quarter a year earlier.
+    yoy = yoy[yoy.compared_with_quarter == yoy.quarter - 4]
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     ax.axhline(0, color=AXIS, linewidth=0.8, zorder=1)
     ax.axvline(-0.5, color=INK_2, linewidth=0.8, zorder=1)
-    ax.text(-0.55, 0.98, "Toll starts\nJan 5, 2025", transform=ax.get_xaxis_transform(), va="top", ha="right",
-            color=INK_2, fontsize=8)
+    ax.annotate("Toll starts\nJan 5, 2025", xy=(-0.5, 0.98), xycoords=ax.get_xaxis_transform(), xytext=(-5, 0),
+                textcoords="offset points", va="top", ha="right", color=INK_2, fontsize=8)
     est = events[~events.reference]
     ax.errorbar(est.quarter, est.relative_change,
                 yerr=[est.relative_change - est.ci95_low, est.ci95_high - est.relative_change],
@@ -91,7 +92,7 @@ def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path,
                 yerr=[yoy.relative_change - yoy.ci95_low, yoy.ci95_high - yoy.relative_change],
                 fmt="none", ecolor=OUTSIDE, elinewidth=1.4, capsize=0, zorder=2)
     ax.plot(shifted, yoy.relative_change, linestyle="none", color=OUTSIDE, zorder=3,
-            label="Post quarter vs. same season before the toll", **{**MARKER, "marker": "D", "markersize": 5.5})
+            label="Quarter vs. same quarter a year earlier", **{**MARKER, "marker": "D", "markersize": 5.5})
     ax.yaxis.set_major_formatter(PCT)
     ax.set_xticks(list(events.quarter))
     partial = events.get("partial", pd.Series(False, index=events.index)).astype(bool)
@@ -108,9 +109,19 @@ def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path,
                                   "Subway Hourly Ridership (data.ny.gov).")
 
 
+def _complete_months(monthly: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+    """Months with data on every calendar day, and a note naming any partial month left out."""
+    complete = monthly.get("complete_month", pd.Series(True, index=monthly.index)).astype(bool)
+    partial = monthly[~complete].drop_duplicates("month")
+    note = "".join(f"{pd.Period(r.month, freq='M').strftime('%B %Y')} is left out: it has data on only "
+                   f"{r.days_with_data} of {r.calendar_days} days. " for r in partial.itertuples())
+    frame = monthly[complete]
+    return frame.assign(month=pd.PeriodIndex(frame.month, freq="M").to_timestamp()), note
+
+
 def monthly_index(monthly: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(7.5, 4.0))
-    frame = monthly.assign(month=pd.PeriodIndex(monthly.month, freq="M").to_timestamp())
+    frame, partial_note = _complete_months(monthly)
     ax.axhline(100, color=AXIS, linewidth=0.8, zorder=1)
     ax.axvline(TOLL, color=INK_2, linewidth=0.8, zorder=1)
     ax.text(TOLL + pd.Timedelta(days=12), 0.98, "Toll starts", transform=ax.get_xaxis_transform(), va="top",
@@ -128,7 +139,7 @@ def monthly_index(monthly: pd.DataFrame, path: Path) -> None:
     ax.legend(loc="lower right", fontsize=8)
     ax.margins(x=0.02)
     _finish(fig, ax, path, "Calendar months; January 2025 includes 4 pre-toll days. Pre-period: Jan 5, 2024 to "
-                           "Jan 4, 2025. Source: MTA Subway Hourly Ridership (data.ny.gov).")
+                           "Jan 4, 2025. " + partial_note + "Source: MTA Subway Hourly Ridership (data.ny.gov).")
 
 
 def sensitivity(estimates: pd.DataFrame, path: Path) -> None:
@@ -162,7 +173,7 @@ def sensitivity(estimates: pd.DataFrame, path: Path) -> None:
 
 def omny_share(monthly: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(7.5, 3.8))
-    frame = monthly.assign(month=pd.PeriodIndex(monthly.month, freq="M").to_timestamp())
+    frame, partial_note = _complete_months(monthly)
     ax.axvline(TOLL, color=INK_2, linewidth=0.8, zorder=1)
     ax.set_ylim(0, 1)
     ends = []
@@ -177,8 +188,8 @@ def omny_share(monthly: pd.DataFrame, path: Path) -> None:
     ax.set_ylabel("Share of entries paid with OMNY")
     ax.set_title("OMNY share of subway entries, by month")
     ax.legend(loc="upper left", fontsize=8)
-    _finish(fig, ax, path, "Share of summed ridership with payment method OMNY; the rest is MetroCard. "
-                           "Source: MTA Subway Hourly Ridership (data.ny.gov).")
+    _finish(fig, ax, path, "Share of summed ridership with payment method OMNY; the rest is MetroCard. " +
+            partial_note + "Source: MTA Subway Hourly Ridership (data.ny.gov).")
 
 
 def draw_all(out: Path, tables: dict[str, pd.DataFrame]) -> None:
