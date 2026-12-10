@@ -118,10 +118,12 @@ checksums are in [`data_archive/`](data_archive/). The archive holds the subway 
 (`data/frozen/20261210T155551Z`, January 1, 2022 to December 2, 2026), the station reference tables, and the two
 MTA benchmark documents.
 
-The public deposit (planned for Zenodo; not uploaded yet) holds only the open data from data.ny.gov: the subway
-pull and the reference tables. The two MTA documents (the station ridership workbook and the first evaluation
-report) are MTA publications, so the deposit lists their mta.info links and SHA-256 checksums instead of copies.
-`data_archive/v1.0.0.json` records which files are in the deposit.
+The public deposit holds only the open data from data.ny.gov: the subway pull and the reference tables. It's
+attached to this repository's [v1.0.0 release](https://github.com/m-ades/congestion-pricing-nyc/releases/tag/v1.0.0).
+To check a download, run `sha256sum -c SHA256SUMS` in the download folder. The two MTA documents (the station
+ridership workbook and the first evaluation report) are MTA publications, so the deposit lists their mta.info links
+and SHA-256 checksums instead of copies. `data_archive/v1.0.0.json` records which files are in the deposit and
+where they were uploaded.
 
 ## Scope and next steps
 

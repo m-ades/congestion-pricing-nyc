@@ -4,7 +4,7 @@ It writes one .tar.gz per input folder (the subway pull, the reference tables, a
 outputs/archive/<version>/, plus SHA256SUMS. It also writes data_archive/<version>.sha256 and
 data_archive/<version>.json in the repo, so anyone who downloads the archive can check it.
 
-outputs/archive/<version>/deposit/ is the set meant for a public deposit (Zenodo): only the open-data archives
+outputs/archive/<version>/deposit/ is the set meant for a public deposit: only the open-data archives
 (the subway pull and the reference tables, from data.ny.gov), their SHA256SUMS, a README.md for the deposit page,
 and EXTERNAL_DOCUMENTS.json. The MTA documents in the benchmark folders are MTA publications, not open data, so
 they're listed there with their source links and checksums instead of being redistributed.

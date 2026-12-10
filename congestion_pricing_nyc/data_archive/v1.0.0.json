@@ -51,6 +51,21 @@
       }
     ],
     "readme_sha256": "d9dd495fe3741138b2892be91cb64954dbe549eea6cf8a61c9ce7f0ad56dca47",
-    "uploaded": false
+    "uploaded": true,
+    "upload": {
+      "host": "GitHub release (private repository)",
+      "url": "https://github.com/m-ades/congestion-pricing-nyc/releases/tag/v1.0.0",
+      "tag": "v1.0.0",
+      "tag_commit": "00336beee03d7addf1af7bae55baaa4f9e8aa0fb",
+      "published_at_utc": "2026-12-10T18:58:05+00:00",
+      "assets": [
+        "cpn_subway_20261210T155551Z.tar.gz",
+        "cpn_reference_20261210T161123Z.tar.gz",
+        "SHA256SUMS",
+        "EXTERNAL_DOCUMENTS.json",
+        "README.md"
+      ],
+      "verified": "downloaded the release assets; sha256sum -c SHA256SUMS passed and the other files match the local deposit byte for byte"
+    }
   }
 }
