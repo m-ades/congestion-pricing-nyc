@@ -1,0 +1,30 @@
+{
+  "version": "v1.0.0",
+  "created_at_utc": "2026-12-10T18:15:13+00:00",
+  "files": {
+    "cpn_subway_20261210T155551Z.tar.gz": {
+      "source_folder": "data/frozen/20261210T155551Z",
+      "sha256": "bc1719746f4cfe3d89ae763ac65ccd6a39b2f521ec8abc38d56b0d130595863d",
+      "bytes": 49504508,
+      "source_manifest_sha256": "20457e82e89000cb10eb34ed6700316ded3a1ce880aaf71e1fe5614549f07150"
+    },
+    "cpn_reference_20261210T161123Z.tar.gz": {
+      "source_folder": "data/reference/20261210T161123Z",
+      "sha256": "7b495e0f6e5d11058273d6a88fed330ce852860725d18408143196236e40550f",
+      "bytes": 70462,
+      "source_manifest_sha256": "2711165164aaa6da15f5474187915360065f526ff6f648a73345146bef6db246"
+    },
+    "cpn_benchmarks_20261210T162849Z.tar.gz": {
+      "source_folder": "data/benchmarks/20261210T162849Z",
+      "sha256": "06b3c151e09ed9ffc5eeee2feba7b879c521e0d494b3b83cd2f0673efe971b6e",
+      "bytes": 192740,
+      "source_manifest_sha256": "3a11e9d012257a8bd5c4781b3d9bc80daa86fd114142326265b50e8c7a74abaa"
+    },
+    "cpn_benchmarks_20261210T163948Z.tar.gz": {
+      "source_folder": "data/benchmarks/20261210T163948Z",
+      "sha256": "e94d96d771766cf8c311ef4a866fa479645895ad57e78d6d0d6410451a9af017",
+      "bytes": 13415344,
+      "source_manifest_sha256": "4c427fd892bb2df91327891f0dcde0d33fda79d9ab79721071a28efcf9d40088"
+    }
+  }
+}

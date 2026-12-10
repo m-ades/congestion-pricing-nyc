@@ -9,6 +9,7 @@ uploading is a separate, manual step.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import tarfile
 from datetime import datetime, timezone
@@ -22,13 +23,17 @@ def _with_manifest(folder: Path) -> list[Path]:
 
 
 def _tar(source: Path, target: Path) -> None:
+    """Write a byte-for-byte reproducible .tar.gz: fixed member order, owners, times, and gzip header."""
     def reset(info: tarfile.TarInfo) -> tarfile.TarInfo:
         info.uid = info.gid = 0
         info.uname = info.gname = ""
         info.mtime = 0
         return info
 
-    with tarfile.open(target, "w:gz", compresslevel=9) as archive:
+    # tarfile's own "w:gz" mode stamps the current time into the gzip header, so open the gzip stream here.
+    with target.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=9,
+                                                 mtime=0) as zipped, \
+            tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive:
         for path in sorted(source.rglob("*")):
             if path.is_file() and not path.name.endswith(".part"):
                 archive.add(path, arcname=str(path.relative_to(source.parent.parent)), filter=reset)
@@ -39,15 +44,15 @@ def main() -> None:
     parser.add_argument("--version", required=True, help="Archive version label, for example v1.0.0.")
     args = parser.parse_args()
     # The newest subway pull and reference run; every benchmark folder (each holds a different document).
-    folders = {"subway": _with_manifest(WORKSPACE / "data" / "frozen")[-1],
-               "reference": _with_manifest(WORKSPACE / "data" / "reference")[-1],
-               **{f"benchmarks_{p.name}": p for p in _with_manifest(WORKSPACE / "data" / "benchmarks")}}
+    folders = [("subway", _with_manifest(WORKSPACE / "data" / "frozen")[-1]),
+               ("reference", _with_manifest(WORKSPACE / "data" / "reference")[-1]),
+               *[("benchmarks", p) for p in _with_manifest(WORKSPACE / "data" / "benchmarks")]]
     out = OUTPUT_DIR / "archive" / args.version
     out.mkdir(parents=True, exist_ok=False)
     sums, record = [], {"version": args.version, "created_at_utc": datetime.now(timezone.utc).isoformat(
         timespec="seconds"), "files": {}}
-    for name, folder in folders.items():
-        target = out / f"cpn_{name}_{folder.name}.tar.gz"
+    for kind, folder in folders:
+        target = out / f"cpn_{kind}_{folder.name}.tar.gz"
         _tar(folder, target)
         digest = sha256(target)
         sums.append(f"{digest}  {target.name}")
