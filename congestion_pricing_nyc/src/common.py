@@ -41,10 +41,10 @@ def request_bytes(url: str, *, accept: str, timeout: int = 180, attempts: int = 
     raise RuntimeError(f"Could not retrieve {url}: {last_error}") from last_error
 
 
-def socrata_json(host: str, dataset_id: str, params: dict) -> tuple[list, str]:
+def socrata_json(host: str, dataset_id: str, params: dict, attempts: int = 6) -> tuple[list, str]:
     """Run one SoQL query and return (rows, url)."""
     url = f"https://{host}/resource/{dataset_id}.json?{urlencode(params)}"
-    payload = json.loads(request_bytes(url, accept="application/json"))
+    payload = json.loads(request_bytes(url, accept="application/json", attempts=attempts))
     if not isinstance(payload, list):
         raise ValueError(f"Expected a JSON row list from {url}")
     return payload, url

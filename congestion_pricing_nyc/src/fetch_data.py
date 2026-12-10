@@ -32,6 +32,10 @@ HOURLY_FROM_2025 = "5wq4-mkjj"
 GEOFENCE = "srxy-5nxn"
 DAILY_RIDERSHIP = "sayj-mze2"
 PAGE_SIZE = 50_000
+# The server resets the station-attribute query on windows of two weeks or more (tested 2026-12-10), so it runs
+# in 7-day windows. Any window that still fails is halved, down to one day.
+STATION_WINDOW_DAYS = 7
+QUICK_ATTEMPTS = 2  # tries before a window longer than one day is split
 DAY_FIELDS = ["transit_date", "station_complex_id", "payment_method", "fare_class_category",
               "ridership", "transfers", "source_rows"]
 STATION_FIELDS = ["station_complex_id", "station_complex", "borough", "latitude", "longitude",
@@ -63,17 +67,62 @@ def _label(start: date, end: date) -> str:
     return f"{start.isoformat()}_to_{end.isoformat()}"
 
 
-def _paged(dataset_id: str, params: dict) -> tuple[list[dict], list[dict]]:
+def _where(start: date, end: date) -> str:
+    return (f"transit_mode = 'subway' AND transit_timestamp >= '{start.isoformat()}T00:00:00' "
+            f"AND transit_timestamp < '{end.isoformat()}T00:00:00'")
+
+
+def _paged(dataset_id: str, params: dict, attempts: int = 6) -> tuple[list[dict], list[dict]]:
     """Run a grouped query page by page; return rows and a record of every page."""
     rows, pages, offset = [], [], 0
     while True:
         page_params = {**params, "$limit": PAGE_SIZE, "$offset": offset}
-        page, url = socrata_json(HOST, dataset_id, page_params)
+        page, url = socrata_json(HOST, dataset_id, page_params, attempts=attempts)
         pages.append({"url": url, "parameters": page_params, "rows": len(page), "retrieved_at_utc": _now()})
         rows.extend(page)
         if len(page) < PAGE_SIZE:
             return rows, pages
         offset += PAGE_SIZE
+
+
+def _paged_split(dataset_id: str, params: dict, start: date, end: date) -> tuple[list[dict], list[dict]]:
+    """Run a grouped query over [start, end). If the server keeps resetting it, halve the window and recurse.
+
+    Windows longer than one day get QUICK_ATTEMPTS tries before they are split; a one-day window gets the full
+    retry schedule and raises if it still fails. Failed attempts are kept in the page record.
+    """
+    days = (end - start).days
+    try:
+        rows, pages = _paged(dataset_id, {**params, "$where": _where(start, end)},
+                             attempts=QUICK_ATTEMPTS if days > 1 else 6)
+    except RuntimeError as exc:
+        if days <= 1:
+            raise
+        middle = start + timedelta(days=days // 2)
+        cause = type(exc.__cause__).__name__ if exc.__cause__ else str(exc)
+        print(f"    {start}..{end}: {cause}; splitting at {middle}", flush=True)
+        failure = {"window": [start.isoformat(), end.isoformat()], "failed": cause, "split_at": middle.isoformat(),
+                   "retrieved_at_utc": _now()}
+        first_rows, first_pages = _paged_split(dataset_id, params, start, middle)
+        last_rows, last_pages = _paged_split(dataset_id, params, middle, end)
+        return first_rows + last_rows, [failure] + first_pages + last_pages
+    for page in pages:
+        page["window"] = [start.isoformat(), end.isoformat()]
+    return rows, pages
+
+
+def _merge_station_windows(rows: list[dict]) -> list[dict]:
+    """Combine station-attribute rows from several windows: one row per distinct attribute set."""
+    keys = STATION_FIELDS[:5]
+    merged: dict[tuple, dict] = {}
+    for row in rows:
+        key = tuple(row.get(field, "") for field in keys)
+        entry = merged.setdefault(key, {**dict(zip(keys, key)), "first_timestamp": row["first_timestamp"],
+                                        "last_timestamp": row["last_timestamp"], "source_rows": 0})
+        entry["first_timestamp"] = min(entry["first_timestamp"], row["first_timestamp"])
+        entry["last_timestamp"] = max(entry["last_timestamp"], row["last_timestamp"])
+        entry["source_rows"] += int(float(row["source_rows"]))
+    return [merged[key] for key in sorted(merged)]
 
 
 def _write_csv_gz(path: Path, fields: list[str], rows: list[dict]) -> None:
@@ -89,26 +138,30 @@ def _write_csv_gz(path: Path, fields: list[str], rows: list[dict]) -> None:
 
 def _fetch_month(run_dir: Path, start: date, end: date) -> dict:
     dataset_id = HOURLY_BEFORE_2025 if start < date(2025, 1, 1) else HOURLY_FROM_2025
-    where = (f"transit_mode = 'subway' AND transit_timestamp >= '{start.isoformat()}T00:00:00' "
-             f"AND transit_timestamp < '{end.isoformat()}T00:00:00'")
-    day_rows, day_pages = _paged(dataset_id, {
+    day_rows, day_pages = _paged_split(dataset_id, {
         "$select": ("date_trunc_ymd(transit_timestamp) AS transit_date, station_complex_id, payment_method, "
                     "fare_class_category, sum(ridership) AS ridership, sum(transfers) AS transfers, "
                     "count(*) AS source_rows"),
-        "$where": where,
         "$group": "transit_date, station_complex_id, payment_method, fare_class_category",
         "$order": "transit_date, station_complex_id, payment_method, fare_class_category",
-    })
-    station_rows, station_pages = _paged(dataset_id, {
+    }, start, end)
+    station_params = {
         "$select": ("station_complex_id, station_complex, borough, latitude, longitude, "
                     "min(transit_timestamp) AS first_timestamp, max(transit_timestamp) AS last_timestamp, "
                     "count(*) AS source_rows"),
-        "$where": where,
         "$group": "station_complex_id, station_complex, borough, latitude, longitude",
         "$order": "station_complex_id, station_complex, borough, latitude, longitude",
-    })
+    }
+    window_rows, station_pages, cursor = [], [], start
+    while cursor < end:
+        window_end = min(cursor + timedelta(days=STATION_WINDOW_DAYS), end)
+        rows, pages = _paged_split(dataset_id, station_params, cursor, window_end)
+        window_rows.extend(rows)
+        station_pages.extend(pages)
+        cursor = window_end
+    station_rows = _merge_station_windows(window_rows)
     control_params = {"$select": "sum(ridership) AS ridership, sum(transfers) AS transfers, count(*) AS source_rows",
-                      "$where": where}
+                      "$where": _where(start, end)}
     control, control_url = socrata_json(HOST, dataset_id, control_params)
     if not day_rows:
         raise ValueError(f"No subway rows for {start}..{end} in {dataset_id}")
@@ -118,6 +171,10 @@ def _fetch_month(run_dir: Path, start: date, end: date) -> dict:
     for key in grouped:
         if abs(grouped[key] - expected[key]) > 1e-6 * max(1.0, abs(expected[key])):
             raise ValueError(f"{start:%Y-%m}: grouped {key} {grouped[key]} != control total {expected[key]}")
+    station_source_rows = sum(r["source_rows"] for r in station_rows)
+    if station_source_rows != expected["source_rows"]:
+        raise ValueError(f"{start:%Y-%m}: station-attribute windows cover {station_source_rows} source rows, "
+                         f"control total is {expected['source_rows']}")
 
     label = _label(start, end)
     day_path = run_dir / "raw" / f"subway_station_day_fare_{label}.csv.gz"
