@@ -1,0 +1,305 @@
+{
+  "generated_at_utc": "2026-12-11T00:20:43+00:00",
+  "provenance": {
+    "bus_run": "data/frozen_bus/20261210T234144Z",
+    "bus_run_complete": true,
+    "months": [
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "manifest_sha256": "b4eadb6a06a5ec05c6adacb0c11ef463ad99ea5bb31ecff5ea678d78d4548d03"
+  },
+  "full_years": [
+    2024,
+    2025
+  ],
+  "unassigned_stops": 135,
+  "queens_redesign": [
+    "2025-06-29",
+    "2025-08-31"
+  ],
+  "daily_ridership_ratio": {
+    "note": "APC boardings / MTA Daily Ridership Bus. The MTA says not to compare the two directly; the ratio is reported because it moves, which limits comparisons of levels over time.",
+    "monthly_min": 1.5907454367067873,
+    "monthly_max": 1.961480766360597,
+    "by_year": {
+      "2024": 1.795735,
+      "2025": 1.651009,
+      "2026": 1.751054
+    }
+  },
+  "relative_changes": [
+    {
+      "window": "calendar_year",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "outside",
+      "inside_change": 0.01941117292278194,
+      "base_change": -0.013166395013334276,
+      "inside_relative": 0.03301221986310088
+    },
+    {
+      "window": "calendar_year",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "other_boroughs",
+      "inside_change": 0.01941117292278194,
+      "base_change": -0.011444553084588471,
+      "inside_relative": 0.031212944204242143
+    },
+    {
+      "window": "calendar_year",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "other_boroughs_without_queens",
+      "inside_change": 0.01941117292278194,
+      "base_change": -0.05659979715865848,
+      "inside_relative": 0.0805712886773926
+    },
+    {
+      "window": "calendar_year",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "manhattan_outside",
+      "inside_change": 0.01941117292278194,
+      "base_change": -0.025553878772487493,
+      "inside_relative": 0.04614421538117153
+    },
+    {
+      "window": "calendar_year",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "weekday_5_to_10am",
+      "relative_to": "outside",
+      "inside_change": 0.04746529357818852,
+      "base_change": 0.0007084839168387536,
+      "inside_relative": 0.046723706666641274
+    },
+    {
+      "window": "calendar_year",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "weekend_9am_to_9pm",
+      "relative_to": "outside",
+      "inside_change": 0.030905717770757235,
+      "base_change": 0.00511800545971286,
+      "inside_relative": 0.02565640270193925
+    },
+    {
+      "window": "feb_dec",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "outside",
+      "inside_change": 0.021738786003955735,
+      "base_change": -0.01622786052746339,
+      "inside_relative": 0.03859292717089491
+    },
+    {
+      "window": "feb_dec",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "other_boroughs",
+      "inside_change": 0.021738786003955735,
+      "base_change": -0.01512423916699368,
+      "inside_relative": 0.03742911201283983
+    },
+    {
+      "window": "feb_dec",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "other_boroughs_without_queens",
+      "inside_change": 0.021738786003955735,
+      "base_change": -0.06337750686428867,
+      "inside_relative": 0.0908757727815015
+    },
+    {
+      "window": "feb_dec",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "manhattan_outside",
+      "inside_change": 0.021738786003955735,
+      "base_change": -0.024489133279352426,
+      "inside_relative": 0.04738842063206472
+    },
+    {
+      "window": "feb_dec",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "weekday_5_to_10am",
+      "relative_to": "outside",
+      "inside_change": 0.052662859999535794,
+      "base_change": 0.0004643328052178486,
+      "inside_relative": 0.05217430095479525
+    },
+    {
+      "window": "feb_dec",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "weekend_9am_to_9pm",
+      "relative_to": "outside",
+      "inside_change": 0.029216283478475935,
+      "base_change": -0.0024654577279881185,
+      "inside_relative": 0.03176004425300882
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "outside",
+      "inside_change": 0.016011817274113493,
+      "base_change": -0.01157054096830279,
+      "inside_relative": 0.027905236929539612
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "other_boroughs",
+      "inside_change": 0.016011817274113493,
+      "base_change": -0.008933604944631357,
+      "inside_relative": 0.02517028358867046
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "other_boroughs_without_queens",
+      "inside_change": 0.016011817274113493,
+      "base_change": -0.05437530240492228,
+      "inside_relative": 0.0744345191681699
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "all_days",
+      "relative_to": "manhattan_outside",
+      "inside_change": 0.016011817274113493,
+      "base_change": -0.02969873930663247,
+      "inside_relative": 0.04710965391107669
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "weekday_5_to_10am",
+      "relative_to": "outside",
+      "inside_change": 0.0440557681739715,
+      "base_change": 0.0012063104631332422,
+      "inside_relative": 0.04279783024041994
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2024,
+      "after_year": 2025,
+      "filter": "weekend_9am_to_9pm",
+      "relative_to": "outside",
+      "inside_change": 0.03455494709746243,
+      "base_change": 0.011214234147076674,
+      "inside_relative": 0.023081867483869756
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2025,
+      "after_year": 2026,
+      "filter": "all_days",
+      "relative_to": "outside",
+      "inside_change": -0.03195235626872117,
+      "base_change": -0.000792753776692523,
+      "inside_relative": -0.031184323982639484
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2025,
+      "after_year": 2026,
+      "filter": "all_days",
+      "relative_to": "other_boroughs",
+      "inside_change": -0.03195235626872117,
+      "base_change": 0.0027365927548637092,
+      "inside_relative": -0.03459427857148645
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2025,
+      "after_year": 2026,
+      "filter": "all_days",
+      "relative_to": "other_boroughs_without_queens",
+      "inside_change": -0.03195235626872117,
+      "base_change": 0.009266235432118908,
+      "inside_relative": -0.040840157189239834
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2025,
+      "after_year": 2026,
+      "filter": "all_days",
+      "relative_to": "manhattan_outside",
+      "inside_change": -0.03195235626872117,
+      "base_change": -0.023305374099733767,
+      "inside_relative": -0.008853311915192563
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2025,
+      "after_year": 2026,
+      "filter": "weekday_5_to_10am",
+      "relative_to": "outside",
+      "inside_change": -0.03577393002071472,
+      "base_change": -0.0024077083021410983,
+      "inside_relative": -0.03344675174041867
+    },
+    {
+      "window": "jan_oct",
+      "before_year": 2025,
+      "after_year": 2026,
+      "filter": "weekend_9am_to_9pm",
+      "relative_to": "outside",
+      "inside_change": -0.05777195073301311,
+      "base_change": -0.01768415759439146,
+      "inside_relative": -0.04080947431372994
+    }
+  ]
+}

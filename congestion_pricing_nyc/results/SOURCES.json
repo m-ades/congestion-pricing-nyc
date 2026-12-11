@@ -1,5 +1,5 @@
 {
-  "published_at_utc": "2026-12-10T23:48:30+00:00",
+  "published_at_utc": "2026-12-11T00:42:40+00:00",
   "steps": {
     "build": {
       "manifest": "build_manifest.json",
@@ -154,6 +154,14 @@
       "inputs_sha256": {
         "station_assignments.csv": "6ac06fcbac06121a15390c2d89ed1d1e4d803144d0b489b236cc91733b4ac85c",
         "station_day.csv.gz": "4778114d81fba8cc6e413995370ec73c776e43326d9554f62a5ed2f83bcc234f"
+      }
+    },
+    "bus": {
+      "manifest": "bus_manifest.json",
+      "manifest_sha256": "8fcaeb88d57f1a41787fef9193e6e5f32b0b2210f930eca1e6e75e12c39ccd43",
+      "inputs_sha256": {
+        "assignments": "5d8fd95e81e38ba58392ecae82e07e6e0cbe9550b96ae0a3467898feb93db615",
+        "daily_ridership": "a3d1df53d7823c319de769d2e95e9118d2a02ef420205edb6b222de9de528cb6"
       }
     }
   }

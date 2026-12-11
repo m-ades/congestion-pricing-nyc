@@ -38,6 +38,17 @@ by at most 0.25 points (see `results/od/`).
 
 ![Average daily subway trips by where they start and end, by month, 2023 to 2025](results/od/od_monthly_flows.png)
 
+Bus results come with a caveat first. Bus boardings are estimates from automatic passenger counters (APCs), and
+their trend disagrees with the MTA's fare-based Daily Ridership: per day, APC boardings fell 1.1% from 2024 to 2025,
+while Daily Ridership `Bus` rose 7.6%, and in some months every area jumps together. The bus data also start in
+January 2024, so there's no pre-toll year to check trends against. The bus extension therefore compares areas with
+each other, not levels over time, and its evidence is weak and descriptive. In calendar 2025, boardings per day at
+stops inside the zone rose 1.9% over 2024, and boardings at stops outside it fell 1.3%, so inside stops did 3.3%
+better (4.6% better than Manhattan outside the zone, and 4.7% better on weekday mornings). Queens, whose bus network
+was redesigned in mid-2025, rose 7.6%, so the comparison with the other boroughs ranges from +3.1% with Queens to
++8.1% without it. From January to October 2026, inside stops did 3.1% worse relative to outside stops than in the
+same months of 2025, so the first-year gain didn't persist (see `results/bus/`).
+
 ## What the estimate means
 
 - The estimate compares average station-day entries inside the official zone geofence with entries outside it.
@@ -69,6 +80,10 @@ it.
 | `od/od_monthly.csv`, `od/od_window_averages.csv`, `od/od_hourly_profile.csv` | Trips per day by flow class, by month, window, and hour. |
 | `od/od_origin_change.csv`, `od/od_destination_change.csv` | Changes by origin and destination complex (for the maps). |
 | `od/od_entries_reconciliation_monthly.csv`, `od/od_entries_scale.csv` | OD origin totals vs. phase 1 entries, and the sensitivity's scale factors. |
+| `bus/bus_changes.csv`, `bus/bus_relative_changes.csv` | Bus extension: boardings per day by area, window, and time of day, and the inside change relative to each comparison group. |
+| `bus/bus_daily_ridership_reconciliation.csv`, `bus/bus_coverage.csv` | APC boardings vs. MTA Daily Ridership `Bus` by month, and the share of rows with counter data. |
+| `bus/bus_monthly.csv`, `bus/bus_hourly_profile.csv`, `bus/bus_hourly_change.csv` | Boardings per day by area and month, and by hour. |
+| `bus/bus_route_change.csv`, `bus/bus_trip_type_change.csv`, `bus/bus_nta_change.csv` | 2025 vs. 2024 changes by route, service type, and neighborhood tabulation area (NTA). |
 
 ## Method in brief
 
@@ -127,6 +142,17 @@ needs the phase 1 build in `../outputs/build/`:
 .venv/bin/python src/publish_results.py
 ```
 
+The bus extension first places each bus stop inside or outside the zone with the phase 1 geofence. That step reads
+snapshots of the MTA Bus Stops table and the 2020 NTA boundaries from `../data/covariates/snapshots/` and checks
+them against their manifest. The bus pull works like the OD pull and took about 40 minutes in December 2026:
+
+```bash
+.venv/bin/python src/assign_bus_stops.py
+.venv/bin/python src/fetch_bus.py
+.venv/bin/python src/analyze_bus.py
+.venv/bin/python src/publish_results.py
+```
+
 To run the tests, which include a check of the two-way clustered variance against a hand-coded estimator and a
 synthetic panel with a known effect, run pytest:
 
@@ -154,8 +180,9 @@ Phase 1, described here, is frozen. Extensions, each reported separately:
 
 - Subway origin-destination flows into, out of, and around the zone, for 2023 to 2025 (done: `src/fetch_od.py`,
   `src/analyze_od.py`, results in `results/od/`).
-- Bus ridership by stop, inside and outside the zone (in progress: `src/fetch_bus.py`, `src/analyze_bus.py`).
-- Maps by neighborhood tabulation area (activity at facilities, not where residents live).
+- Bus ridership by stop, inside and outside the zone, for January 2024 to October 2026 (done:
+  `src/assign_bus_stops.py`, `src/fetch_bus.py`, `src/analyze_bus.py`, results in `results/bus/`).
+- Maps by NTA (activity at facilities, not where residents live; in progress: `src/maps_nta.py`).
 - A descriptive forecast of no-toll ridership, trained on pre-toll data only.
 
 Traffic, emissions, and toll revenue are out of scope.

@@ -1,0 +1,57 @@
+window,before_year,after_year,filter,group,label,days_before,days_after,daily_before,daily_after,change
+calendar_year,2024,2025,all_days,all_stops,All stops,366,365,2006095.128415,1984746.728767,-0.010642
+calendar_year,2024,2025,all_days,inside,Inside the zone,366,365,155464.068306,158481.808219,0.019411
+calendar_year,2024,2025,all_days,outside,Outside the zone (every stop not inside),366,365,1850631.060109,1826264.920548,-0.013166
+calendar_year,2024,2025,all_days,manhattan_outside,Manhattan outside the zone,366,365,253225.915301,246755.010959,-0.025554
+calendar_year,2024,2025,all_days,other_boroughs,"Bronx, Brooklyn, Queens, and Staten Island",366,365,1593629.450820,1575391.073973,-0.011445
+calendar_year,2024,2025,all_days,other_boroughs_without_queens,"Bronx, Brooklyn, and Staten Island",366,365,1051068.046448,991577.808219,-0.056600
+calendar_year,2024,2025,all_days,no_borough,Stops in no NTA polygon,366,365,3759.240437,3484.224658,-0.073157
+calendar_year,2024,2025,all_days,not_in_assignments,Stops not in the stop assignments,366,365,16.453552,634.610959,37.569846
+calendar_year,2024,2025,weekday_5_to_10am,all_stops,All stops,262,261,625823.171756,628087.329502,0.003618
+calendar_year,2024,2025,weekday_5_to_10am,inside,Inside the zone,262,261,38941.324427,40789.685824,0.047465
+calendar_year,2024,2025,weekday_5_to_10am,outside,Outside the zone (every stop not inside),262,261,586881.847328,587297.643678,0.000708
+calendar_year,2024,2025,weekend_9am_to_9pm,all_stops,All stops,104,104,1039536.144231,1047086.115385,0.007263
+calendar_year,2024,2025,weekend_9am_to_9pm,inside,Inside the zone,104,104,86460.538462,89132.663462,0.030906
+calendar_year,2024,2025,weekend_9am_to_9pm,outside,Outside the zone (every stop not inside),104,104,953075.605769,957953.451923,0.005118
+feb_dec,2024,2025,all_days,all_stops,All stops,335,334,2024028.647761,1997097.580838,-0.013306
+feb_dec,2024,2025,all_days,inside,Inside the zone,335,334,155783.779104,159170.329341,0.021739
+feb_dec,2024,2025,all_days,outside,Outside the zone (every stop not inside),335,334,1868244.868657,1837927.251497,-0.016228
+feb_dec,2024,2025,all_days,manhattan_outside,Manhattan outside the zone,335,334,253807.600000,247592.071856,-0.024489
+feb_dec,2024,2025,all_days,other_boroughs,"Bronx, Brooklyn, Queens, and Staten Island",335,334,1610600.782090,1586241.670659,-0.015124
+feb_dec,2024,2025,all_days,other_boroughs_without_queens,"Bronx, Brooklyn, and Staten Island",335,334,1062041.785075,994732.224551,-0.063378
+feb_dec,2024,2025,all_days,no_borough,Stops in no NTA polygon,335,334,3818.510448,3504.946108,-0.082117
+feb_dec,2024,2025,all_days,not_in_assignments,Stops not in the stop assignments,335,334,17.976119,588.562874,31.741375
+feb_dec,2024,2025,weekday_5_to_10am,all_stops,All stops,239,238,628512.196653,630829.302521,0.003687
+feb_dec,2024,2025,weekday_5_to_10am,inside,Inside the zone,239,238,38799.313808,40842.596639,0.052663
+feb_dec,2024,2025,weekday_5_to_10am,outside,Outside the zone (every stop not inside),239,238,589712.882845,589986.705882,0.000464
+feb_dec,2024,2025,weekend_9am_to_9pm,all_stops,All stops,96,96,1052990.177083,1053150.166667,0.000152
+feb_dec,2024,2025,weekend_9am_to_9pm,inside,Inside the zone,96,96,86993.083333,89534.697917,0.029216
+feb_dec,2024,2025,weekend_9am_to_9pm,outside,Outside the zone (every stop not inside),96,96,965997.093750,963615.468750,-0.002465
+jan_oct,2024,2025,all_days,all_stops,All stops,305,304,2024966.239344,2005892.509868,-0.009419
+jan_oct,2024,2025,all_days,inside,Inside the zone,305,304,157935.203279,160464.032895,0.016012
+jan_oct,2024,2025,all_days,outside,Outside the zone (every stop not inside),305,304,1867031.036066,1845428.476974,-0.011571
+jan_oct,2024,2025,all_days,manhattan_outside,Manhattan outside the zone,305,304,256666.337705,249043.671053,-0.029699
+jan_oct,2024,2025,all_days,other_boroughs,"Bronx, Brooklyn, Queens, and Staten Island",305,304,1606567.213115,1592214.776316,-0.008934
+jan_oct,2024,2025,all_days,other_boroughs_without_queens,"Bronx, Brooklyn, and Staten Island",305,304,1060823.016393,1003140.444079,-0.054375
+jan_oct,2024,2025,all_days,no_borough,Stops in no NTA polygon,305,304,3777.740984,3538.128289,-0.063428
+jan_oct,2024,2025,all_days,not_in_assignments,Stops not in the stop assignments,305,304,19.744262,631.901316,31.004301
+jan_oct,2024,2025,weekday_5_to_10am,all_stops,All stops,219,218,629134.127854,631583.385321,0.003893
+jan_oct,2024,2025,weekday_5_to_10am,inside,Inside the zone,219,218,39448.022831,41185.935780,0.044056
+jan_oct,2024,2025,weekday_5_to_10am,outside,Outside the zone (every stop not inside),219,218,589686.105023,590397.449541,0.001206
+jan_oct,2024,2025,weekend_9am_to_9pm,all_stops,All stops,86,86,1043743.744186,1057479.651163,0.013160
+jan_oct,2024,2025,weekend_9am_to_9pm,inside,Inside the zone,86,86,87020.488372,90027.476744,0.034555
+jan_oct,2024,2025,weekend_9am_to_9pm,outside,Outside the zone (every stop not inside),86,86,956723.255814,967452.174419,0.011214
+jan_oct,2025,2026,all_days,all_stops,All stops,304,304,2005892.509868,1999302.335526,-0.003285
+jan_oct,2025,2026,all_days,inside,Inside the zone,304,304,160464.032895,155336.828947,-0.031952
+jan_oct,2025,2026,all_days,outside,Outside the zone (every stop not inside),304,304,1845428.476974,1843965.506579,-0.000793
+jan_oct,2025,2026,all_days,manhattan_outside,Manhattan outside the zone,304,304,249043.671053,243239.615132,-0.023305
+jan_oct,2025,2026,all_days,other_boroughs,"Bronx, Brooklyn, Queens, and Staten Island",304,304,1592214.776316,1596572.019737,0.002737
+jan_oct,2025,2026,all_days,other_boroughs_without_queens,"Bronx, Brooklyn, and Staten Island",304,304,1003140.444079,1012435.779605,0.009266
+jan_oct,2025,2026,all_days,no_borough,Stops in no NTA polygon,304,304,3538.128289,3457.717105,-0.022727
+jan_oct,2025,2026,all_days,not_in_assignments,Stops not in the stop assignments,304,304,631.901316,696.154605,0.101682
+jan_oct,2025,2026,weekday_5_to_10am,all_stops,All stops,218,217,631583.385321,628688.497696,-0.004584
+jan_oct,2025,2026,weekday_5_to_10am,inside,Inside the zone,218,217,41185.935780,39712.552995,-0.035774
+jan_oct,2025,2026,weekday_5_to_10am,outside,Outside the zone (every stop not inside),218,217,590397.449541,588975.944700,-0.002408
+jan_oct,2025,2026,weekend_9am_to_9pm,all_stops,All stops,86,87,1057479.651163,1035170.011494,-0.021097
+jan_oct,2025,2026,weekend_9am_to_9pm,inside,Inside the zone,86,87,90027.476744,84826.413793,-0.057772
+jan_oct,2025,2026,weekend_9am_to_9pm,outside,Outside the zone (every stop not inside),86,87,967452.174419,950343.597701,-0.017684

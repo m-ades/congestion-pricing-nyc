@@ -2,8 +2,8 @@
 
 results/ holds only finished tables (CSV), charts (PNG), and small JSON summaries, a few MB in total, plus
 CHECKSUMS.sha256 and SOURCES.json, which tie each file to the outputs and frozen inputs it came from. The results
-notebook reads only this folder. Extension results go in subfolders (results/od/), so their file names can't
-collide with phase 1's.
+notebook reads only this folder. Extension results go in subfolders (results/od/, results/bus/), so their
+file names can't collide with phase 1's.
 """
 
 from __future__ import annotations
@@ -30,10 +30,14 @@ SELECTED = {
            "od_monthly.csv", "od_hourly_profile.csv", "od_origin_change.csv", "od_destination_change.csv",
            "od_entries_reconciliation_monthly.csv", "od_entries_scale.csv", "results.json", "od_monthly_flows.png",
            "od_hourly_change_weekday.png", "od_hourly_change_weekend.png"],
+    "bus": ["bus_changes.csv", "bus_relative_changes.csv", "bus_monthly.csv", "bus_coverage.csv",
+            "bus_daily_ridership_reconciliation.csv", "bus_trip_type_change.csv", "bus_route_change.csv",
+            "bus_hourly_change.csv", "bus_hourly_profile.csv", "bus_nta_change.csv", "results.json",
+            "bus_monthly_boardings.png", "bus_hourly_change.png"],
 }
 MANIFESTS = {"build": "build_manifest.json", "analysis": "analysis_manifest.json",
-             "benchmarks": "benchmark_manifest.json", "od": "od_manifest.json"}
-SUBFOLDERS = {"od": "od"}  # steps whose files go in a subfolder of results/
+             "benchmarks": "benchmark_manifest.json", "od": "od_manifest.json", "bus": "bus_manifest.json"}
+SUBFOLDERS = {"od": "od", "bus": "bus"}  # steps whose files go in a subfolder of results/
 
 
 def main() -> None:
