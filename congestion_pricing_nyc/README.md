@@ -61,8 +61,8 @@ same months of 2025, so the first-year gain didn't persist (see `results/bus/`).
 ## Results
 
 The curated results are in [`results/`](results/): tables as CSV, charts as PNG, and `results.json`. The notebook
-[`notebooks/results.ipynb`](notebooks/results.ipynb) reads only that folder and shows every table and chart with
-short explanations. `results/CHECKSUMS.sha256` and `results/SOURCES.json` tie each file to the run that produced
+[`notebooks/results.ipynb`](notebooks/results.ipynb) reads only that folder and shows the main tables and every
+chart, for phase 1 and for the OD and bus extensions, with short explanations. `results/CHECKSUMS.sha256` and `results/SOURCES.json` tie each file to the run that produced
 it.
 
 | File | Contents |
