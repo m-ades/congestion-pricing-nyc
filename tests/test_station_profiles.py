@@ -5,7 +5,7 @@ import station_profiles as sp
 
 
 def _table(seed: int = 0) -> pd.DataFrame:
-    """Twenty complexes with a morning peak and ten with an evening peak, with noise."""
+    # twenty complexes peak in the morning, ten in the evening, with noise
     rng = np.random.default_rng(seed)
     rows = []
     for c in range(30):

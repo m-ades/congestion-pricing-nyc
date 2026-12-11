@@ -1,32 +1,7 @@
-"""Freeze the bus stop ridership source data for the bus extension.
-
-MTA Bus Stop Ridership Estimates: Beginning 2024 (`fvdm-uavx`) holds one row per month x weekday x hour x route x
-trip type x stop x direction x stop sequence, about 3.3 million rows a month. Each value is the estimated number of
-boardings, from automatic passenger counters (APCs) with imputation for buses without them, summed over all days
-with that weekday in the month: a monthly total, not a daily average (checked 2026-12-10 against MTA Daily Ridership,
-comparing months with four and five Mondays). NULL means no APC data, not zero: sums skip NULLs, and every table
-counts rows and rows with a value.
-
-A whole month grouped by stop, route, trip type, and weekday takes over two minutes (tested 2026-12-10), so the script
-asks the server for small grouped tables, one month at a time:
-
-- control: boardings, rows, and rows with a value, by weekday.
-- hour_all: the same by weekday and hour, all stops.
-- stop: the same by stop and weekday, all hours (one query per weekday).
-- route_all: the same by route, trip type, and weekday.
-- hour_inside and route_inside: as hour_all and route_all, for stops inside the Congestion Relief Zone only. The stop
-  IDs go to the server in chunks of STOP_CHUNK; each chunk's rows keep their chunk number.
-
-Checks for every month: each table for all stops adds up to the control for every weekday; the inside tables add up
-to the stop table at inside stops; group keys are unique. Stops in the data but not in the stop assignments are
-counted, with their boardings (they can't be placed in a zone).
-
-The inside stops are those with zone = inside in outputs/bus_build/bus_stop_assignments.csv (from
-src/assign_bus_stops.py); their IDs and the file's checksum are saved with the run.
-
-Each run writes a new folder, data/frozen_bus/<UTC time>/, and never changes an earlier one. A run that stops partway
-can continue with --resume <folder>; months already saved are kept only if their checksums still match.
-"""
+# freeze mta bus stop ridership (fvdm-uavx) for the bus extension, one month at a time
+# values are monthly apc boardings per weekday (not daily averages); null means no apc data, not zero
+# pulls small grouped tables (control, hour, stop, route, plus inside-only) since whole months time out
+# each run writes data/frozen_bus/<utc time>/; --resume keeps months whose checksums still match
 
 from __future__ import annotations
 
@@ -49,7 +24,7 @@ FROZEN_BUS_DIR = WORKSPACE / "data" / "frozen_bus"
 DEFAULT_ASSIGNMENTS = OUTPUT_DIR / "bus_build" / "bus_stop_assignments.csv"
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 PAGE_SIZE = 50_000
-STOP_CHUNK = 300  # stop IDs per inside query; keeps the URL under about 4,000 characters
+STOP_CHUNK = 300  # stop ids per inside query; keeps urls under ~4,000 chars
 VALUE = "boardings"
 COUNT = "source_rows"
 NONNULL = "rows_with_value"
@@ -76,7 +51,6 @@ def month_where(label: str) -> str:
 
 
 def months_between(first: str, last: str) -> list[str]:
-    """Month labels from first to last inclusive, both as YYYY-MM."""
     year, month = int(first[:4]), int(first[5:7])
     labels = []
     while f"{year}-{month:02d}" <= last:
@@ -114,7 +88,7 @@ def _grouped(keys: list[str], where: str) -> tuple[list[dict], list[dict]]:
 
 
 def _normalize(rows: list[dict], label: str, kind: str, chunk: int | None = None) -> list[dict]:
-    """Add the month (and chunk), and write a group whose values are all NULL as an empty boardings field."""
+    # adds month (and chunk); an all-null group gets an empty boardings field
     out = []
     for row in rows:
         row = {"month": label, **row, VALUE: row.get(VALUE, ""), COUNT: row[COUNT], NONNULL: row[NONNULL]}
@@ -145,7 +119,7 @@ def _same(a: dict, b: dict) -> bool:
 
 
 def check_month(label: str, tables: dict[str, list[dict]], inside: set[str], known: set[str]) -> dict:
-    """Check one month's tables against the control and each other. Returns a summary; raises ValueError."""
+    # all-stop tables must match the control; inside tables must match stops at inside stops
     control = _totals(tables["control"])
     if set(control) != set(DAYS):
         raise ValueError(f"{label}: control has weekdays {sorted(control)}")
@@ -218,7 +192,7 @@ def _load_assignments(path: Path) -> tuple[list[str], set[str]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="freeze the bus stop ridership tables", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--months", nargs="+", metavar="YYYY-MM",
                         help="Months to pull (default: every month in the table). For test runs.")
     parser.add_argument("--assignments", type=Path, default=DEFAULT_ASSIGNMENTS,

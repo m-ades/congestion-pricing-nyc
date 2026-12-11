@@ -1,15 +1,6 @@
-"""Freeze the subway source data for the congestion pricing analysis.
-
-The script asks the NY Open Data server to sum the MTA's hourly subway records to station complex x day x payment
-method x fare class, one calendar month per query. Every month is checked against an independent control total
-(the ungrouped sum of ridership, transfers, and source rows for that month). The script also saves station
-attributes as they appear over time, the official CBD geofence, MTA Daily Ridership for benchmarks, and dataset
-metadata.
-
-Each run writes a new folder, data/frozen/<UTC time>/, and never changes an earlier one. A run that stops partway
-can continue with --resume <folder>; months already saved are kept only if their checksums still match.
-`transfers` is saved beside `ridership` for checks and is never added to it.
-"""
+# freeze the subway source data: hourly ridership summed to complex x day x payment x fare class
+# one month per query, each checked against an ungrouped control total; also saves stations, the geofence,
+# and daily ridership. each run writes data/frozen/<utc time>/; --resume keeps months that still match
 
 from __future__ import annotations
 
@@ -32,10 +23,9 @@ HOURLY_FROM_2025 = "5wq4-mkjj"
 GEOFENCE = "srxy-5nxn"
 DAILY_RIDERSHIP = "sayj-mze2"
 PAGE_SIZE = 50_000
-# The server resets the station-attribute query on windows of two weeks or more (tested 2026-12-10), so it runs
-# in 7-day windows. Any window that still fails is halved, down to one day.
+# the server resets station queries on windows of two weeks or more: use 7 days, halve on failure
 STATION_WINDOW_DAYS = 7
-QUICK_ATTEMPTS = 2  # tries before a window longer than one day is split
+QUICK_ATTEMPTS = 2  # tries before a window over one day is split
 DAY_FIELDS = ["transit_date", "station_complex_id", "payment_method", "fare_class_category",
               "ridership", "transfers", "source_rows"]
 STATION_FIELDS = ["station_complex_id", "station_complex", "borough", "latitude", "longitude",
@@ -51,7 +41,7 @@ def _next_month(day: date) -> date:
 
 
 def _months(start: date, end: date) -> list[tuple[date, date]]:
-    """Calendar-month chunks covering [start, end)."""
+    # calendar-month chunks covering [start, end)
     chunks, cursor = [], start
     while cursor < end:
         chunk_end = min(_next_month(cursor), end)
@@ -61,7 +51,7 @@ def _months(start: date, end: date) -> list[tuple[date, date]]:
 
 
 def _label(start: date, end: date) -> str:
-    """'YYYY-MM' for a whole calendar month, otherwise the explicit date range."""
+    # yyyy-mm for a whole month, otherwise the date range
     if start.day == 1 and end == _next_month(start):
         return f"{start:%Y-%m}"
     return f"{start.isoformat()}_to_{end.isoformat()}"
@@ -73,7 +63,6 @@ def _where(start: date, end: date) -> str:
 
 
 def _paged(dataset_id: str, params: dict, attempts: int = 6) -> tuple[list[dict], list[dict]]:
-    """Run a grouped query page by page; return rows and a record of every page."""
     rows, pages, offset = [], [], 0
     while True:
         page_params = {**params, "$limit": PAGE_SIZE, "$offset": offset}
@@ -86,11 +75,7 @@ def _paged(dataset_id: str, params: dict, attempts: int = 6) -> tuple[list[dict]
 
 
 def _paged_split(dataset_id: str, params: dict, start: date, end: date) -> tuple[list[dict], list[dict]]:
-    """Run a grouped query over [start, end). If the server keeps resetting it, halve the window and recurse.
-
-    Windows longer than one day get QUICK_ATTEMPTS tries before they are split; a one-day window gets the full
-    retry schedule and raises if it still fails. Failed attempts are kept in the page record.
-    """
+    # halves the window when the server keeps resetting; one day gets full retries, then raises
     days = (end - start).days
     try:
         rows, pages = _paged(dataset_id, {**params, "$where": _where(start, end)},
@@ -112,7 +97,7 @@ def _paged_split(dataset_id: str, params: dict, start: date, end: date) -> tuple
 
 
 def _merge_station_windows(rows: list[dict]) -> list[dict]:
-    """Combine station-attribute rows from several windows: one row per distinct attribute set."""
+    # one row per distinct attribute set
     keys = STATION_FIELDS[:5]
     merged: dict[tuple, dict] = {}
     for row in rows:
@@ -245,7 +230,7 @@ def _environment() -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="freeze the subway source data", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--start", type=date.fromisoformat, default=date(2022, 1, 1))
     parser.add_argument("--end", type=date.fromisoformat, help="End date, exclusive. Default: latest complete day.")
     parser.add_argument("--resume", type=Path, help="Continue an unfinished run folder.")

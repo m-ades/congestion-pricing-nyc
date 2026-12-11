@@ -1,16 +1,6 @@
-"""Reconcile the station-day entries with published MTA benchmarks.
-
-Benchmarks:
-1. MTA Daily Ridership and Traffic (`sayj-mze2`), mode "Subway": a next-day systemwide estimate. Saved by the
-   subway pull.
-2. The MTA's official annual subway ridership, by station complex and system total, 2019 to 2025 (the workbook
-   linked from mta.info as "Download our subways ridership data", archived in data/benchmarks/).
-3. Published figures on subway trips in or into the Congestion Relief Zone, listed with their definitions so
-   they can be set beside this project's measure. They are not used to tune anything.
-
-The goal is to explain gaps by definitions (what is counted, which days, which stations), not to adjust the data.
-Outputs go to outputs/benchmarks/ (or --out).
-"""
+# reconcile station-day entries with mta benchmarks. writes outputs/benchmarks/
+# benchmarks: mta daily ridership, the official annual ridership workbook, and published zone figures
+# gaps are explained by definitions, never by adjusting the data
 
 from __future__ import annotations
 
@@ -31,9 +21,8 @@ TOLL_START = date(2025, 1, 5)
 BOROUGHS = {"Bx": "Bronx", "B": "Brooklyn", "M": "Manhattan", "Q": "Queens"}
 FUZZY_CUTOFF = 0.6
 
-# Published figures about subway ridership and the zone, with what each one measures. Sources were read on
-# 2026-12-10. "comparable" says whether this project's station-entry measure can be set
-# beside the figure directly.
+# published figures about subway ridership and the zone, with what each measures (read 2026-12-10)
+# comparable: whether this project's station-entry measure can sit beside the figure directly
 REPORT = ("MTA Bridges and Tunnels, Congestion Relief Zone Tolling First Evaluation Report (January 2026; "
           "mta.info/document/195631; archived in data/benchmarks/)")
 PUBLISHED = [
@@ -70,7 +59,7 @@ PUBLISHED = [
      "note": "See the annual and station-level comparison. In the archived workbook, the Systemwide Adjustment row is "
              "blank for 2019 to 2025, and the borough rows sum to the System Total."},
 ]
-# Table 4-4 of the first evaluation report: average daily subway ridership, January to September.
+# table 4-4 of the first evaluation report: average daily subway ridership, january to september
 REPORT_TABLE_4_4 = {2022: 2_692_621, 2023: 3_120_286, 2024: 3_192_829, 2025: 3_477_379}
 
 ABBREVIATIONS = [
@@ -83,7 +72,7 @@ ABBREVIATIONS = [
 
 
 def normalize_name(name: str) -> str:
-    """A matching key: lower case, common abbreviations, routes sorted inside each parenthesis."""
+    # matching key: lowercase, abbreviations normalized, routes sorted in each parenthesis
     text = name.lower().replace(".", "").replace("’", "'")
     for pattern, replacement in ABBREVIATIONS:
         text = re.sub(pattern, replacement, text)
@@ -94,7 +83,7 @@ def normalize_name(name: str) -> str:
 
 
 def read_official(workbook: Path) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
-    """Station rows, system totals, and closures from the MTA workbook (sheet 'Annual Total')."""
+    # station rows, system totals, and closures from the workbook's annual total sheet
     import openpyxl
 
     book = openpyxl.load_workbook(workbook, read_only=True, data_only=True)
@@ -117,18 +106,14 @@ def read_official(workbook: Path) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
     return pd.DataFrame(stations), totals, closures[["boro", "station", "direction", "closed", "opened"]]
 
 
-# Official rows that cover more than one complex in the hourly data. Checked by hand on 2026-12-10.
+# official rows that cover more than one complex in the hourly data (checked by hand 2026-12-10)
 MANUAL = {
     "Times Sq-42 St (N,Q,R,S,W,1,2,3,7)/42 St (A,C,E)/Bryant Pk (B,D,F,M)/5 Av (7)": ["611", "609"],
 }
 
 
 def crosswalk(official: pd.DataFrame, stations: pd.DataFrame) -> pd.DataFrame:
-    """Match official station names to complex IDs (one row per pair).
-
-    Order: the manual list; an exact normalized name within the borough; an exact name in any borough (the two
-    sources disagree on a few boroughs); then the closest name within the borough (difflib, ratio >= 0.6).
-    """
+    # manual list, exact name in borough, exact name anywhere, then closest in borough (difflib >= 0.6)
     ours = stations[["station_complex_id", "station_complex", "borough"]].copy()
     ours["key"] = ours.station_complex.map(normalize_name)
     official = official.assign(key=official.official_name.map(normalize_name))
@@ -167,7 +152,7 @@ def crosswalk(official: pd.DataFrame, stations: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="reconcile entries with mta benchmarks", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
     parser.add_argument("--run", type=Path, help="Subway run folder with the daily ridership file. Default: the "
                                                  "run named in the build report.")
@@ -186,7 +171,7 @@ def main() -> None:
     stations = pd.read_csv(args.build / "station_assignments.csv", dtype={"station_complex_id": str})
     day = day.merge(stations[["station_complex_id", "zone"]], on="station_complex_id")
 
-    # The build report names the run relative to the workspace (older reports used an absolute path).
+    # the build report names the run relative to the workspace (older reports used an absolute path)
     run_dir = args.run or WORKSPACE / json.loads((args.build / "build_report.json").read_text())["subway_run"]
     manifest = json.loads((run_dir / "manifest.json").read_text())
     daily_path = run_dir / manifest["daily_ridership"]["path"]
@@ -194,7 +179,7 @@ def main() -> None:
         raise ValueError(f"{daily_path} does not match the run manifest")
     inputs[str(daily_path.relative_to(WORKSPACE))] = manifest["daily_ridership"]["sha256"]
 
-    # 1. Daily: hourly-data entries vs. MTA Daily Ridership "Subway".
+    # 1. daily: hourly-data entries vs mta daily ridership
     daily = pd.read_csv(daily_path, parse_dates=["date"])
     daily = daily[daily["mode"] == "Subway"].rename(columns={"count": "mta_daily_subway"})[["date", "mta_daily_subway"]]
     ours = day.groupby("date", as_index=False).agg(entries=("entries", "sum"), complexes=("entries", "size"))
@@ -209,7 +194,7 @@ def main() -> None:
     by_month = both.groupby(both.date.dt.to_period("M").astype(str)).agg(
         entries=("entries", "sum"), mta=("mta_daily_subway", "sum")).assign(ratio=lambda d: d.entries / d.mta)
 
-    # 2. Official annual totals and station-level comparison.
+    # 2. official annual totals and the station-level comparison
     workbook = args.workbook or sorted(BENCHMARK_DIR.glob("*/mta_subway_ridership_*.xlsx"))[-1]
     workbook_manifest = json.loads((workbook.parent / "manifest.json").read_text())
     if sha256(workbook) != workbook_manifest["sha256"]:
@@ -258,9 +243,8 @@ def main() -> None:
                 "median_station_ratio": float((group[f"ours_{year}"] / group[f"official_{year}"]).median())})
     zone_summary = pd.DataFrame(zone_summary)
 
-    # The same inside-vs-outside comparison on both sources: for each pair of consecutive calendar years,
-    # (inside total growth) / (outside total growth) - 1. Totals over matched stations, not per station-day means,
-    # so this is a check on the data, not a re-estimate of the model.
+    # same inside-vs-outside comparison on both sources, per pair of years: inside growth / outside
+    # growth - 1, on totals over matched stations. a data check, not a re-estimate of the model
     wide = zone_summary.pivot(index="year", columns="zone", values=["ours", "official"])
     zone_change = []
     for before, after in zip(station_years, station_years[1:]):
@@ -274,7 +258,7 @@ def main() -> None:
         zone_change.append(row)
     zone_change = pd.DataFrame(zone_change)
 
-    # Recompute the report's Table 4-4 subway row from the frozen daily file (two candidate start days).
+    # recompute the report's table 4-4 subway row from the frozen daily file (two candidate start days)
     table_4_4 = []
     for year, published in REPORT_TABLE_4_4.items():
         for start_day in (1, 5):
@@ -285,7 +269,7 @@ def main() -> None:
                               "daily_ridership_recomputed": recomputed, "gap": recomputed - published,
                               "hourly_entries_average": float(day.loc[mine].groupby("date").entries.sum().mean())})
 
-    # 3. Published zone figures, with this project's nearest descriptive analogs.
+    # 3. published zone figures, with this project's nearest descriptive analogs
     inside = day[day.zone == "inside"]
     pre = inside[(inside.date >= "2024-01-05") & (inside.date < "2025-01-05") & ~((inside.date.dt.month == 2) &
                                                                                    (inside.date.dt.day == 29))]

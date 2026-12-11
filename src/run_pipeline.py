@@ -1,14 +1,5 @@
-"""Run phase 1 from frozen inputs to the published results and the executed results notebook.
-
-Steps, in order (each stops the run if it fails):
-1. build_station_day.py: station-day panel and zone assignments from the newest finished subway pull.
-2. analyze_entries.py: estimates, event study, sensitivity checks, and charts.
-3. reconcile_benchmarks.py: comparison with MTA Daily Ridership and the official annual ridership.
-4. publish_results.py: copy the curated files into results/.
-5. Execute notebooks/results.ipynb from top to bottom, in place.
-
-The data pulls (fetch_data.py, fetch_reference.py) need the network and are run separately, before this.
-"""
+# run phase 1 from frozen inputs: build, analyze, reconcile, publish, then execute notebooks/results.ipynb
+# the data pulls need the network and run separately, first
 
 from __future__ import annotations
 

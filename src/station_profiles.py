@@ -1,18 +1,6 @@
-"""Station-complex profiles: PCA and k-means on each complex's pre-toll hour-of-week departures, to describe where
-entries changed differently.
-
-Reads outputs/od/station_hour_of_week_2024.csv (checked against od_manifest.json): average trips starting at each
-complex by day of week and hour in 2024, the year before the toll. Each complex's 168 values become shares of its
-week, so clusters reflect timing (commuter or leisure, morning or evening), not size. PCA keeps the components that
-explain 90% of the variance; k-means runs for k = 2 to 8 and keeps the k with the highest silhouette score. Every
-step is fitted on pre-toll data only.
-
-Then, for each cluster and zone, the change in average station-day entries from the 365 days before the toll to the
-first 365 days of tolling (phase 1's periods; the raw ratio of means, not a model). Descriptive.
-
-Writes outputs/profiles/: cluster assignments, PCA explained variance, silhouette scores, cluster mean profiles,
-the change by cluster and zone, a chart, and profiles_manifest.json.
-"""
+# station profiles: pca and k-means on each complex's 2024 hour-of-week departure shares
+# shares make clusters reflect timing, not size; everything is fit on pre-toll data. writes outputs/profiles/
+# then the raw change in mean station-day entries by cluster and zone; descriptive
 
 from __future__ import annotations
 
@@ -39,7 +27,7 @@ RANDOM_STATE = 0
 
 
 def profile_matrix(table: pd.DataFrame) -> pd.DataFrame:
-    """Complexes x 168 hour-of-week cells (Monday 0:00 first), each row as shares of the complex's week."""
+    # complexes x 168 hour-of-week shares, monday 0:00 first
     table = table.assign(slot=table.day_of_week.map({d: i for i, d in enumerate(DAYS)}) * 24 + table.hour_of_day)
     wide = table.pivot(index="station_complex_id", columns="slot", values="origin_trips").sort_index(axis=1)
     if wide.shape[1] != 168 or wide.isna().any().any():
@@ -48,7 +36,7 @@ def profile_matrix(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def cluster_profiles(shares: pd.DataFrame) -> tuple[pd.Series, pd.DataFrame, pd.DataFrame, np.ndarray]:
-    """PCA to 90% of the variance, then k-means with k chosen by silhouette. Clusters are numbered by weekend share."""
+    # pca to 90% of variance, k-means with k by silhouette; clusters numbered by weekend share
     pca = PCA(random_state=RANDOM_STATE).fit(shares)
     kept = int(np.searchsorted(np.cumsum(pca.explained_variance_ratio_), VARIANCE_KEPT) + 1)
     scores = PCA(n_components=kept, random_state=RANDOM_STATE).fit_transform(shares)
@@ -68,7 +56,7 @@ def cluster_profiles(shares: pd.DataFrame) -> tuple[pd.Series, pd.DataFrame, pd.
 
 
 def describe_clusters(shares: pd.DataFrame, clusters: pd.Series) -> pd.DataFrame:
-    """Timing measures per cluster: weekday 6-9 AM and 4-7 PM departure shares, and the weekend share."""
+    # weekday 6-9 am and 4-7 pm departure shares, and the weekend share
     weekday = [d * 24 + h for d in range(5) for h in range(24)]
     am = [d * 24 + h for d in range(5) for h in (6, 7, 8)]
     pm = [d * 24 + h for d in range(5) for h in (16, 17, 18)]
@@ -79,7 +67,7 @@ def describe_clusters(shares: pd.DataFrame, clusters: pd.Series) -> pd.DataFrame
 
 
 def change_by_cluster(primary: pd.DataFrame, clusters: pd.Series) -> pd.DataFrame:
-    """Average station-day entries before and after the toll, by cluster and zone (raw ratio of means)."""
+    # raw ratio of means, not a model
     frame = primary.assign(cluster=primary.station.astype(str).map(clusters))
     frame = frame[frame.cluster.notna()]
     rows = []
@@ -118,7 +106,7 @@ def profile_chart(shares: pd.DataFrame, clusters: pd.Series, summary: pd.DataFra
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="station profiles from pre-toll hour-of-week departures", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--od", type=Path, default=OUTPUT_DIR / "od")
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "profiles")

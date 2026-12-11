@@ -12,7 +12,7 @@ INSIDE = {1, 2}
 
 
 def _synthetic_pairs():
-    """Pair-level OD rows for one day of week: 4 complexes (1 and 2 inside), 3 hours, values with 4 decimals."""
+    # 4 complexes (1 and 2 inside), 3 hours, values with 4 decimals
     pairs = []
     for origin in (1, 2, 3, 4):
         for destination in (1, 2, 3, 4):
@@ -141,7 +141,7 @@ def test_query_retries_a_response_cut_off_mid_body(monkeypatch):
 
 
 def test_environment_records_this_repository_commit():
-    """The frozen fetch_data lookup runs one folder up, which isn't the repository any more."""
+    # fetch_data's lookup runs one folder up, which isn't the repo anymore
     import subprocess
 
     from common import PROJECT_DIR

@@ -1,4 +1,4 @@
-"""End-to-end check of analyze_entries.py on a synthetic build with a known effect."""
+# end-to-end check of analyze_entries.py on a synthetic build with a known effect
 
 import json
 import subprocess

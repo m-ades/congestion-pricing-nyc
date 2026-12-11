@@ -25,7 +25,7 @@ def test_station_windows_merge_by_attribute_set():
 
 
 def _square_geofence(tmp_path):
-    # A square about 1.1 km on a side, around (40.75, -73.99).
+    # a square about 1.1 km on a side, around (40.75, -73.99)
     ring = [[-73.995, 40.745], [-73.985, 40.745], [-73.985, 40.755], [-73.995, 40.755], [-73.995, 40.745]]
     path = tmp_path / "fence.geojson"
     path.write_text(json.dumps({"type": "FeatureCollection", "features": [
@@ -41,7 +41,7 @@ def test_signed_distance_is_positive_inside_and_metric(tmp_path):
     inside, dist = bsd.signed_distance_m(union, lon, lat)
     assert inside.tolist() == [True, True, False]
     assert dist[0] > 400 and dist[1] > 0 and dist[2] < 0
-    # 0.0005 degrees of latitude is about 55.5 m.
+    # 0.0005 degrees of latitude is about 55.5 m
     assert abs(dist[1] - 55.5) < 2
 
 
@@ -59,10 +59,10 @@ def _reference(tmp_path, entrances, stations):
 def test_canonical_set_has_most_source_rows_and_flags_work(tmp_path):
     union, _ = bsd.geofence_union(_square_geofence(tmp_path), {}, None)
     sets = pd.DataFrame([
-        # Complex 1: mostly inside near the edge, with a minor coordinate set outside the square.
+        # complex 1: inside near the edge, with a minor coordinate set outside
         ["1", "One", "Manhattan", "40.7545", "-73.99", "2022-01-01", "2025-01-01", 900],
         ["1", "One", "Manhattan", "40.7560", "-73.99", "2022-01-01", "2025-06-01", 100],
-        # Complex 2: well outside, in another borough.
+        # complex 2: well outside, in another borough
         ["2", "Two", "Brooklyn", "40.70", "-73.95", "2022-01-01", "2025-01-01", 500],
     ], columns=bsd.ATTRIBUTE_KEY + ["first_timestamp", "last_timestamp", "source_rows"])
     ref = _reference(tmp_path,

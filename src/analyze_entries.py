@@ -1,24 +1,7 @@
-"""Phase 1: subway entries at station complexes inside vs. outside the Congestion Relief Zone.
-
-Reads the station-day panel and station assignments written by build_station_day.py, and writes tables (CSV),
-charts (PNG), results.json, and analysis_manifest.json to outputs/analysis/ (or --out).
-
-Design:
-- Primary sample: the 365 days before the toll (January 5, 2024 to January 4, 2025, without February 29, 2024)
-  and the first 365 days of tolling (January 5, 2025 to January 4, 2026).
-- Primary model: Poisson regression (PPML) of station-day entries on inside x post, with station-complex and date
-  fixed effects. exp(beta) - 1 is the relative change in average station-day entries inside the zone, compared
-  with outside it. It is a descriptive comparison, not automatically a causal effect.
-- Uncertainty: two-way clustered by station complex and date (Cameron, Gelbach, and Miller). There is one treated
-  zone, so every interval is conditional on that one zone.
-- Cross-checks: OLS on log entries with the same fixed effects, and the raw 2 x 2 ratio of means.
-- Event study: quarters -8 to +3 around the toll, reference quarter -1, plus each quarter from -4 on compared with
-  the same quarter a year earlier (before the toll, this is a placebo check of the same form).
-- Sensitivity: comparison groups, a balanced panel, excluding boundary-flagged complexes, and placebo toll dates.
-
-Missing station-days are left missing, not set to zero: a missing row means no reported entries, which can be a
-closure or a reporting gap. The balanced-panel check shows whether this matters.
-"""
+# phase 1: subway entries at station complexes inside vs outside the zone. writes outputs/analysis/
+# main model: ppml of entries on inside x post with station and date fixed effects, two-way clustered
+# exp(beta) - 1 is the change inside relative to outside; descriptive, not automatically causal
+# missing station-days stay missing, not zero (closure or reporting gap); the balanced panel checks it
 
 from __future__ import annotations
 
@@ -50,7 +33,7 @@ def _shift_years(day: date, years: int) -> date:
 
 
 def load_panel(build_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
-    """Read the build outputs after checking them against the build manifest."""
+    # checks the build outputs against the build manifest
     manifest = json.loads((build_dir / "build_manifest.json").read_text())
     inputs = {}
     for name in ("station_day.csv.gz", "station_assignments.csv"):
@@ -76,7 +59,7 @@ def load_panel(build_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
 
 
 def period_sample(panel: pd.DataFrame, toll: date) -> pd.DataFrame:
-    """The 365 days before `toll` and the 365 days from it, without February 29. Adds `post` and `treat_post`."""
+    # 365 days before and from the toll, without feb 29
     start, end = _shift_years(toll, -1), _shift_years(toll, 1)
     window = panel[(panel.date >= pd.Timestamp(start)) & (panel.date < pd.Timestamp(end))]
     window = window[~((window.date.dt.month == 2) & (window.date.dt.day == 29))].copy()
@@ -96,12 +79,7 @@ def _interval(beta: float, se: float) -> dict:
 
 
 def two_way_vcov(fit) -> tuple[np.ndarray, str]:
-    """The two-way clustered covariance, with a conservative fallback when it is not positive definite.
-
-    The Cameron, Gelbach, and Miller estimate is V_station + V_date - V_intersection, which can fail to be positive
-    definite. In that case this returns V_station + V_date (dropping the subtraction), which is positive definite
-    and conservative, and says so in the method string.
-    """
+    # v_station + v_date - v_both; if not positive definite, falls back to v_station + v_date
     v = np.asarray(fit._vcov, dtype=float)
     if np.linalg.eigvalsh(v).min() > 0:
         return v, "two-way clustered (Cameron, Gelbach, and Miller)"
@@ -119,7 +97,7 @@ def _coef_and_se(fit, name: str) -> tuple[float, float, str]:
 
 
 def fit_did(sample: pd.DataFrame, label: str) -> dict:
-    """PPML with station and date fixed effects; two-way clustered, with one-way variants for comparison."""
+    # ppml with station and date fixed effects; one-way clustered variants for comparison
     fit = pf.fepois("entries ~ treat_post | station + date", data=sample, vcov=TWO_WAY)
     beta, se, method = _coef_and_se(fit, "treat_post")
     result = {"label": label, "model": "PPML, station and date fixed effects", **_interval(beta, se),
@@ -143,7 +121,7 @@ def _sample_counts(sample: pd.DataFrame, used: int) -> dict:
 
 
 def fit_log_ols(sample: pd.DataFrame, label: str) -> dict:
-    """OLS on log entries (zero-entry station-days dropped): a change in station-weighted mean log entries."""
+    # drops zero-entry days; measures the change in station-weighted mean log entries
     positive = sample[sample.entries > 0].assign(log_entries=lambda d: np.log(d.entries))
     fit = pf.feols("log_entries ~ treat_post | station + date", data=positive, vcov=TWO_WAY)
     beta, se, method = _coef_and_se(fit, "treat_post")
@@ -183,7 +161,7 @@ def sensitivity(panel: pd.DataFrame, primary: pd.DataFrame) -> list[dict]:
 
 
 def quarter_of(dates: pd.Series, last_quarter: int = 3) -> pd.Series:
-    """Quarter index relative to the toll start (quarter 0 is January 5 to April 4, 2025), from -8 to last_quarter."""
+    # quarter 0 is jan 5 to apr 4, 2025
     starts = [pd.Timestamp(TOLL_START) + pd.DateOffset(months=3 * k) for k in range(-8, last_quarter + 2)]
     position = np.searchsorted(np.array(starts, dtype="datetime64[ns]"), dates.to_numpy(), side="right") - 1
     quarter = pd.Series(position - 8, index=dates.index)
@@ -203,7 +181,7 @@ def _nominal_days(k: int) -> int:
 
 
 def event_study(panel: pd.DataFrame, last_quarter: int = 3) -> tuple[pd.DataFrame, dict]:
-    """Quarterly event study from quarter -8 to last_quarter (the last one may be partial)."""
+    # quarters -8 to last_quarter; the last one can be partial
     quarters = range(-8, last_quarter + 1)
     start = _shift_years(TOLL_START, -2)
     end = min(_quarter_bounds(last_quarter)[1] + timedelta(days=1), panel.date.max().date() + timedelta(days=1))
@@ -233,11 +211,8 @@ def event_study(panel: pd.DataFrame, last_quarter: int = 3) -> tuple[pd.DataFram
         rows.append(row)
     table = pd.DataFrame(rows)
 
-    # Same-season contrasts, beta_k - beta_other, so that the holiday-heavy reference quarter doesn't drive them:
-    # - the pre-toll year's quarters (-4 to -1) against the same season a year earlier (k - 4), a placebo check
-    #   of the same form as the post-period contrasts;
-    # - post quarters against the same season before the toll (k - 4 in year one, k - 8 in year two);
-    # - year-two quarters against the same season in year one (k - 4).
+    # same-season contrasts, so the holiday-heavy reference quarter doesn't drive them: pre-toll
+    # quarters vs a year earlier (placebo), post vs the same season before the toll, year two vs one
     year_over_year = []
     for k in range(-4, last_quarter + 1):
         if k < 0:
@@ -247,7 +222,7 @@ def event_study(panel: pd.DataFrame, last_quarter: int = 3) -> tuple[pd.DataFram
         else:
             targets = [(k - 8, "same season, before the toll"), (k - 4, "same season, first toll year")]
         for other, comparison in targets:
-            weights = np.zeros(len(names))  # the reference quarter has no coefficient: its beta is 0
+            weights = np.zeros(len(names))  # the reference quarter has no coefficient (beta = 0)
             if k in index:
                 weights[index[k]] = 1.0
             if other in index:
@@ -273,7 +248,7 @@ def event_study(panel: pd.DataFrame, last_quarter: int = 3) -> tuple[pd.DataFram
 
 
 def window_sample(panel: pd.DataFrame, pre: tuple[date, date], post: tuple[date, date]) -> pd.DataFrame:
-    """Station-days in an inclusive pre window and post window, without February 29; both must have equal days."""
+    # inclusive windows without feb 29; pre and post must have equal days
     def days(window):
         span = pd.date_range(*window)
         return span[~((span.month == 2) & (span.day == 29))]
@@ -288,13 +263,7 @@ def window_sample(panel: pd.DataFrame, pre: tuple[date, date], post: tuple[date,
 
 
 def secondary(panel: pd.DataFrame) -> tuple[list[dict], date]:
-    """Secondary, labeled analysis of the second toll year so far (January 5, 2026 to the last day of data).
-
-    Each comparison uses the same calendar days in both periods, so seasons match:
-    - year two vs. the pre-period (2024);
-    - the first toll year on the same calendar days vs. the pre-period, to compare the two years like for like;
-    - year two vs. the same days of the first toll year.
-    """
+    # second toll year so far, on the same calendar days in each period so seasons match
     last = panel.date.max().date()
     year_two_start = date(2026, 1, 5)
     if last < year_two_start:
@@ -327,7 +296,7 @@ def descriptives(panel: pd.DataFrame, primary: pd.DataFrame) -> dict[str, pd.Dat
     monthly = month.groupby(["month", "zone"]).agg(
         station_days=("entries", "size"), stations=("station", "nunique"), entries=("entries", "sum"),
         entries_omny=("entries_omny", "sum"), days_with_data=("date", "nunique")).reset_index()
-    # A month at either end of the data can be partial; charts leave those out.
+    # a month at either end can be partial; charts leave it out
     monthly["calendar_days"] = pd.PeriodIndex(monthly.month, freq="M").days_in_month
     monthly["complete_month"] = monthly.days_with_data == monthly.calendar_days
     monthly["mean_entries_per_station_day"] = monthly.entries / monthly.station_days
@@ -338,7 +307,7 @@ def descriptives(panel: pd.DataFrame, primary: pd.DataFrame) -> dict[str, pd.Dat
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="phase 1 inside vs outside estimates", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "analysis")
     parser.add_argument("--no-charts", action="store_true")

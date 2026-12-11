@@ -1,29 +1,7 @@
-"""Extension: a descriptive no-toll forecast of daily entries at station complexes.
-
-Problem frame, fixed before any fit (also written to forecast_manifest.json):
-- Target: daily entries per station complex, fare categories summed once, as in phase 1. Unit: station-day.
-- Population: the 424 subway complexes of phase 1. The two Staten Island Railway stations (501, 502) are left out;
-  they appear on three days in all.
-- Horizon: 365 days. The final forecast trains on January 1, 2022 to January 4, 2025 and forecasts January 5, 2025
-  to January 4, 2026.
-- Selection measure: mean absolute error of log entries on date-blocked tuning folds that use only 2022 and 2023.
-  Also reported: RMSE, MAE, MAPE, and the error in zone totals.
-- Backtest: trains through January 4, 2024 and forecasts January 5, 2024 to January 4, 2025 (scored without
-  February 29, as in phase 1). It runs once per model after tuning and chooses nothing.
-- Reading rule, fixed before the post-toll year is loaded: if a model's backtest interval for the inside-relative
-  gap excludes zero, the model already misses inside complexes without a toll, and its forecast-year gap isn't
-  interpreted.
-
-Models: the seasonal-naive baseline (same complex, same weekday 52 weeks earlier), Ridge on log entries, a random
-forest on entries relative to each complex's own baseline, Ridge plus a forest on Ridge's residuals, and SARIMA on
-zone-level daily totals. Features are known in advance (complex identity and calendar terms); no lagged entries.
-
-The panel is one file, so it's read in full, but post-toll rows are dropped at once and read again only in
-final_forecast(), after the configuration is written to the manifest.
-
-The gap between observed and forecast entries is descriptive. It isn't evidence that the toll caused anything; the
-fixed-effects comparison of phase 1 stays the main result.
-"""
+# descriptive no-toll forecast of daily entries per station complex
+# trains on jan 1, 2022 to jan 4, 2025 and forecasts the first toll year; models are tuned on 2022-23 only
+# backtest on the last pre-toll year: if a model's inside gap excludes zero there, its forecast gap isn't read
+# post-toll rows are read only in final_forecast(). the gap is descriptive, not evidence of a toll effect
 
 from __future__ import annotations
 
@@ -96,25 +74,20 @@ def day_number(dates: pd.Series | pd.DatetimeIndex) -> np.ndarray:
     return np.asarray((pd.DatetimeIndex(dates) - EPOCH).days, dtype=np.int64)
 
 
-# ---------------------------------------------------------------- calendar features (stateless, known in advance)
+# --- calendar features (stateless, known in advance)
 
 def _key_dates(year: int) -> dict[str, date]:
     may31, sep1, nov1 = date(year, 5, 31), date(year, 9, 1), date(year, 11, 1)
     return {"new_year": date(year, 1, 1),
-            "memorial_day": may31 - timedelta(days=may31.weekday()),  # last Monday of May
+            "memorial_day": may31 - timedelta(days=may31.weekday()),  # last monday of may
             "july_4": date(year, 7, 4),
-            "labor_day": sep1 + timedelta(days=(7 - sep1.weekday()) % 7),  # first Monday of September
-            "thanksgiving": nov1 + timedelta(days=(3 - nov1.weekday()) % 7 + 21),  # fourth Thursday
+            "labor_day": sep1 + timedelta(days=(7 - sep1.weekday()) % 7),  # first monday of september
+            "thanksgiving": nov1 + timedelta(days=(3 - nov1.weekday()) % 7 + 21),  # fourth thursday of november
             "christmas": date(year, 12, 25)}
 
 
 class CalendarFeatures(TransformerMixin, BaseEstimator):
-    """Calendar terms for each input column of day numbers (days since January 1, 1970).
-
-    Output per column: day type (0 weekday, 1 Saturday, 2 Sunday or federal holiday), day of week, a day-of-year
-    bucket, a federal-holiday flag, RBF similarity to six key dates (rbf_kernel on the distance in days), and a
-    linear trend in years since `origin`. Nothing is learned from the data, so fitting on any rows leaks nothing.
-    """
+    # day type, weekday, day-of-year bucket, holiday flag, rbf to key dates, trend; learns nothing
 
     def __init__(self, buckets: int = 24, rbf_gamma: float = 0.1, origin: int = 18993):  # 18993 = 2022-01-01
         self.buckets = buckets
@@ -157,12 +130,7 @@ class CalendarFeatures(TransformerMixin, BaseEstimator):
 
 
 class StationBaseline(TransformerMixin, BaseEstimator):
-    """Mean of y by group over the last `window_days` of the training rows.
-
-    The last input column is the day number; the other columns form the group key (complex and day type here).
-    Fitted on training rows only, so a fold's baseline never sees its test rows. Groups not seen in the window get
-    the window's overall mean.
-    """
+    # mean of y by group over the last window_days of training; unseen groups get the overall mean
 
     def __init__(self, window_days: int = BASELINE_DAYS):
         self.window_days = window_days
@@ -203,10 +171,7 @@ class StationBaseline(TransformerMixin, BaseEstimator):
 
 
 def design(rows: pd.DataFrame) -> pd.DataFrame:
-    """Model inputs for station-day rows: complex identity, the day number, and calendar terms. No entries.
-
-    `inside` rides along for the zone-total scores; every model selects its own columns and ignores it.
-    """
+    # complex, day number, and calendar terms, no entries; inside rides along for zone-total scores
     days = pd.DataFrame({"day": day_number(rows["date"])})
     calendar = CalendarFeatures(origin=int(day_number(pd.DatetimeIndex([TRAIN_START]))[0]))
     features = calendar.set_output(transform="pandas").fit_transform(days)
@@ -215,17 +180,14 @@ def design(rows: pd.DataFrame) -> pd.DataFrame:
                                     "inside": rows["inside"].to_numpy(dtype=float)}), features], axis=1)
 
 
-# ---------------------------------------------------------------- models
+# --- models
 
 def _add_station_day_type(X: pd.DataFrame) -> pd.DataFrame:
     return X.assign(station_day_type=X["station"] * 3 + X["day_type"])
 
 
 class SmearedLogRegressor(TransformedTargetRegressor):
-    """Fits log entries and reports entries, times Duan's smearing factor from the training residuals.
-
-    exp(predicted log) estimates a median, which runs below the mean; the factor corrects the level.
-    """
+    # fits log entries; duan's smearing factor moves exp(log) from a median back to a mean
 
     def __init__(self, regressor=None):
         super().__init__(regressor=regressor, func=np.log, inverse_func=np.exp, check_inverse=False)
@@ -241,10 +203,7 @@ class SmearedLogRegressor(TransformedTargetRegressor):
 
 
 def ridge_model(alpha: float = 1.0, trend: bool = True) -> SmearedLogRegressor:
-    """Ridge on one-hot complex, complex x day type, weekday, and day-of-year bucket, the holiday flag, the RBF terms,
-    and an optional linear trend. Only the trend is standardized: the RBF terms already lie between 0 and 1, like the
-    one-hot columns, and standardizing them divides by a near-zero spread when a training window holds no instance
-    of a key date (a 6-month window without Memorial Day), which made predictions overflow."""
+    # only the trend is standardized: scaling rbf terms divides by ~0 when a window misses a key date
     encode = ColumnTransformer([
         ("onehot", OneHotEncoder(handle_unknown="ignore"), ["station", "station_day_type", "dow", "doy_bucket"]),
         ("flags", "passthrough", ["holiday"]),
@@ -266,12 +225,7 @@ def _forest_pipeline(criterion: str, min_samples_leaf: int, max_features: float,
 
 
 class BaselineForest(RegressorMixin, BaseEstimator):
-    """Random forest on entries relative to each complex's own baseline, so it predicts ratios, not raw levels.
-
-    The baseline is the complex's mean log entries by day type over the last 52 weeks of training (StationBaseline,
-    fitted on training rows only). criterion="squared_error" fits log entries minus the baseline (with a smearing
-    factor back on the entry scale); criterion="poisson" fits entries divided by exp(baseline).
-    """
+    # forest on entries relative to each complex's own baseline, so it predicts ratios, not levels
 
     def __init__(self, criterion: str = "squared_error", min_samples_leaf: int = 20, max_features: float = 0.5,
                  max_samples: float = 0.5, max_depth=None, n_estimators: int = N_ESTIMATORS,
@@ -314,7 +268,7 @@ class BaselineForest(RegressorMixin, BaseEstimator):
 
 
 class RidgePlusForest(RegressorMixin, BaseEstimator):
-    """Ridge carries the trend and the station levels; a forest models what Ridge leaves (log residuals)."""
+    # ridge carries trend and station levels; a forest models its log residuals
 
     def __init__(self, alpha: float = 1.0, trend: bool = True, min_samples_leaf: int = 20, max_features: float = 0.5,
                  max_samples: float = 0.5, n_estimators: int = N_ESTIMATORS, n_jobs: int = N_JOBS,
@@ -344,11 +298,7 @@ class RidgePlusForest(RegressorMixin, BaseEstimator):
 
 
 class SeasonalNaive(RegressorMixin, BaseEstimator):
-    """Same complex, same weekday 52 weeks (364 days) earlier, from training rows only.
-
-    When that day isn't in training (missing, or after the cutoff, as for the last day of a 365-day horizon), it
-    uses 104 weeks earlier, then the complex's weekday mean over the last 52 weeks of training.
-    """
+    # same complex and weekday 52 weeks earlier, then 104 weeks, then the 52-week weekday mean
 
     def fit(self, X: pd.DataFrame, y):
         frame = pd.DataFrame({"station": X["station"].to_numpy(), "day": X["day"].to_numpy(),
@@ -391,11 +341,11 @@ def make_model(name: str, params: dict | None = None):
     raise ValueError(name)
 
 
-# ---------------------------------------------------------------- folds, scores, searches
+# --- folds, scores, searches
 
 def date_folds(dates: pd.Series, n_splits: int = N_TUNING_FOLDS, test_days: int = TUNING_TEST_DAYS,
                gap_days: int = GAP_DAYS) -> list[tuple[np.ndarray, np.ndarray]]:
-    """Forward-chaining folds over unique dates, mapped back to rows, so no date falls on both sides."""
+    # forward-chaining folds over dates, so no date is on both sides
     values = pd.DatetimeIndex(dates).normalize()
     unique = np.unique(values)
     if (np.diff(unique) != np.timedelta64(1, "D")).any():
@@ -411,12 +361,11 @@ def mae_log(y, pred) -> float:
 
 
 def median_abs_log(y, pred) -> float:
-    """Reported beside the selection measure: a few closure days (1 or 2 entries) dominate the mean of log errors."""
+    # a few closure days dominate the mean of log errors, so the median is reported too
     return float(np.median(np.abs(np.log(np.asarray(y, dtype=float)) - np.log(np.asarray(pred, dtype=float)))))
 
 
 def fold_scores(estimator, X: pd.DataFrame, y) -> dict[str, float]:
-    """Selection score (negative MAE of log entries) plus zone-total errors, from one prediction."""
     y, pred = np.asarray(y, dtype=float), estimator.predict(X)
     inside = X["inside"].to_numpy() == 1
     e_in = pred[inside].sum() / y[inside].sum() - 1
@@ -427,7 +376,7 @@ def fold_scores(estimator, X: pd.DataFrame, y) -> dict[str, float]:
 
 
 def make_search(estimator, grid: dict, folds: list) -> GridSearchCV:
-    """Grid search on the date-blocked folds only (never default k-fold), ranked by MAE of log entries."""
+    # date-blocked folds only, never default k-fold
     return GridSearchCV(estimator, grid, cv=folds, scoring=fold_scores, refit=False, n_jobs=1,
                         error_score="raise")
 
@@ -443,7 +392,6 @@ def _readable(params: dict) -> dict:
 
 
 def tune(X: pd.DataFrame, y: np.ndarray, folds: list) -> tuple[dict, pd.DataFrame]:
-    """Choose each model's hyperparameters on the tuning folds; returns the choices and every configuration."""
     tables, chosen = [], {}
     searches = {"ridge": (ridge_model(), RIDGE_GRID), "forest": (BaselineForest(), FOREST_GRID)}
     for name, (estimator, grid) in searches.items():
@@ -479,7 +427,7 @@ def _cv_table(model: str, results: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------- evaluation helpers
+# --- evaluation helpers
 
 def metrics(y, pred) -> dict[str, float]:
     y, pred = np.asarray(y, dtype=float), np.asarray(pred, dtype=float)
@@ -490,13 +438,12 @@ def metrics(y, pred) -> dict[str, float]:
 
 
 def window_quarter(dates: pd.Series, start: pd.Timestamp) -> np.ndarray:
-    """Quarter of a 365-day window that starts on the 5th of a month: 1 = days 5 of month 1 to 4 of month 4."""
+    # quarter 1 = day 5 of month 1 to day 4 of month 4
     months = (dates.dt.year - start.year) * 12 + (dates.dt.month - start.month) - (dates.dt.day < start.day)
     return (months // 3 + 1).to_numpy()
 
 
 def evaluation_frame(rows: pd.DataFrame, train: pd.DataFrame, start: pd.Timestamp) -> pd.DataFrame:
-    """Groups for error analysis: zone, borough, size quintile (training mean entries), day type, quarter."""
     size = train.groupby("station").entries.mean()
     quintile = pd.qcut(size.rank(method="first"), 5, labels=[1, 2, 3, 4, 5]).astype(int)
     day_type = np.select([rows["day_type"] == 0, rows["day_type"] == 1], ["weekday", "saturday"],
@@ -521,7 +468,7 @@ def group_metrics(y: np.ndarray, predictions: dict[str, np.ndarray], groups: pd.
 
 def block_bootstrap(daily: pd.DataFrame, reps: int = BOOT_REPS, block: int = BLOCK_DAYS,
                     seed: int = RANDOM_STATE) -> dict[str, tuple[float, float]]:
-    """Circular moving-block bootstrap over dates (28-day blocks) for the zone gaps (observed / forecast - 1)."""
+    # circular moving-block bootstrap over dates (28-day blocks) for the zone gaps
     values = daily[["obs_inside", "pred_inside", "obs_outside", "pred_outside"]].to_numpy()
     n = len(values)
     starts = np.random.default_rng(seed).integers(0, n, size=(reps, math.ceil(n / block)))
@@ -568,7 +515,7 @@ def _sarima_exog(dates: pd.DatetimeIndex) -> pd.DataFrame:
 
 
 def sarima_forecast(train_daily: pd.Series, dates: pd.DatetimeIndex) -> pd.Series:
-    """SARIMA(1,0,1)(1,1,1,7) on log daily totals, with holiday and annual Fourier terms as exogenous inputs."""
+    # sarima(1,0,1)(1,1,1,7) on log daily totals, with holiday and annual fourier terms
     from statsmodels.tsa.statespace.sarimax import SARIMAX
 
     train_daily = train_daily.asfreq("D")
@@ -583,7 +530,7 @@ def sarima_forecast(train_daily: pd.Series, dates: pd.DatetimeIndex) -> pd.Serie
 
 def balanced_totals(train: pd.DataFrame, test: pd.DataFrame, predictions: dict[str, np.ndarray], label: str,
                     end: pd.Timestamp) -> list[dict]:
-    """Zone totals over complexes present every day from January 1, 2022 to the end of the window, with SARIMA."""
+    # only complexes present every day since jan 1, 2022
     keep = balanced_stations(pd.concat([train, test]), TRAIN_START, end)
     out = []
     test_dates = pd.date_range(test.date.min(), end)
@@ -602,10 +549,9 @@ def balanced_totals(train: pd.DataFrame, test: pd.DataFrame, predictions: dict[s
     return out
 
 
-# ---------------------------------------------------------------- descriptive pieces (pre-toll only)
+# --- descriptive pieces (pre-toll only)
 
 def quick_looks(pre: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
-    """Station-day entries by zone and day type, daily-total correlations by year, and station volumes."""
     day_type = np.select([pre["day_type"] == 0, pre["day_type"] == 1], ["weekday", "saturday"], "sunday_or_holiday")
     percentiles = [0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]
     describe = (pre.assign(day_type_name=day_type).groupby(["zone", "day_type_name"]).entries
@@ -624,8 +570,7 @@ def quick_looks(pre: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Serie
 
 
 def anomalies(pre: pd.DataFrame, contamination: float = 0.001) -> pd.DataFrame:
-    """Unusual station-days for review only (nothing is dropped): IsolationForest on log entries relative to the
-    complex's weekday mean for that year, with the neighboring days' deviations."""
+    # flags unusual station-days for review; nothing is dropped
     frame = pre[["station", "station_complex", "zone", "date", "entries"]].sort_values(["station", "date"]).copy()
     frame["log"] = np.log(frame.entries)
     frame["norm"] = frame.groupby(["station", frame.date.dt.year, frame.date.dt.dayofweek]).log.transform("mean")
@@ -644,14 +589,13 @@ def anomalies(pre: pd.DataFrame, contamination: float = 0.001) -> pd.DataFrame:
                 "deviation_previous", "deviation_next", "score"]]
 
 
-# ---------------------------------------------------------------- inspection (a date-blocked validation fold)
+# --- inspection (a date-blocked validation fold)
 
 INSPECT_COLUMNS = ["station", "day_type", "dow", "doy_bucket", "holiday", *[f"rbf_{k}" for k in KEY_DATES], "trend"]
 
 
 def importance_table(models: dict, X: pd.DataFrame, y: np.ndarray) -> pd.DataFrame:
-    """Permutation importance (increase in MAE of log entries) on a validation fold. Impurity importances, which
-    favor many-valued features such as the complex, aren't reported."""
+    # permutation importance; impurity importances favor the complex id, so they're skipped
     scorer = make_scorer(mae_log, greater_is_better=False)
     rows = []
     for name, model in models.items():
@@ -679,7 +623,6 @@ def partial_dependence_table(models: dict, X: pd.DataFrame, sample: int = 4000) 
 
 
 def residual_acf(rows: pd.DataFrame, predictions: dict[str, np.ndarray], lags: int = 28) -> pd.DataFrame:
-    """ACF and PACF of the daily mean log residual (observed minus forecast) across complexes."""
     from statsmodels.tsa.stattools import acf, pacf
 
     out = []
@@ -694,10 +637,9 @@ def residual_acf(rows: pd.DataFrame, predictions: dict[str, np.ndarray], lags: i
     return pd.DataFrame(out)
 
 
-# ---------------------------------------------------------------- stages
+# --- stages
 
 def load_rows(build_dir: Path, start: pd.Timestamp, end: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
-    """Station-days of the population from start to end (inclusive), with zone and borough."""
     panel, stations, provenance = load_panel(build_dir)
     rows = panel[(panel.date >= start) & (panel.date <= end) & ~panel.station.isin(LEFT_OUT)]
     rows = rows[["date", "station", "station_complex", "borough", "zone", "inside", "entries"]]
@@ -714,7 +656,7 @@ def fit_predict(config: dict, train: pd.DataFrame, X_train: pd.DataFrame, X_test
 
 
 def backtest(config: dict, pre: pd.DataFrame, X_pre: pd.DataFrame) -> dict:
-    """Train through January 4, 2024; forecast the last pre-toll year. Chooses nothing."""
+    # train through jan 4, 2024 and forecast the last pre-toll year; chooses nothing
     train_mask = (pre.date < BACKTEST_START).to_numpy()
     test_mask = ((pre.date >= BACKTEST_START) & ~((pre.date.dt.month == 2) & (pre.date.dt.day == 29))).to_numpy()
     train, test = pre[train_mask], pre[test_mask].reset_index(drop=True)
@@ -730,8 +672,7 @@ def backtest(config: dict, pre: pd.DataFrame, X_pre: pd.DataFrame) -> dict:
 
 
 def learning_curves(config: dict, pre: pd.DataFrame, X_pre: pd.DataFrame) -> pd.DataFrame:
-    """MAE of log entries on the 2024 backtest year by months of training (6 to 24, the most recent). A diagnostic:
-    the training window is fixed in advance (all data from January 1, 2022) and isn't chosen from this."""
+    # diagnostic only: the training window is fixed in advance, not picked from this
     train_rows = np.flatnonzero((pre.date < BACKTEST_START).to_numpy())
     order = np.argsort(pre.date.to_numpy()[train_rows].astype("datetime64[D]").astype(np.int64), kind="stable")
     train_rows = train_rows[order[::-1]]  # most recent first, so learning_curve's train[:n] is the last n rows
@@ -759,7 +700,7 @@ def inspect_last_fold(config: dict, X_tune: pd.DataFrame, y_tune: np.ndarray, fo
 
 
 def final_forecast(config: dict, build_dir: Path, pre: pd.DataFrame, X_pre: pd.DataFrame, out: Path) -> dict:
-    """The only function that reads post-toll rows. Trains on all pre-toll data and forecasts the first toll year."""
+    # the only function that reads post-toll rows
     post, _, _ = load_rows(build_dir, TOLL, FORECAST_END)
     if post.date.nunique() != 365:
         raise ValueError(f"Forecast year has {post.date.nunique()} days, expected 365")
@@ -805,7 +746,7 @@ def monthly_gaps(windows: list[tuple[str, pd.DataFrame, np.ndarray]]) -> pd.Data
 
 
 def redraw_charts(out: Path) -> None:
-    """Redraw the charts from a finished run's CSVs; refit nothing. The manifest's output checksums are refreshed."""
+    # redraws charts from a finished run's csvs without refitting
     import charts_forecast
 
     manifest = json.loads((out / "forecast_manifest.json").read_text())
@@ -820,7 +761,7 @@ def redraw_charts(out: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="descriptive no-toll forecast of station entries", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "forecast")
     parser.add_argument("--no-charts", action="store_true")

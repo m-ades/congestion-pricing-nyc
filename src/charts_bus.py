@@ -1,10 +1,5 @@
-"""Static charts (PNG) for the bus extension. Each chart has a CSV table beside it with the same numbers.
-
-Style follows the OD charts (charts_od.py): one y-axis per panel, 2 px lines for the toll years, hairline gridlines,
-text in text inks. The form is emphasis: the first toll year (2025) in the accent blue, 2024 in gray, and 2026 (the
-second toll year, January to October so far) in the same blue but dashed. Lines are also told apart by a legend and,
-where they sit apart, by end labels, so identity never rests on shade alone.
-"""
+# bus extension charts (png), each with a csv of the same numbers beside it
+# 2025 in accent blue, 2024 gray, 2026 dashed blue; legends and end labels so color isn't the only cue
 
 from __future__ import annotations
 
@@ -59,7 +54,7 @@ def monthly_boardings(monthly: pd.DataFrame, path: Path) -> None:
         low, high = ax.get_ylim()
         ax.set_ylim(low - 0.04 * (high - low), high + 0.04 * (high - low))
         if group == "queens":
-            # Redesign phases began June 29 and August 31, 2025: placed between the month points.
+            # redesign phases (jun 29 and aug 31, 2025), drawn between the month points
             for x in (6 + 14 / 30, 8 + 16 / 31):
                 ax.axvline(x, color=AXIS, linewidth=0.8, linestyle=(0, (1, 2)), zorder=1)
             ax.annotate("2025 redesign phases", (6 + 14 / 30, ax.get_ylim()[1]), xytext=(-4, -2),
@@ -74,7 +69,6 @@ def monthly_boardings(monthly: pd.DataFrame, path: Path) -> None:
 
 
 def hourly_change(profile: pd.DataFrame, path: Path) -> pd.DataFrame:
-    """Change in boardings at each hour, 2025 vs. 2024, inside and outside, weekdays and weekends."""
     wide = profile.pivot_table(index=["day_type", "hour"], columns="year", values=["inside", "outside"])
     table = pd.DataFrame({zone: wide[(zone, 2025)] / wide[(zone, 2024)] - 1 for zone in ("inside", "outside")})
     styles = {"inside": {"color": ACCENT, "linewidth": 2.0, "zorder": 3, "label": "Stops inside the zone"},
@@ -98,7 +92,7 @@ def hourly_change(profile: pd.DataFrame, path: Path) -> pd.DataFrame:
 
 
 def draw_all(out: Path, tables: dict[str, pd.DataFrame], by_group: pd.DataFrame, days: pd.DataFrame) -> list[str]:
-    """Draw every chart the data allow; returns the file names written (charts and their tables)."""
+    # draws every chart the data allow; returns the file names written
     written = []
     monthly = ab.monthly_table(by_group, days)
     if len(monthly):

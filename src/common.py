@@ -1,8 +1,4 @@
-"""Shared paths and helpers for the congestion pricing pipeline.
-
-Data and outputs live outside the Git repo, in the workspace folder that contains it. Set CPN_WORKSPACE to use a
-different workspace, for example when an independent analyst reruns the pipeline elsewhere.
-"""
+# shared paths and helpers. data and outputs live in the workspace folder above the repo, unless the env overrides it
 
 from __future__ import annotations
 
@@ -24,7 +20,7 @@ USER_AGENT = "cpn-research-pipeline/2.0"
 
 
 def request_bytes(url: str, *, accept: str, timeout: int = 180, attempts: int = 6) -> bytes:
-    """Fetch a public URL, retrying throttling, server errors, resets, and timeouts with backoff."""
+    # retries throttling, server errors, resets, and timeouts with backoff
     last_error: Exception | None = None
     for attempt in range(attempts):
         try:
@@ -42,7 +38,7 @@ def request_bytes(url: str, *, accept: str, timeout: int = 180, attempts: int = 
 
 
 def socrata_json(host: str, dataset_id: str, params: dict, attempts: int = 6) -> tuple[list, str]:
-    """Run one SoQL query and return (rows, url)."""
+    # runs one soql query; returns (rows, url)
     url = f"https://{host}/resource/{dataset_id}.json?{urlencode(params)}"
     payload = json.loads(request_bytes(url, accept="application/json", attempts=attempts))
     if not isinstance(payload, list):

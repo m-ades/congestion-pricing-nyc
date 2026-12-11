@@ -1,26 +1,6 @@
-"""Extension: subway trips into, out of, and within the Congestion Relief Zone, from the frozen OD tables.
-
-Reads run folders written by fetch_od.py (data/frozen_od/<UTC time>/), the phase 1 station assignments, and the
-phase 1 station-day panel, and writes tables (CSV), results.json, and od_manifest.json to outputs/od/ (or --out).
-Each year comes whole from the newest finished run that holds it: 2023 to 2025 from the first pull, 2026 (January to
-October, the months published so far) from a later one.
-
-What the OD values are: the MTA's estimated trips for an origin complex, destination complex, and hour, averaged
-over the days with that day of week in a calendar month. Destinations are inferred from the same card's next
-swipe or tap, and each origin's trips are scaled up to its full ridership. Everything here is descriptive: it shows
-where trips went, not what the toll caused.
-
-Method:
-- Every average is weighted by the number of days with that day of week in the window, so a window average is
-  trips per calendar day. A window starting January 5 weights January by its days from the 5th on, but the January
-  averages themselves include January 1 to 4. In 2025 those are the four days before the toll; the public tables
-  can't separate them.
-- Flow classes come from the origin side (all trips by origin, and trips to inside complexes by origin) and are
-  checked against the destination side; the run stops if the two disagree.
-- Holidays stay in the averages of their day of week, as published. No adjustment is made.
-- The second toll year so far (2026) is compared on January 5 to October 31 with the same days of 2025, beside the
-  same comparison of 2025 with 2024, so the two toll years are read on matching months.
-"""
+# subway trips into, out of, and within the zone, from frozen od pulls. writes outputs/od/
+# od values are mta trip estimates per origin, destination, and hour, averaged per weekday of a month
+# each year comes from the newest finished run that holds it. descriptive only, not causal
 
 from __future__ import annotations
 
@@ -53,14 +33,15 @@ CLASS_LABELS = {
     "inside_to_outside": "Inside to outside",
     "outside_to_outside": "Outside to outside",
 }
-# Windows within one calendar year. jan5_sep30 is the MTA report's window, calendar_year is PCAC's.
+# windows within one year. jan5_sep30 matches the mta report, calendar_year matches pcac
+# january averages include jan 1-4 (before the toll in 2025); the public tables can't split them
 WINDOWS = {
     "jan5_sep30": lambda year: (date(year, 1, 5), date(year, 9, 30)),
     "jan5_oct31": lambda year: (date(year, 1, 5), date(year, 10, 31)),
     "jan5_dec31": lambda year: (date(year, 1, 5), date(year, 12, 31)),
     "calendar_year": lambda year: (date(year, 1, 1), date(year, 12, 31)),
 }
-# (days of week, hours). The hourly data can't cut the AM peak at 9:30, so hour 9 (9:00 to 9:59) is included.
+# (days of week, hours). hourly data can't cut at 9:30, so hour 9 counts as am peak
 FILTERS = {
     "all_days": (DAYS, range(24)),
     "weekday_5_to_10am": (WEEKDAYS, range(5, 10)),
@@ -98,7 +79,7 @@ def _now() -> str:
 
 
 def latest_runs(partial: bool = False, folder: Path | None = None) -> list[Path]:
-    """The newest finished run for each year (oldest run first). A run that adds no new year isn't used."""
+    # newest finished run per year, oldest first; a run that adds no year is skipped
     folder = folder or FROZEN_OD_DIR
     runs = sorted((p for p in folder.iterdir() if p.is_dir() and
                    ((p / "manifest.json").is_file() or (partial and (p / "run_settings.json").is_file()))),
@@ -121,7 +102,7 @@ def comparison_label(after_year: int) -> str:
 
 
 def load_run(run_dir: Path, partial: bool = False) -> tuple[dict[str, pd.DataFrame], dict, dict]:
-    """Read every monthly table of a run, checking each file's checksum. A partial run (no manifest) needs partial."""
+    # checks each file's checksum; a run without a manifest needs partial
     settings = json.loads((run_dir / "run_settings.json").read_text())
     manifest_path = run_dir / "manifest.json"
     if manifest_path.is_file():
@@ -148,8 +129,7 @@ def load_run(run_dir: Path, partial: bool = False) -> tuple[dict[str, pd.DataFra
 
 
 def load_runs(run_dirs: list[Path], partial: bool = False) -> tuple[dict[str, pd.DataFrame], dict, dict]:
-    """Combine runs: each year comes from the newest run (latest folder name) that holds it. The runs must share the
-    station assignments and inside complexes."""
+    # each year from the newest run that holds it; runs must share assignments and inside complexes
     parts: dict[str, list[pd.DataFrame]] = {kind: [] for kind in KIND_FILES}
     runs, covered, settings = [], set(), None
     for run_dir in sorted(run_dirs, reverse=True):
@@ -177,7 +157,6 @@ def load_runs(run_dirs: list[Path], partial: bool = False) -> tuple[dict[str, pd
 
 
 def day_counts(start: date, end: date) -> pd.DataFrame:
-    """Number of days of each day of week in each month of the inclusive window [start, end]."""
     days = pd.date_range(start, end, freq="D")
     frame = pd.DataFrame({"year": days.year, "month": days.month, "day_of_week": days.day_name()})
     return frame.groupby(["year", "month", "day_of_week"]).size().rename("days").reset_index()
@@ -190,11 +169,7 @@ def _by_group(frame: pd.DataFrame, id_col: str, groups: dict[int, str]) -> pd.Da
 
 
 def flow_table(tables: dict[str, pd.DataFrame], groups: dict[int, str]) -> pd.DataFrame:
-    """Flow classes for each year, month, day of week, and hour, checked against the destination side.
-
-    groups maps complex IDs to inside, outside_manhattan, or outside_other_borough. A complex missing from it is
-    counted as outside (and reported by the caller).
-    """
+    # classes from the origin side, checked against the destination side; unknown ids count as outside
     origin_all = _by_group(tables["origin_all"], ORIGIN, groups)
     to_inside = _by_group(tables["origin_to_inside"], ORIGIN, groups).reindex(origin_all.index, fill_value=0.0)
     dest_all = _by_group(tables["dest_all"], DESTINATION, groups).reindex(origin_all.index, fill_value=0.0)
@@ -224,10 +199,10 @@ def flow_table(tables: dict[str, pd.DataFrame], groups: dict[int, str]) -> pd.Da
 
 def window_average(flows: pd.DataFrame, start: date, end: date, days_of_week=DAYS,
                    hours=range(24)) -> tuple[pd.Series, int]:
-    """Trips per day for each class over [start, end], on the given days of week and hours."""
+    # trips per calendar day, weighting each weekday by how often it falls in the window
     counts = day_counts(start, end)
     counts = counts[counts["day_of_week"].isin(list(days_of_week))]
-    # A slice is missing only if it has no rows at all; a slice with no trips in the chosen hours counts as zero.
+    # a slice is missing only with no rows at all; no trips in the chosen hours counts as zero
     slices = flows.index.droplevel("hour_of_day").unique()
     hourly = flows[flows.index.get_level_values("hour_of_day").isin(list(hours))]
     daily = (hourly.groupby(level=["year", "month", "day_of_week"]).sum()
@@ -264,7 +239,7 @@ CHANGE_COLUMNS = ["window", "filter", "class", "from_year", "to_year", "comparis
 
 
 def changes(windows: pd.DataFrame) -> pd.DataFrame:
-    """Year-over-year changes for each window, filter, and class, also relative to outside-to-outside trips."""
+    # year-over-year changes, also relative to outside-to-outside trips
     rows = []
     if windows.empty:
         return pd.DataFrame(rows, columns=CHANGE_COLUMNS)
@@ -322,7 +297,6 @@ def monthly_table(flows: pd.DataFrame) -> pd.DataFrame:
 
 
 def hourly_profile(flows: pd.DataFrame, years: list[int], window: str = "jan5_dec31") -> pd.DataFrame:
-    """Trips per day at each hour, weekdays and weekends, for each class and year, with year-over-year changes."""
     rows = []
     for year in years:
         start, end = WINDOWS[window](year)
@@ -342,7 +316,7 @@ def hourly_profile(flows: pd.DataFrame, years: list[int], window: str = "jan5_de
 
 
 def _per_complex(frame: pd.DataFrame, id_col: str, start: date, end: date) -> pd.Series:
-    """Trips per day by complex over [start, end]. A complex with no row for a slice had no trips in it."""
+    # a complex with no row for a slice had no trips in it
     counts = day_counts(start, end)
     merged = frame.merge(counts, on=["year", "month", "day_of_week"])
     return (merged[VALUE] * merged["days"]).groupby(merged[id_col]).sum() / counts["days"].sum()
@@ -350,7 +324,6 @@ def _per_complex(frame: pd.DataFrame, id_col: str, start: date, end: date) -> pd
 
 def complex_changes(tables: dict[str, pd.DataFrame], groups: dict[int, str], years: list[int],
                     window: str = "jan5_dec31") -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Per origin complex: trips per day to the zone and in all; per destination complex: from the zone and in all."""
     out = {}
     for side, id_col, zone_kind, all_kind, zone_name in (
             ("origin", ORIGIN, "origin_to_inside", "origin_all", "to_inside"),
@@ -374,7 +347,6 @@ def complex_changes(tables: dict[str, pd.DataFrame], groups: dict[int, str], yea
 
 
 def hour_of_week(tables: dict[str, pd.DataFrame], year: int) -> pd.DataFrame:
-    """Average trips at each day of week and hour in one year, by complex, as origin and as destination."""
     counts = day_counts(date(year, 1, 1), date(year, 12, 31))
     per_day = counts.groupby("day_of_week")["days"].sum()
     parts = []
@@ -395,7 +367,7 @@ def hour_of_week(tables: dict[str, pd.DataFrame], year: int) -> pd.DataFrame:
 
 def entries_reconciliation(origin_all: pd.DataFrame, station_day: pd.DataFrame,
                            groups: dict[int, str]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Monthly OD origin trips vs. phase 1 entries, for complex-months with entries on every calendar day."""
+    # only complex-months with entries on every calendar day
     years = sorted(origin_all["year"].unique())
     counts = pd.concat([day_counts(date(y, 1, 1), date(y, 12, 31)) for y in years])
     od = origin_all.merge(counts, on=["year", "month", "day_of_week"])
@@ -421,18 +393,14 @@ def entries_reconciliation(origin_all: pd.DataFrame, station_day: pd.DataFrame,
     return merged, monthly.reset_index()
 
 
-# The zone each class's trips start in; the sensitivity scales a class by its origin zone's factor.
+# the zone each class's trips start in; the sensitivity scales by origin zone
 ORIGIN_ZONE = {"inside_to_inside": "inside", "inside_to_outside": "inside", "outside_to_inside": "outside",
                "manhattan_outside_to_inside": "outside", "other_boroughs_to_inside": "outside",
                "outside_to_outside": "outside"}
 
 
 def entries_scale(origin_all: pd.DataFrame, station_day: pd.DataFrame, groups: dict[int, str]) -> pd.DataFrame:
-    """Phase 1 entries / OD origin trips for each year, month, day of week, and origin zone (all complexes).
-
-    Some month-weekdays of the OD tables fall short of the entries (June to August 2024, July and August 2025): the
-    published averages fall short there. For the sensitivity only.
-    """
+    # phase 1 entries / od origin trips; sensitivity only (od falls short in some summer months)
     zone = origin_all[ORIGIN].map(groups).fillna("outside_unassigned")
     od = origin_all.assign(zone=zone.where(zone == "inside", "outside"))
     od = od.groupby(["year", "month", "day_of_week", "zone"])[VALUE].sum().rename("od_average").reset_index()
@@ -454,7 +422,7 @@ def entries_scale(origin_all: pd.DataFrame, station_day: pd.DataFrame, groups: d
 
 
 def scaled_flows(flows: pd.DataFrame, scale: pd.DataFrame) -> pd.DataFrame:
-    """Flows with each class scaled by its origin zone's factor; the two sums are rebuilt from the scaled parts."""
+    # the two sums are rebuilt from the scaled parts
     factors = scale.pivot_table(index=["year", "month", "day_of_week"], columns="zone", values="factor")
     keys = pd.MultiIndex.from_arrays([flows.index.get_level_values(k) for k in ("year", "month", "day_of_week")])
     out = flows.copy()
@@ -469,7 +437,7 @@ def scaled_flows(flows: pd.DataFrame, scale: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="subway od flows for the zone", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", type=Path, nargs="+",
                         help="OD run folders. Default: the newest finished run for each year.")
     parser.add_argument("--partial", action="store_true",
@@ -498,7 +466,7 @@ def main() -> None:
     change_rows = changes(windows)
     bench = benchmark_table(change_rows)
     monthly = monthly_table(flows)
-    # Per-complex tables need every month of their window; a partial run may have only some.
+    # per-complex tables need every month of their window; a partial run may not have them
     full_years = sorted(windows.loc[(windows["window"] == "jan5_dec31") & (windows["filter"] == "all_days"),
                                     "year"].unique()) if len(windows) else []
     reconciliation, reconciliation_monthly = entries_reconciliation(tables["origin_all"], station_day, groups)

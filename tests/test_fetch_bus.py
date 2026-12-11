@@ -10,7 +10,7 @@ import fetch_bus as fb
 
 
 def _source_rows():
-    """Synthetic source rows: two inside stops, one outside stop, one stop not in the assignments."""
+    # two inside stops, one outside, one not in the assignments
     rows = []
     stops = {"101": "M1", "102": "M1", "201": "M2", "999": "M2"}
     for n, (day, hour, (stop, route), trip) in enumerate(
@@ -18,7 +18,7 @@ def _source_rows():
         value = None if n % 7 == 3 else (n % 11) + (0.5 if n % 5 == 0 else 0)
         rows.append({"weekday": day, "hour": hour, "stop_id": stop, "route_id": route, "trip_type": trip,
                      "estimated_ridership": value})
-    # One group whose values are all NULL: stop 201 has no data on Sundays at 07, limited.
+    # one all-null group: stop 201 has no data on sundays at 07, limited
     for row in rows:
         if (row["stop_id"], row["weekday"], row["hour"], row["trip_type"]) == ("201", "Sunday", "07", "limited"):
             row["estimated_ridership"] = None
@@ -89,9 +89,9 @@ def test_check_month_passes_and_reports():
     assert summary["stops_not_in_assignments"] == ["999"]
     assert set(summary["control"]) == set(fb.DAYS)
     assert summary["hours"] == ["07", "08"]
-    # The all-NULL group is kept with an empty boardings field.
+    # the all-null group is kept with an empty boardings field
     empty = [r for r in tables["route_all"] if r[fb.VALUE] == ""]
-    assert not empty  # route totals mix stops, so no route group is all NULL
+    assert not empty  # route totals mix stops, so no route group is all null
     stop_201_sunday = next(r for r in tables["stop"] if (r["stop_id"], r["weekday"]) == ("201", "Sunday"))
     assert int(stop_201_sunday[fb.NONNULL]) < int(stop_201_sunday[fb.COUNT])
 

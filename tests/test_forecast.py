@@ -1,5 +1,4 @@
-"""Tests for the no-toll forecast: leakage and validation checks,
-the custom transformers against check_estimator, and a synthetic panel with a known inside-zone change."""
+# forecast tests: leakage and validation checks, transformers vs check_estimator, and a known synthetic change
 
 import inspect
 
@@ -22,8 +21,7 @@ SMALL = {"seasonal_naive": {}, "ridge": {"alpha": 1.0, "trend": False},
 
 def synthetic_rows(stations: int = 6, start: str = "2022-01-01", end: str = "2023-12-31", effect: float = 0.0,
                    seed: int = 0) -> pd.DataFrame:
-    """Complex levels, a weekly and an annual cycle, Poisson noise; the first half of the complexes are inside the
-    zone and change by `effect` from the toll date on."""
+    # complex levels, weekly and annual cycles, poisson noise; the first half are inside and change
     rng = np.random.default_rng(seed)
     dates = pd.date_range(start, end)
     frames = []
@@ -40,7 +38,7 @@ def synthetic_rows(stations: int = 6, start: str = "2022-01-01", end: str = "202
 
 
 def _estimators(obj, seen=None) -> list:
-    """Every estimator inside a model: its parameters and, once fitted, its fitted parts."""
+    # every estimator in a model, with its params and fitted parts
     seen = seen if seen is not None else []
     if isinstance(obj, BaseEstimator) and all(obj is not s for s in seen):
         seen.append(obj)
@@ -52,7 +50,7 @@ def _estimators(obj, seen=None) -> list:
     return seen
 
 
-# Random splits mix future dates into training.
+# random splits mix future dates into training
 def test_folds_put_every_training_date_before_every_test_date_with_a_gap():
     rows = synthetic_rows(stations=3)
     folds = fe.date_folds(rows.date)
@@ -67,7 +65,7 @@ def test_folds_put_every_training_date_before_every_test_date_with_a_gap():
         fe.date_folds(rows.date[rows.date != pd.Timestamp("2023-03-01")])
 
 
-# Default k-fold trains on later rows to predict earlier ones.
+# default k-fold trains on later rows to predict earlier ones
 def test_every_search_uses_the_date_blocked_folds(monkeypatch):
     rows = synthetic_rows(stations=3)
     X, y = fe.design(rows), rows.entries.to_numpy()
@@ -88,7 +86,7 @@ def test_every_search_uses_the_date_blocked_folds(monkeypatch):
     assert set(table.model) == set(fe.MODELS)
 
 
-# Out-of-bag scores evaluate random rows from training dates.
+# out-of-bag scores evaluate random rows from training dates
 def test_forests_have_no_out_of_bag_score():
     rows = synthetic_rows(stations=3, end="2022-12-31")
     X, y = fe.design(rows), rows.entries.to_numpy()
@@ -97,7 +95,7 @@ def test_forests_have_no_out_of_bag_score():
         assert forest.oob_score is False and not hasattr(forest, "oob_score_")
 
 
-# No RidgeCV, gradient boosting, stacking, or imputer anywhere.
+# no ridgecv, gradient boosting, stacking, or imputer anywhere
 def test_no_ridgecv_boosting_stacking_or_imputer_in_any_model():
     rows = synthetic_rows(stations=3, end="2022-12-31")
     X, y = fe.design(rows), rows.entries.to_numpy()
@@ -109,7 +107,7 @@ def test_no_ridgecv_boosting_stacking_or_imputer_in_any_model():
     assert not any(name in source for name in FORBIDDEN)
 
 
-# Missing station-days stay missing; the training rows equal the observed station-days.
+# missing station-days stay missing; training rows equal observed station-days
 def test_missing_station_days_stay_missing():
     rows = synthetic_rows(stations=3, end="2022-12-31")
     rows = rows.drop(index=rows.sample(200, random_state=1).index).reset_index(drop=True)
@@ -118,7 +116,7 @@ def test_missing_station_days_stay_missing():
     assert (X.station.astype(int).astype(str) == rows.station).all()
 
 
-# Lagged ridership features carry post-toll behavior into the projection.
+# lagged ridership features carry post-toll behavior into the projection
 def test_post_cutoff_entries_change_no_feature_or_forecast():
     rows = synthetic_rows(stations=4, end="2026-01-04")
     changed = rows.assign(entries=np.where(rows.date >= fe.TOLL, rows.entries * 3, rows.entries))
@@ -135,7 +133,7 @@ def test_post_cutoff_entries_change_no_feature_or_forecast():
     assert set(sources[last_day]) == {"lag_728"}  # 364 days earlier is after the cutoff
 
 
-# Impurity-based importances favor the complex ID.
+# impurity importances favor the complex id
 def test_importance_table_comes_from_permutation_importance(monkeypatch):
     rows = synthetic_rows(stations=3, end="2022-06-30")
     X, y = fe.design(rows), rows.entries.to_numpy()
@@ -152,7 +150,7 @@ def test_importance_table_comes_from_permutation_importance(monkeypatch):
     assert dict(zip(table.feature, table.importance_mean)) == expected
 
 
-# Scalers, encoders, or baselines fitted on all rows leak across folds.
+# scalers, encoders, or baselines fit on all rows leak across folds
 def test_each_fold_fits_its_baseline_and_scaler_on_its_own_training_rows():
     rows = synthetic_rows(stations=3)
     X, y = fe.design(rows), rows.entries.to_numpy()
@@ -180,7 +178,7 @@ def test_custom_transformers_pass_check_estimator(estimator):
 def test_calendar_features_mark_holidays_and_day_types():
     days = fe.day_number(pd.DatetimeIndex(["2024-07-04", "2024-07-06", "2024-07-07", "2024-07-08"]))
     features = fe.CalendarFeatures().fit(days.reshape(-1, 1)).transform(days.reshape(-1, 1))
-    assert features[:, 0].tolist() == [2, 1, 2, 0]  # holiday, Saturday, Sunday, weekday
+    assert features[:, 0].tolist() == [2, 1, 2, 0]  # holiday, saturday, sunday, weekday
     assert features[0, 3] == 1 and features[0, 6] == pytest.approx(1.0)  # holiday flag; rbf_july_4 at its peak
 
 

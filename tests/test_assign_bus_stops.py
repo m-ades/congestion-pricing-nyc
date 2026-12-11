@@ -7,7 +7,7 @@ import build_station_day as bsd
 
 
 def _square_geofence(tmp_path):
-    # A square about 1.1 km on a side, around (40.75, -73.99).
+    # a square about 1.1 km on a side, around (40.75, -73.99)
     ring = [[-73.995, 40.745], [-73.985, 40.745], [-73.985, 40.755], [-73.995, 40.755], [-73.995, 40.745]]
     path = tmp_path / "fence.geojson"
     path.write_text(json.dumps({"type": "FeatureCollection", "features": [
@@ -16,7 +16,7 @@ def _square_geofence(tmp_path):
 
 
 def _ntas():
-    # Two NTA polygons: the west half and the east half of a box that covers the square and its surroundings.
+    # two nta polygons: west and east halves of a box around the square
     west = "POLYGON ((-74.00 40.74, -73.99 40.74, -73.99 40.76, -74.00 40.76, -74.00 40.74))"
     east = "POLYGON ((-73.99 40.74, -73.98 40.74, -73.98 40.76, -73.99 40.76, -73.99 40.74))"
     return pd.DataFrame({"the_geom": [west, east], "nta2020": ["MN01", "MN02"], "ntaname": ["West", "East"],
@@ -47,17 +47,17 @@ def test_canonical_set_is_the_most_used_and_ties_go_to_the_latest():
 def test_assign_zone_flags_and_nta(tmp_path):
     union, _ = bsd.geofence_union(_square_geofence(tmp_path), {}, None)
     stops = pd.DataFrame([
-        # Deep inside; MTA agrees.
+        # deep inside; mta agrees
         _record("a", 40.750, -73.992, "2025-01-01", True),
-        # Deep inside; MTA says outside.
+        # deep inside; mta says outside
         _record("b", 40.750, -73.987, "2025-01-01", False),
-        # Outside, about 55 m north of the square; MTA says inside.
+        # outside, about 55 m north of the square; mta says inside
         _record("c", 40.7555, -73.990, "2025-01-01", True),
-        # Far outside; one older coordinate set inside the square.
+        # far outside; one older coordinate set inside the square
         _record("d", 40.7700, -73.990, "2025-01-01", False),
         _record("d", 40.7700, -73.990, "2025-06-01", False),
         _record("d", 40.750, -73.990, "2024-06-01", False),
-        # Outside every NTA polygon.
+        # outside every nta polygon
         _record("e", 40.800, -73.990, "2025-01-01", False),
     ])
     out = abs_.assign(stops, union, _ntas()).set_index("stop_id")

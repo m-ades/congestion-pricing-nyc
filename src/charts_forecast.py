@@ -1,9 +1,4 @@
-"""Charts (PNG) for the no-toll forecast extension. Each reads a CSV that forecast_entries.py wrote beside it.
-
-Style follows the project's charts: one y-axis, the validated blue and orange pair for inside and outside (orange is
-below 3:1 contrast on white, so those lines carry a legend), single-color small multiples where there are more than
-two series, and the map palette from maps_nta.py for the map of complexes.
-"""
+# no-toll forecast charts (png), each from a csv that forecast_entries.py wrote
 
 from __future__ import annotations
 
@@ -159,7 +154,7 @@ def station_gap_map(out: Path) -> None:
     labels = ["-10% or less", "-10% to -5%", "-5% to -2%", "-2% to +2%", "+2% to +5%", "+5% to +10%", "+10% or more"]
     colors = mn.diverging_colors()
     overall = gaps.observed.sum() / gaps.forecast.sum() - 1
-    relative = (1 + gaps.gap) / (1 + overall) - 1  # the model's citywide level error moves every complex together
+    relative = (1 + gaps.gap) / (1 + overall) - 1  # citywide level error moves every complex together
     classes = mn.classify(100 * relative, edges).astype(int)
     fig, ax = plt.subplots(figsize=(7.0, 6.6))
     ax.add_collection(PatchCollection([PathPatch(mn._path(g)) for g in geometries], facecolor="#f7f7f7",

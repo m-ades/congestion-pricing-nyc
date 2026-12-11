@@ -1,11 +1,5 @@
-"""Static charts (PNG) for the OD extension. Each chart has a CSV table beside it with the same numbers.
-
-Style follows the phase 1 charts (charts.py): one y-axis per panel, 2 px lines, hairline gridlines, text in text
-inks. The form is emphasis: the first toll year in the accent blue, the second toll year so far (2026) in a darker
-blue with long dashes, earlier years in gray, told apart by line style (2024 solid, 2023 dashed) as well as by a
-legend and end labels, so identity never rests on shade alone. The two blues pass the palette validator
-(normal-vision Delta E 16.0, worst color-vision-deficiency Delta E 15.2).
-"""
+# od extension charts (png), each with a csv of the same numbers beside it
+# 2025 in accent blue, 2026 darker dashed blue, earlier years gray (2024 solid, 2023 dashed)
 
 from __future__ import annotations
 
@@ -20,7 +14,7 @@ from charts import AXIS, INK, INK_2, INSIDE, PCT, SURFACE, _finish
 
 ACCENT = INSIDE  # categorical slot 1, the validated blue
 CONTEXT = "#8c8c8c"
-SECOND = "#0d4d9f"  # the second toll year: a darker step of the accent hue
+SECOND = "#0d4d9f"  # second toll year: a darker step of the accent hue
 TOLL_YEAR = 2025
 PANELS = [("outside_to_inside", "Outside the zone to inside"), ("inside_to_inside", "Inside to inside"),
           ("inside_to_outside", "Inside to outside"), ("outside_to_outside", "Outside to outside")]
@@ -28,14 +22,14 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
                "November", "December"]
 def _trips(value: float, _=None) -> str:
-    """4.25M, 4.5M, 5M, 715K: as many decimals as the tick needs (up to two), so ticks are never rounded away."""
+    # 4.25m, 4.5m, 5m, 715k: up to two decimals, so ticks never round away
     number, suffix = (value / 1e6, "M") if abs(value) >= 1e6 else (value / 1e3, "K")
     return f"{number:,.2f}".rstrip("0").rstrip(".") + suffix
 
 
 TRIPS = FuncFormatter(_trips)
 def _source(span: str) -> str:
-    """The source line, naming the years the chart shows (for example "2023 to 2025" or "2023 to October 2026")."""
+    # source line naming the years shown
     return (f"Source: MTA Subway Origin-Destination Ridership Estimates, {span}. Day-of-week averages weighted by "
             "their days in each month. Zone: the 65 station complexes inside the Congestion Relief Zone. Tolling "
             "began January 5, 2025; the January 2025 averages include four days before it.")
@@ -57,7 +51,7 @@ def _year_style(year: int) -> dict:
 
 
 def _header(fig, title: str, handles: list, labels: list[str]) -> None:
-    """Title on the first line, legend on its own line below it, both aligned left."""
+    # title on the first line, legend below it, both left-aligned
     fig.suptitle(title, x=0.01, y=0.995, ha="left", va="top", fontsize=11, fontweight="bold")
     fig.legend(handles, labels, loc="upper left", ncol=len(labels), fontsize=8, bbox_to_anchor=(0.005, 0.955),
                handlelength=2.6, columnspacing=1.6)
@@ -65,7 +59,7 @@ def _header(fig, title: str, handles: list, labels: list[str]) -> None:
 
 
 def _end_names(ax, ends: list[tuple[str, float, float]]) -> None:
-    """Name each line at its end, unless two ends sit too close (the legend then carries identity)."""
+    # name line ends unless two sit too close; then the legend carries identity
     low, high = ax.get_ylim()
     values = sorted(v for _, _, v in ends)
     if any(b - a < 0.07 * (high - low) for a, b in zip(values, values[1:])):
@@ -124,7 +118,7 @@ def hourly_change(profile: pd.DataFrame, path: Path, day_type: str = "weekday") 
 
 
 def _shortfall_note(tables: dict[str, pd.DataFrame]) -> str:
-    """Name the months whose OD origin totals are more than 0.3% below station entries."""
+    # names months whose od origin totals are over 0.3% below station entries
     rec = tables.get("od_entries_reconciliation_monthly.csv")
     if rec is None or rec.empty:
         return ""

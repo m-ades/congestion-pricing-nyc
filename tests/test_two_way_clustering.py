@@ -1,4 +1,4 @@
-"""Check pyfixest's two-way clustered PPML variance against a hand-coded sandwich."""
+# check pyfixest's two-way clustered ppml variance against a hand-coded sandwich
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ def _panel(seed=1, stations=20, dates=30):
 
 
 def _ppml_dummies(df):
-    """PPML by Newton's method with explicit dummies; returns coefficients, mu, and the design matrix."""
+    # ppml by newton's method with explicit dummies; returns coefficients, mu, and the design
     X = np.column_stack([df.treat_post, pd.get_dummies(df.station, dtype=float),
                          pd.get_dummies(df.date, drop_first=True, dtype=float)])
     y = df.entries.to_numpy(float)

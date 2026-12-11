@@ -1,24 +1,7 @@
-"""Package the frozen inputs as a versioned archive for sharing (for example on Zenodo or as a GitHub release).
-
-It writes one .tar.gz per input to outputs/archive/<version>/, plus SHA256SUMS:
-
-- Phase 1: the subway pull, the reference tables, and each benchmark folder.
-- Extensions (added in v1.1.0): each OD run the OD analysis reads (the newest finished run for each year), the bus
-  pull the bus analysis reads, and the two covariate snapshots that the bus stop assignment and the NTA maps check
-  by checksum (MTA Bus Stops and 2020 NTA boundaries), with the master manifest that records their queries and
-  checksums. Other covariate snapshots aren't used by the code, so they aren't packaged.
-
-It also writes data_archive/<version>.sha256 and data_archive/<version>.json in the repo, so anyone who downloads
-the archive can check it. Archives are byte-for-byte reproducible: an input packaged again gets the same checksum.
-Each archive unpacks to its own folder under the workspace's data/ folder, for example frozen_od/<UTC time>/.
-
-outputs/archive/<version>/deposit/ is the set meant for a public deposit: the open-data archives (everything except
-the benchmark folders), their SHA256SUMS, a README.md for the deposit page, and EXTERNAL_DOCUMENTS.json. The MTA
-documents in the benchmark folders are MTA publications, not open data, so they're listed there with their source
-links and checksums instead of being redistributed.
-
-Nothing is uploaded: uploading is a separate, manual step.
-"""
+# package the frozen inputs as byte-reproducible .tar.gz archives in outputs/archive/<version>/
+# also writes data_archive/<version>.json and .sha256; each archive unpacks under the workspace's data/
+# deposit/ holds only the open-data archives; mta documents are listed by link and checksum, not shared
+# nothing is uploaded
 
 from __future__ import annotations
 
@@ -41,14 +24,13 @@ def _with_manifest(folder: Path) -> list[Path]:
 
 
 def _folder_input(kind: str, folder: Path) -> dict:
-    """One archive per run folder, holding every finished file in it."""
     return {"kind": kind, "name": f"cpn_{kind}_{folder.name}.tar.gz", "folder": folder, "base": folder.parent.parent,
             "files": sorted(p for p in folder.rglob("*") if p.is_file() and not p.name.endswith(".part")),
             "manifest": folder / "manifest.json"}
 
 
 def _covariates_input() -> dict:
-    """The two snapshots the code reads, checked against the master manifest, and the manifest itself."""
+    # the two snapshots the code reads, checked against the master manifest, plus the manifest
     for name in (STOPS_FILE, NTA_FILE):
         if sha256(SNAPSHOTS / name) != _manifest_sha256(name):
             raise ValueError(f"Checksum mismatch: {SNAPSHOTS / name}")
@@ -60,14 +42,14 @@ def _covariates_input() -> dict:
 
 
 def _tar(files: list[Path], base: Path, target: Path) -> None:
-    """Write a byte-for-byte reproducible .tar.gz: fixed member order, owners, times, and gzip header."""
+    # fixed member order, owners, times, and gzip header, so repacking gives the same bytes
     def reset(info: tarfile.TarInfo) -> tarfile.TarInfo:
         info.uid = info.gid = 0
         info.uname = info.gname = ""
         info.mtime = 0
         return info
 
-    # tarfile's own "w:gz" mode stamps the current time into the gzip header, so open the gzip stream here.
+    # tarfile's w:gz mode stamps the current time into the gzip header, so open the gzip stream here
     with target.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=9,
                                                  mtime=0) as zipped, \
             tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive:
@@ -75,8 +57,7 @@ def _tar(files: list[Path], base: Path, target: Path) -> None:
             archive.add(path, arcname=str(path.relative_to(base)), filter=reset)
 
 
-# Open data from data.ny.gov and NYC Open Data; the MTA documents in the benchmark folders are linked, not
-# redistributed.
+# open data is shared; the mta documents in the benchmark folders are linked, not redistributed
 PUBLIC_KINDS = ("subway", "reference", "od", "bus", "covariates")
 
 
@@ -85,7 +66,6 @@ def _month_name(month: str) -> str:
 
 
 def _month_span(first: str, last: str) -> str:
-    """For example "January to October 2026", or "January 2024 to October 2026" across years."""
     start, end = _month_name(first), _month_name(last)
     if first[:4] == last[:4]:
         start = start.rsplit(" ", 1)[0]
@@ -193,11 +173,11 @@ server, and the manifests record every query. Check each publisher's open-data t
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="package the frozen inputs as a versioned archive", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", required=True, help="Archive version label, for example v1.1.0.")
     args = parser.parse_args()
-    # The newest subway pull and reference run; every benchmark folder (each holds a different document); the OD
-    # runs and the bus pull that the analyses read; the covariate snapshots the code checks.
+    # newest subway and reference runs, every benchmark folder, the od runs and bus pull the
+    # analyses read, and the covariate snapshots the code checks
     items = [_folder_input("subway", _with_manifest(WORKSPACE / "data" / "frozen")[-1]),
              _folder_input("reference", _with_manifest(WORKSPACE / "data" / "reference")[-1]),
              *[_folder_input("benchmarks", p) for p in _with_manifest(WORKSPACE / "data" / "benchmarks")],
@@ -225,7 +205,7 @@ def main() -> None:
     for item in items:
         name = item["name"]
         if item["kind"] in PUBLIC_KINDS:
-            os.link(out / name, deposit / name)  # a hard link: the same bytes, no second copy
+            os.link(out / name, deposit / name)  # hard link: same bytes, no second copy
             deposit_sums.append(f"{record['files'][name]['sha256']}  {name}")
         else:
             manifest = json.loads(item["manifest"].read_text())

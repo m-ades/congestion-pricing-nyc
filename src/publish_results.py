@@ -1,11 +1,5 @@
-"""Copy the curated phase 1 and extension results from outputs/ into the repo's results/ folder.
-
-results/ holds only finished tables (CSV), charts (PNG), and small JSON summaries, a few MB in total, plus
-CHECKSUMS.sha256 and SOURCES.json, which tie each file to the outputs and frozen inputs it came from. The results
-notebook reads only this folder. Extension results go in subfolders (results/od/, results/bus/,
-results/forecast/, results/profiles/), so their file names can't collide with phase 1's. The forecast and profile
-steps publish every output their manifests list (not the fitted models).
-"""
+# copy the curated results from outputs/ into results/, with checksums and a sources file tying each
+# file to its inputs. extension results go in subfolders so names can't collide with phase 1's
 
 from __future__ import annotations
 
@@ -49,12 +43,12 @@ SELECTED = {
 MANIFESTS = {"build": "build_manifest.json", "analysis": "analysis_manifest.json",
              "benchmarks": "benchmark_manifest.json", "od": "od_manifest.json", "bus": "bus_manifest.json",
              "forecast": "forecast_manifest.json", "profiles": "profiles_manifest.json"}
-# Steps whose files go in a subfolder of results/.
+# steps whose files go in a subfolder of results/
 SUBFOLDERS = {"od": "od", "bus": "bus", "forecast": "forecast", "profiles": "profiles"}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="copy curated results into results/")
     parser.add_argument("--outputs", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
     RESULTS_DIR.mkdir(exist_ok=True)
@@ -65,7 +59,7 @@ def main() -> None:
         folder.mkdir(exist_ok=True)
         manifest = json.loads((args.outputs / step / manifest_name).read_text())
         sources[step] = {"manifest": manifest_name, "manifest_sha256": sha256(args.outputs / step / manifest_name),
-                         # The forecast manifest keeps them under provenance.
+                         # the forecast manifest keeps them under provenance
                          "inputs_sha256": (manifest.get("inputs_sha256")
                                            or manifest.get("provenance", {}).get("inputs_sha256"))}
         for name in names:

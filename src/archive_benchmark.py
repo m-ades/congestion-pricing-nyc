@@ -1,14 +1,6 @@
-"""Archive a published benchmark file that had to be downloaded by hand or by another tool.
-
-Some MTA documents can't be fetched by the pipeline (the site refuses scripted downloads). This script copies such
-a file into data/benchmarks/<UTC time>/, records where it came from, and writes its SHA-256 checksum, so later
-steps read a fixed, verifiable copy.
-
-Example:
-    python src/archive_benchmark.py --file ~/Downloads/report.pdf \
-        --source-url https://www.mta.info/document/195631 --title "MTA first-year CRZ report" \
-        --retrieved-by "browser download"
-"""
+# archive a benchmark file downloaded by hand (some mta pages refuse scripted downloads)
+# copies it to data/benchmarks/<utc time>/ with its source and sha-256
+# usage: python src/archive_benchmark.py --file report.pdf --source-url <url> --title <title> --retrieved-by <who>
 
 from __future__ import annotations
 
@@ -23,7 +15,7 @@ BENCHMARK_DIR = WORKSPACE / "data" / "benchmarks"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="archive a hand-downloaded benchmark file", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--file", type=Path, required=True)
     parser.add_argument("--source-url", required=True)
     parser.add_argument("--title", required=True)

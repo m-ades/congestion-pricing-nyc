@@ -1,9 +1,5 @@
-"""Compare an independent reproduction's tables with the pipeline's outputs and list every difference.
-
-The reproduction is written independently of the pipeline code. This script matches its tables to
-the pipeline's and writes reproduction_comparison.csv (one row per compared quantity) and a short JSON summary.
-A difference is any absolute gap above the stated tolerance; every one is listed, whatever its size.
-"""
+# compare an independent reproduction's tables with the pipeline's outputs; lists every gap over tolerance
+# writes reproduction_comparison.csv and a json summary
 
 from __future__ import annotations
 
@@ -30,7 +26,7 @@ def _row(table, key, ours, theirs, tolerance, relative=False):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="compare a reproduction's tables with the pipeline's outputs")
     parser.add_argument("--repro", type=Path, required=True, help="The reproduction's output folder.")
     parser.add_argument("--outputs", type=Path, default=OUTPUT_DIR)
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "reproduction")

@@ -1,4 +1,4 @@
-# Python 3.12. Direct dependencies of the pipeline, pinned to the versions it was run with.
+# python 3.12; direct dependencies of the pipeline, pinned to the versions it was run with
 geopandas==1.2.1
 matplotlib==3.11.2
 numpy==2.5.5

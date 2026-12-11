@@ -1,24 +1,6 @@
-"""Maps by neighborhood tabulation area (NTA): subway trips ending in the zone, and bus boardings.
-
-Reads the OD extension's per-complex table (outputs/od/od_origin_change.csv), the phase 1 station assignments (for
-complex coordinates), the bus extension's per-NTA table (outputs/bus/bus_nta_change.csv), the 2020 NTA
-snapshot (`9nt8-h7nd`, checked against its manifest), and the frozen geofence. Writes outputs/maps/: a per-NTA table
-(CSV) and a map (PNG) for each, and maps_manifest.json.
-
-The measure is the share of an area's subway trips (by starting station) that end inside the Congestion Relief Zone,
-for January 5 to December 31 of each year, and its change in percentage points. A share needs no citywide growth
-adjustment, so zero means "no shift toward or away from the zone". NTAs describe where stations are, not where riders
-live: a station's trips count for the NTA that contains it. Areas without a subway station are left blank.
-
-The bus map shows each area's change in boardings per day, calendar 2025 vs. 2024, relative to the change at all
-stops in an NTA. The bus series has measurement shifts that move every area together, so levels over time aren't
-reliable; dividing by the all-stop change compares areas with each other. Areas with fewer than BUS_MIN_DAILY
-boardings a day in 2024 (mostly parks and cemeteries) are left blank, because small bases swing widely. Queens is
-outlined: its bus network redesign took effect June 29 and August 31, 2025.
-
-Colors follow the dataviz method: a diverging blue-red pair with a gray midpoint, the same number of steps per arm,
-classed bins, a legend with every class, and a note.
-"""
+# nta maps: share of subway trips ending in the zone, and bus boardings. writes outputs/maps/
+# ntas describe where stations are, not where riders live; areas without a station stay blank
+# bus changes are relative to all stops, since measurement shifts move every area; queens is outlined
 
 from __future__ import annotations
 
@@ -51,10 +33,10 @@ MIDPOINT = "#efefef"
 BLUE, RED = "#257de0", "#ec4647"
 OUTLINE = "#ffffff"
 NO_DATA_EDGE = "#c2c2c2"
-# Class edges in percentage points; the middle class is the neutral band.
+# class edges in percentage points; the middle class is the neutral band
 EDGES = [-np.inf, -2.0, -1.0, -0.25, 0.25, 1.0, 2.0, np.inf]
 LABELS = ["-2 or less", "-2 to -1", "-1 to -0.25", "-0.25 to +0.25", "+0.25 to +1", "+1 to +2", "+2 or more"]
-# Bus map: class edges in percent (relative change), and the smallest 2024 base that gets a class.
+# bus map: class edges in percent, and the smallest 2024 base that gets a class
 BUS_EDGES = [-np.inf, -10.0, -5.0, -2.0, 2.0, 5.0, 10.0, np.inf]
 BUS_LABELS = ["-10% or less", "-10% to -5%", "-5% to -2%", "-2% to +2%", "+2% to +5%", "+5% to +10%",
               "+10% or more"]
@@ -81,10 +63,7 @@ def _hex(lab: np.ndarray) -> str:
 
 
 def diverging_colors(steps: int = 3) -> list[str]:
-    """Red arm (dark to light), the gray midpoint, then the blue arm (light to dark), interpolated in OKLab.
-
-    The outer step of each arm is the pole darkened a little, so the extremes read as the strongest classes.
-    """
+    # red arm, gray midpoint, blue arm, interpolated in oklab; outer steps a bit darker
     mid = _oklab(MIDPOINT)
     arms = []
     for pole in (RED, BLUE):
@@ -121,7 +100,7 @@ def load_ntas(path: Path) -> pd.DataFrame:
 
 
 def complex_ntas(stations: pd.DataFrame, ntas: pd.DataFrame) -> pd.Series:
-    """The NTA code that covers each complex's coordinates (blank if none)."""
+    # blank if no nta covers the complex
     points = shapely.points(np.column_stack([stations["lon"], stations["lat"]]))
     point_index, polygon_index = shapely.STRtree(ntas["geometry"].to_numpy()).query(points, predicate="covered_by")
     codes = np.full(len(stations), "", dtype=object)
@@ -131,7 +110,7 @@ def complex_ntas(stations: pd.DataFrame, ntas: pd.DataFrame) -> pd.Series:
 
 
 def od_share_table(origin_change: pd.DataFrame, stations: pd.DataFrame, ntas: pd.DataFrame) -> pd.DataFrame:
-    """Per NTA: trips per day starting there, the share ending inside the zone, and its change in points."""
+    # per nta: trips per day starting there, the share ending in the zone, and its change
     stations = stations.assign(nta2020=complex_ntas(stations, ntas))
     frame = origin_change[origin_change["window"] == "jan5_dec31"].merge(
         stations[["station_complex_id", "nta2020"]], on="station_complex_id", how="left")
@@ -164,17 +143,12 @@ def _path(geometry) -> MplPath:
 
 
 def classify(values: pd.Series, edges: list[float] = EDGES) -> pd.Series:
-    """Class index 0 to 6 for each value (NaN stays NaN)."""
     return pd.cut(values, edges, labels=False, right=False)
 
 
 def bus_relative_table(bus_nta: pd.DataFrame, ntas: pd.DataFrame,
                        min_daily: float = BUS_MIN_DAILY) -> tuple[pd.DataFrame, float]:
-    """Per NTA: the 2025 vs. 2024 change in bus boardings per day, relative to the change at all stops in an NTA.
-
-    Returns the table and the all-stop change. Areas below min_daily boardings a day in 2024 keep their numbers but
-    are marked small_base, and the map leaves them blank.
-    """
+    # small 2024 bases keep their numbers but are marked small_base and left off the map
     unknown = sorted(set(bus_nta["nta2020"]) - set(ntas["nta2020"]))
     if unknown:
         raise ValueError(f"NTA codes not in the NTA snapshot: {unknown[:5]}")
@@ -194,7 +168,7 @@ def _outline(ax, geometry, **style) -> None:
 
 
 def bus_change_map(ntas: pd.DataFrame, table: pd.DataFrame, all_change: float, zone_2263, path: Path) -> None:
-    """The whole city and a zoom on the zone, colored by each area's change relative to all stops."""
+    # whole city plus a zoom on the zone
     colors = diverging_colors()
     geometries = _to_2263(ntas["geometry"].to_numpy())
     shown = table[~table["small_base"]].set_index("nta2020")["relative_change_percent"]
@@ -285,7 +259,7 @@ def share_change_map(ntas: pd.DataFrame, table: pd.DataFrame, zone_2263, path: P
                  x=0.01, y=0.995, ha="left", va="top", fontsize=11, fontweight="bold")
     fig.text(0.01, 0.94, "Percentage points, January 5 to December 31, by the area of the starting station",
              ha="left", va="top", fontsize=8.5, color=INK_2)
-    # The classes in one ordered row, red to blue; the other two keys on a row below.
+    # classes in one row, red to blue; the other two keys on a row below
     fig.legend(handles=classes, loc="lower center", ncol=len(classes), fontsize=7.5, frameon=False,
                bbox_to_anchor=(0.5, 0.095), handlelength=1.6, columnspacing=1.2)
     fig.legend(handles=others, loc="lower center", ncol=2, fontsize=7.5, frameon=False,
@@ -302,7 +276,7 @@ def share_change_map(ntas: pd.DataFrame, table: pd.DataFrame, zone_2263, path: P
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="nta maps of subway and bus changes", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--od", type=Path, default=OUTPUT_DIR / "od")
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
     parser.add_argument("--bus", type=Path, default=OUTPUT_DIR / "bus")

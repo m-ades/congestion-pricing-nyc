@@ -11,7 +11,7 @@ INSIDE = {1, 2}
 
 
 def _pairs(years=(2024, 2025), growth=1.10, monday_factor=1.0, hours=(7, 8, 12)):
-    """Pair-level synthetic OD rows. Trips to inside complexes grow by `growth` in 2025; nothing else changes."""
+    # trips to inside complexes grow by growth in 2025; nothing else changes
     rows = []
     for year in years:
         for month in range(1, 13):
@@ -78,7 +78,7 @@ def test_window_average_weights_each_day_of_week_by_its_days():
     average, days = od.window_average(flows, date(2024, 1, 1), date(2024, 1, 31))
     plain = pairs[(pairs.month == 1) & (pairs.day_of_week == "Tuesday")].v.sum()  # one ordinary day
     assert days == 31
-    assert average["all_trips"] == pytest.approx((5 * 2 * plain + 26 * plain) / 31)  # 5 Mondays at double
+    assert average["all_trips"] == pytest.approx((5 * 2 * plain + 26 * plain) / 31)  # 5 mondays at double
 
 
 def test_window_average_reports_missing_months():
@@ -154,7 +154,7 @@ def test_scaling_to_entries_restores_short_month_weekdays():
     origin = tables["origin_all"].set_index(["month", "day_of_week", od.ORIGIN])[od.VALUE]
     rows = []
     for day in pd.date_range("2024-01-01", "2024-12-31", freq="D"):
-        # Entries exceed the OD averages by 25% on July Fridays, as if the published averages fell short there.
+        # entries beat the od averages by 25% on july fridays, as if the published averages fell short
         boost = 1.25 if (day.month, day.day_name()) == (7, "Friday") else 1.0
         for complex_id in GROUPS:
             rows.append({"date": day.strftime("%Y-%m-%d"), "station_complex_id": complex_id,
@@ -171,7 +171,7 @@ def test_scaling_to_entries_restores_short_month_weekdays():
 
 
 def _write_run(folder, years, months, tables, assignments_sha="abc", complete=True):
-    """A run folder in fetch_od.py's layout: one CSV per kind and month, listed with checksums in the manifest."""
+    # a run folder in fetch_od.py's layout, with checksums in the manifest
     (folder / "raw").mkdir(parents=True)
     (folder / "run_settings.json").write_text(json.dumps(
         {"years": list(years), "assignments": {"sha256": assignments_sha}, "inside_complex_ids": sorted(INSIDE)}))

@@ -1,22 +1,7 @@
-"""Assign bus stops to the Congestion Relief Zone, a borough, and an NTA area, for the bus extension.
-
-Inputs (all read-only, checked by SHA-256):
-- the MTA Bus Stops snapshot (`2ucp-7wg5`) in data/covariates/snapshots/, verified against its manifest;
-- the CBD geofence from the frozen phase 1 subway pull (the same zone as phase 1);
-- the 2020 NTA snapshot (`9nt8-h7nd`), verified against its manifest.
-
-Rules (the same zone rule as the phase 1 subway build):
-- Only stop records valid on or after January 1, 2024 (the bus ridership data start then).
-- A stop ID can have several coordinate sets over time. The canonical set is the one on the most records; ties go
-  to the set valid latest. The zone is decided by the canonical set: inside if the union of the geofence features
-  covers it (boundary points count as inside).
-- Review flags: canonical point within 150 m of the boundary; another coordinate set falls in the other zone; the
-  MTA's own `is_cbd` flag disagrees with the geofence.
-- Borough and NTA come from the NTA polygon that covers the canonical point; points in no polygon (water, edges)
-  stay blank and are counted.
-
-Writes outputs/bus_build/bus_stop_assignments.csv and bus_stop_manifest.json.
-"""
+# assign bus stops to the zone, a borough, and an nta. writes outputs/bus_build/
+# inputs (checked by sha-256): the mta bus stops snapshot, the phase 1 geofence, and the 2020 nta snapshot
+# uses stop records valid from 2024 on; the zone comes from each stop's most common coordinate set
+# flags: within 150 m of the boundary, a coordinate set in the other zone, or mta's is_cbd disagrees
 
 from __future__ import annotations
 
@@ -45,7 +30,6 @@ STOP_COLUMNS = ["valid_from", "valid_to", "route_id", "stop_id", "is_cbd", "lati
 
 
 def _manifest_sha256(name: str) -> str:
-    """The checksum the master manifest records for one snapshot file."""
     found = []
 
     def walk(node):
@@ -73,7 +57,7 @@ def _verified(path: Path, inputs: dict, expected: str | None = None) -> Path:
 
 
 def canonical_stops(stops: pd.DataFrame) -> pd.DataFrame:
-    """One row per stop ID: the canonical coordinate set and how many sets the stop has."""
+    # canonical set: the one on the most records, ties to the latest valid
     sets = (stops.groupby(["stop_id", "latitude", "longitude"])
             .agg(records=("route_id", "size"), last_valid_to=("valid_to", "max"),
                  is_cbd_any=("is_cbd", "any"), is_cbd_all=("is_cbd", "all")).reset_index())
@@ -112,7 +96,7 @@ def assign(stops: pd.DataFrame, union_2263, ntas: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="assign bus stops to the zone, borough, and nta", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--subway-run", type=Path, help="Frozen subway pull (for the geofence). Default: newest.")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "bus_build")
     args = parser.parse_args()

@@ -5,7 +5,7 @@ import pytest
 
 import analyze_bus as ab
 
-# stop: (zone, borough, NTA, route, trip type, boardings a day at each of hours 7, 8, and 12)
+# stop: (zone, borough, nta, route, trip type, daily boardings at hours 7, 8, and 12)
 STOPS = {
     "101": ("inside", "Manhattan", "MN01", "M1", "local", 40.0),
     "102": ("inside", "Manhattan", "MN01", "X1", "express", 20.0),
@@ -22,7 +22,7 @@ def _growth(stop, month):
     if STOPS[stop][0] == "inside":
         return 1.1 ** (year - 2024)
     if STOPS[stop][1] == "Queens" and month >= "2025-07":
-        return 1.2  # a redesign-like jump in Queens only
+        return 1.2  # a redesign-like jump in queens only
     return 1.0
 
 
@@ -84,7 +84,7 @@ def test_known_changes_are_recovered(built):
         assert row["change"] == pytest.approx(0.10), (row["window"], row["filter"])
     for group in ("manhattan_outside", "other_boroughs_without_queens", "no_borough"):
         assert first[first["group"] == group]["change"].abs().max() == pytest.approx(0.0, abs=1e-12)
-    # Queens jumps from July 2025, so the comparison groups that include it rise.
+    # queens jumps from july 2025, so comparison groups that include it rise
     calendar = first[(first["window"] == "calendar_year") & (first["filter"] == "all_days")].set_index("group")
     assert calendar.loc["other_boroughs", "change"] > 0
     rel = relative[(relative["before_year"] == 2024) & (relative["window"] == "calendar_year")]
@@ -100,7 +100,7 @@ def test_known_changes_are_recovered(built):
 def test_hour_filter_outside_is_all_minus_inside(built):
     tables, _, days, by_group = built
     values = ab.window_values(tables, by_group, days, "calendar_year", 2024, "weekday_5_to_10am")
-    # Hours 7 and 8 only: inside stops 40 + 20 a day each hour.
+    # hours 7 and 8 only: inside stops 40 + 20 a day each hour
     assert values["inside"] == pytest.approx(2 * 60.0)
     assert values["outside"] == pytest.approx(2 * (30 + 50 + 60 + 5.0))
     assert ab.window_values(tables, by_group, days, "calendar_year", 2027, "all_days") is None

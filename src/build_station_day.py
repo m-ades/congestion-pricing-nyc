@@ -1,28 +1,7 @@
-"""Build the station-complex x day panel and the station zone assignments from a frozen subway pull.
-
-Inputs:
-- a subway run folder from fetch_data.py (default: the newest one with a manifest), and
-- a reference folder from fetch_reference.py (default: the newest one).
-
-Outputs, in outputs/build/ (or --out):
-- station_day.csv.gz: one row per station complex and date. `entries` is ridership summed once over hours,
-  payment methods, and fare classes. `transfers` is kept for checks and is never added to `entries`.
-- station_assignments.csv: one row per complex, with canonical attributes, the zone assignment, the signed
-  distance to the zone boundary, and the review flags described below.
-- station_attribute_sets.csv: every distinct name, borough, and coordinate set seen for each complex.
-- build_report.json: coverage, missing station-days, duplicate-key counts, and assignment checks.
-- build_manifest.json: SHA-256 checksums of every input read and every output written.
-
-Rules:
-- Canonical attributes: for each complex, the attribute set (name, borough, latitude, longitude) that covers the
-  most hourly source rows over the whole pull; ties go to the set seen most recently. The canonical point is one
-  the source itself reports, not an average.
-- Zone: the union of all geofence features. A complex is inside when the union covers its canonical point.
-  Distances use EPSG:2263 (US survey feet), converted to meters. The signed distance is positive inside.
-- Review flags: canonical point within 150 m of the boundary; entry-allowed entrances on both sides of the
-  boundary; any other observed coordinate set falling in the other zone; or disagreement with the MTA's own `cbd`
-  flag in the stations table.
-"""
+# build the station-complex x day panel and zone assignments from a frozen subway pull. writes outputs/build/
+# entries = ridership summed once over hours, payment methods, and fare classes; transfers never added
+# a complex is inside when the geofence union covers its canonical point (its most common reported one)
+# flags: within 150 m of the boundary, entrances on both sides, a point in the other zone, or mta's cbd disagrees
 
 from __future__ import annotations
 
@@ -84,7 +63,7 @@ def verified(path: Path, expected: str, inputs: dict) -> Path:
 
 
 def build_station_day(run_dir: Path, records: list[dict], inputs: dict) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
-    """Aggregate fare rows to station-days month by month, counting duplicates and nulls on the way."""
+    # month by month, counting duplicates and nulls
     days, attributes, checks = [], [], []
     for record in records:
         files = record["files"]
@@ -160,7 +139,7 @@ def geofence_union(path: Path, inputs: dict, manifest: dict | None):
 
 
 def signed_distance_m(union_2263, lon: np.ndarray, lat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Return (inside, signed distance to the boundary in meters, positive inside)."""
+    # (inside, signed meters to the boundary, positive inside), measured in epsg:2263
     x, y = TO_2263.transform(lon, lat)
     pts = shapely.points(np.column_stack([x, y]))
     inside = shapely.covers(union_2263, pts)
@@ -186,7 +165,7 @@ def assign_stations(sets: pd.DataFrame, union_2263, reference_dir: Path, inputs:
     canonical = canonical.merge(summary, on="station_complex_id")
     canonical["canonical_share_of_source_rows"] = canonical.source_rows / canonical.source_rows_total
 
-    # Largest distance from the canonical point to any other observed coordinate set.
+    # largest distance from the canonical point to any other observed point
     cx, cy = TO_2263.transform(canonical.lon.to_numpy(), canonical.lat.to_numpy())
     canonical["x_2263"], canonical["y_2263"] = cx, cy
     sx, sy = TO_2263.transform(sets.lon.to_numpy(), sets.lat.to_numpy())
@@ -197,7 +176,7 @@ def assign_stations(sets: pd.DataFrame, union_2263, reference_dir: Path, inputs:
                                 .rename(columns={"shift_m": "max_coordinate_shift_m"}), on="station_complex_id")
     canonical["other_set_in_other_zone"] = canonical.any_set_inside != canonical.all_sets_inside
 
-    # Entrances that allow entry, from the frozen MTA table.
+    # entrances that allow entry
     reference = json.loads((reference_dir / "manifest.json").read_text())
     by_id = {s["dataset_id"]: s for s in reference["sources"]}
     entrance_path = reference_dir / by_id["i9wp-a4ja"]["path"]
@@ -223,7 +202,7 @@ def assign_stations(sets: pd.DataFrame, union_2263, reference_dir: Path, inputs:
                                          (canonical.entry_entrances_inside < canonical.entry_entrances))
     canonical["entrances_majority_inside"] = canonical.entry_entrances_inside > canonical.entry_entrances / 2
 
-    # The MTA's own CBD flag, per constituent station.
+    # mta's own cbd flag, per constituent station
     stations = pd.read_csv(station_path, dtype=str)
     stations["cbd_bool"] = stations.cbd.str.lower() == "true"
     mta = stations.groupby("complex_id").cbd_bool.agg(mta_cbd_any="any", mta_cbd_all="all").reset_index()
@@ -301,7 +280,7 @@ def write_csv_gz(frame: pd.DataFrame, path: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="build the station-day panel and zone assignments", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", type=Path, help="Subway run folder. Default: newest with a manifest.")
     parser.add_argument("--reference", type=Path, help="Reference folder. Default: newest.")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "build")

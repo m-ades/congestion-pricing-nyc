@@ -1,13 +1,5 @@
-"""Freeze the static station reference tables used to check zone assignments.
-
-- MTA Subway Entrances and Exits: 2024 (`i9wp-a4ja`): one row per entrance or exit, with its complex ID,
-  coordinates, and whether it allows entry.
-- MTA Subway Stations (`39hk-dx4f`): one row per constituent station, with its complex ID, GTFS coordinates, and
-  the MTA's own `cbd` flag.
-
-Each run writes data/reference/<UTC time>/ with the raw rows, the dataset metadata, and a manifest with row counts
-and SHA-256 checksums. It never changes an earlier run.
-"""
+# freeze the station reference tables used to check zone assignments: entrances and exits, and stations
+# each run writes data/reference/<utc time>/ with raw rows, metadata, and a checksummed manifest
 
 from __future__ import annotations
 
@@ -60,7 +52,7 @@ def main() -> None:
                 writer = csv.DictWriter(text, fieldnames=fields, extrasaction="ignore")
                 writer.writeheader()
                 for row in rows:
-                    # Point columns arrive as GeoJSON objects; keep them as JSON text.
+                    # point columns arrive as geojson; keep them as json text
                     writer.writerow({f: json.dumps(row[f]) if isinstance(row.get(f), dict) else row.get(f, "")
                                      for f in fields})
         updated = meta.get("rowsUpdatedAt")

@@ -1,29 +1,6 @@
-"""Extension: bus boardings at stops inside and outside the Congestion Relief Zone, from the frozen bus tables.
-
-Reads a run folder written by fetch_bus.py (data/frozen_bus/<UTC time>/), the bus stop assignments it was pulled
-with, and MTA Daily Ridership from the frozen phase 1 pull, and writes tables (CSV), results.json, and
-bus_manifest.json to outputs/bus/ (or --out).
-
-What the values are: the MTA's estimated boardings at each stop, from automatic passenger counters (APCs) with
-imputation for buses without them, summed over all days with that weekday in a calendar month. NULL means no APC
-data, not zero. The MTA says the stop totals won't match route totals or the Bus Hourly Ridership dataset and
-strongly discourages using them for fare-evasion conclusions; this script draws none. Everything here is
-descriptive: it shows where boardings changed, not what the toll caused.
-
-Method:
-- A window's daily average is its boardings divided by its number of days (of the weekdays in the filter). The
-  data are monthly, so windows are whole months. Calendar 2025 includes January 1 to 4, before the toll; the
-  feb_dec window leaves January out.
-- Groups come from the stop assignments: inside the zone; Manhattan outside the zone; the other four boroughs;
-  stops in no NTA polygon; and stops not in the assignments. "Outside" is every stop not inside.
-- Hour filters use the hour tables: inside from hour_inside, outside as hour_all minus hour_inside.
-- The Queens bus network redesign (June 29 and August 31, 2025) changed Queens routes and stops within the first
-  toll year, so every comparison is also given with Queens left out of the comparison group, and route-level
-  changes for Queens routes are flagged.
-- The share of rows with a value (APC coverage) is reported by group and year, since a change in coverage moves the
-  totals.
-- Holidays stay in their weekday's totals. No adjustment is made.
-"""
+# bus boardings at stops inside vs outside the zone, from a frozen bus pull. writes outputs/bus/
+# values are mta apc boardings summed over each weekday of a month; null means no apc data, not zero
+# descriptive only: shows where boardings changed, not what the toll caused
 
 from __future__ import annotations
 
@@ -54,16 +31,17 @@ GROUP_LABELS = {
     "no_borough": "Stops in no NTA polygon",
     "not_in_assignments": "Stops not in the stop assignments",
 }
-# (first month, last month) within a year, inclusive.
+# (first month, last month), inclusive. calendar 2025 has jan 1-4, before the toll; feb_dec skips january
 WINDOWS = {"calendar_year": (1, 12), "feb_dec": (2, 12), "jan_oct": (1, 10)}
 FILTERS = {
     "all_days": (DAYS, range(24)),
     "weekday_5_to_10am": (WEEKDAYS, range(5, 10)),
     "weekend_9am_to_9pm": (["Saturday", "Sunday"], range(9, 21)),
 }
-# (window, before year, after year): the first toll year, and the second toll year so far (data end in October).
+# (window, before year, after year); 2026 data end in october
 COMPARISONS = [("calendar_year", 2024, 2025), ("feb_dec", 2024, 2025), ("jan_oct", 2024, 2025),
                ("jan_oct", 2025, 2026)]
+# queens bus redesign phases; every comparison also runs without queens
 QUEENS_REDESIGN = ["2025-06-29", "2025-08-31"]
 
 
@@ -80,7 +58,7 @@ def latest_run(partial: bool = False) -> Path:
 
 
 def load_run(run_dir: Path, partial: bool = False) -> tuple[dict[str, pd.DataFrame], dict, dict]:
-    """Read every monthly table of a run, checking each file's checksum. A partial run (no manifest) needs partial."""
+    # checks each file's checksum; a run without a manifest needs partial
     settings = json.loads((run_dir / "run_settings.json").read_text())
     manifest_path = run_dir / "manifest.json"
     if manifest_path.is_file():
@@ -115,7 +93,6 @@ def load_run(run_dir: Path, partial: bool = False) -> tuple[dict[str, pd.DataFra
 
 
 def day_counts(months: list[str]) -> pd.DataFrame:
-    """Number of days of each weekday in each month (labels YYYY-MM)."""
     parts = []
     for label in months:
         start = pd.Timestamp(f"{label}-01")
@@ -125,7 +102,6 @@ def day_counts(months: list[str]) -> pd.DataFrame:
 
 
 def stop_groups(assignments: pd.DataFrame) -> pd.DataFrame:
-    """One row per assigned stop with its zone, borough, NTA, and comparison group."""
     frame = assignments[["stop_id", "zone", "borough", "nta2020", "ntaname", "review_flag"]].copy()
     frame["borough"] = frame["borough"].fillna("")
     frame["nta2020"] = frame["nta2020"].fillna("")
@@ -138,7 +114,7 @@ def stop_groups(assignments: pd.DataFrame) -> pd.DataFrame:
 
 
 def stop_totals(stop: pd.DataFrame, groups: pd.DataFrame) -> pd.DataFrame:
-    """The stop table with each stop's group (stops not in the assignments get not_in_assignments)."""
+    # stops missing from the assignments go to not_in_assignments
     merged = stop.merge(groups, on="stop_id", how="left")
     merged["group"] = merged["group"].fillna("not_in_assignments")
     merged["borough"] = merged["borough"].fillna("")
@@ -146,7 +122,7 @@ def stop_totals(stop: pd.DataFrame, groups: pd.DataFrame) -> pd.DataFrame:
 
 
 def group_month(stops: pd.DataFrame) -> pd.DataFrame:
-    """Boardings, rows, and rows with a value by month, weekday, and group, with the combined groups added."""
+    # boardings, rows, and rows with a value by month, weekday, and group, plus combined groups
     base = stops.groupby(["month", "weekday", "group"])[[VALUE, COUNT, NONNULL]].sum()
     wide = base.unstack("group", fill_value=0)
     out = {}
@@ -162,7 +138,7 @@ def group_month(stops: pd.DataFrame) -> pd.DataFrame:
 
 
 def check_inside(tables: dict[str, pd.DataFrame], stops: pd.DataFrame) -> None:
-    """The inside hour table must add up to the stop table at inside stops, and the stop table to the control."""
+    # inside hours must match the stop table at inside stops, and stops must match the control
     keys = ["month", "weekday"]
     control = tables["control"].set_index(keys)[VALUE]
     from_stops = stops.groupby(keys)[VALUE].sum()
@@ -182,7 +158,7 @@ def _window_months(window: str, year: int) -> list[str]:
 
 def window_values(tables: dict[str, pd.DataFrame], groups_by_month: pd.DataFrame, days: pd.DataFrame,
                   window: str, year: int, filter_name: str) -> dict | None:
-    """Daily-average boardings for each group in one window, year, and filter. None if any month is missing."""
+    # none if any month in the window is missing
     months = _window_months(window, year)
     have = set(tables["control"]["month"])
     if not set(months) <= have:
@@ -205,8 +181,7 @@ def window_values(tables: dict[str, pd.DataFrame], groups_by_month: pd.DataFrame
 
 
 def changes(tables, groups_by_month, days) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Percent change in daily-average boardings for each comparison, filter, and group, and inside relative to
-    each comparison group."""
+    # % change per comparison, filter, and group, plus inside relative to each comparison group
     rows = []
     for window, before, after in COMPARISONS:
         for filter_name in FILTERS:
@@ -236,7 +211,7 @@ def changes(tables, groups_by_month, days) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def coverage(groups_by_month: pd.DataFrame) -> pd.DataFrame:
-    """Share of source rows with a value (APC coverage), by group and year."""
+    # a shift in apc coverage moves the totals, so it's reported by group and year
     wide = groups_by_month.pivot_table(index=["month", "group"], columns="measure", values="value",
                                        aggfunc="sum").reset_index()
     wide["year"] = wide["month"].str[:4].astype(int)
@@ -246,7 +221,6 @@ def coverage(groups_by_month: pd.DataFrame) -> pd.DataFrame:
 
 
 def monthly_table(groups_by_month: pd.DataFrame, days: pd.DataFrame) -> pd.DataFrame:
-    """Daily-average boardings by month and group (all days)."""
     values = groups_by_month[groups_by_month["measure"] == VALUE].groupby(["month", "group"])["value"].sum()
     n_days = days.groupby("month")["days"].sum()
     frame = values.unstack("group").reindex(columns=GROUPS)
@@ -256,7 +230,7 @@ def monthly_table(groups_by_month: pd.DataFrame, days: pd.DataFrame) -> pd.DataF
 
 
 def daily_ridership_reconciliation(tables: dict[str, pd.DataFrame], daily_path: Path) -> pd.DataFrame:
-    """APC boardings vs. MTA Daily Ridership `Bus` by month. The ratio is reported, not interpreted."""
+    # apc boardings vs mta daily ridership; the ratio is reported, not interpreted
     daily = pd.read_csv(daily_path)
     daily = daily[daily["mode"] == "Bus"].copy()
     daily["month"] = daily["date"].str[:7]
@@ -275,7 +249,6 @@ def full_years(tables: dict[str, pd.DataFrame]) -> list[int]:
 
 
 def stop_change(stops: pd.DataFrame, days: pd.DataFrame, before: int, after: int) -> pd.DataFrame:
-    """Daily-average boardings per stop in two full years (all days), with the stop's zone, borough, and NTA."""
     n_days = {year: int(days[days["month"].str[:4] == str(year)]["days"].sum()) for year in (before, after)}
     part = stops[stops["year"].isin([before, after])]
     totals = part.groupby(["stop_id", "year"])[VALUE].sum().unstack("year", fill_value=0.0)
@@ -290,7 +263,7 @@ def stop_change(stops: pd.DataFrame, days: pd.DataFrame, before: int, after: int
 
 
 def nta_change(per_stop: pd.DataFrame, before: int, after: int) -> pd.DataFrame:
-    """Per-stop daily averages summed by NTA (stops in no NTA polygon or not assigned are left out)."""
+    # stops in no nta polygon or not in the assignments are left out
     part = per_stop[per_stop["nta2020"].fillna("") != ""]
     out = part.groupby(["nta2020", "ntaname", "borough"]).agg(
         stops=("stop_id", "size"), inside_stops=("zone", lambda z: int((z == "inside").sum())),
@@ -300,7 +273,6 @@ def nta_change(per_stop: pd.DataFrame, before: int, after: int) -> pd.DataFrame:
 
 
 def route_change(tables: dict[str, pd.DataFrame], days: pd.DataFrame, before: int, after: int) -> pd.DataFrame:
-    """Daily-average boardings per route and trip type in two full years: all stops and inside stops."""
     n_days = {year: int(days[days["month"].str[:4] == str(year)]["days"].sum()) for year in (before, after)}
     keys = ["route_id", "trip_type"]
     parts = {}
@@ -321,7 +293,6 @@ def route_change(tables: dict[str, pd.DataFrame], days: pd.DataFrame, before: in
 
 
 def trip_type_change(tables: dict[str, pd.DataFrame], days: pd.DataFrame, before: int, after: int) -> pd.DataFrame:
-    """Daily-average boardings by trip type (local, limited, select, express), all stops and inside stops."""
     routes = route_change(tables, days, before, after)
     cols = [f"all_daily_{before}", f"all_daily_{after}", f"inside_daily_{before}", f"inside_daily_{after}"]
     out = routes.groupby("trip_type")[cols].sum()
@@ -331,7 +302,7 @@ def trip_type_change(tables: dict[str, pd.DataFrame], days: pd.DataFrame, before
 
 
 def hourly_profile(tables: dict[str, pd.DataFrame], days: pd.DataFrame, years: list[int]) -> pd.DataFrame:
-    """Daily-average boardings by year, weekday or weekend, and hour, inside and outside (full years only)."""
+    # full years only
     rows = []
     for year in years:
         months = _window_months("calendar_year", year)
@@ -415,7 +386,7 @@ def build(run_dir: Path, partial: bool, out: Path, charts: bool = True) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="bus boardings inside vs outside the zone", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", type=Path, help="Bus run folder (default: newest finished run).")
     parser.add_argument("--partial", action="store_true", help="Allow an unfinished run (development only).")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "bus")

@@ -1,30 +1,7 @@
-"""Freeze the subway origin-destination (OD) source data for the flow extension.
-
-The MTA's OD tables (2023, 2024, 2025, and 2026 so far) hold one row per origin complex x destination complex x
-month x day of week x hour. Each value is the estimated ridership for that pair and hour, averaged over the days
-with that day of week in the calendar month. A full table is about 116 to 121 million rows, too many to download,
-and the server times out on grouped queries over a whole month (tested 2026-12-10). This script therefore asks the
-server for small grouped tables, one month and one day of week at a time:
-
-- control: the ungrouped sum and row count of the slice.
-- origin_all: sum by origin complex and hour, all destinations.
-- origin_to_inside: sum by origin complex and hour, destinations inside the Congestion Relief Zone only.
-- dest_from_inside: sum by destination complex and hour, origins inside the zone only.
-- dest_all: sum by destination complex and hour, all origins.
-- origin_names (once a month, Mondays at 8 AM): complex names and coordinates as the OD table gives them. The
-  hour limit keeps the query fast: over a whole day the server times out (tested 2026-12-10).
-
-The four flow classes (inside to inside, outside to inside, inside to outside, outside to outside) follow by
-subtraction. Every slice is checked: both "all" tables must add up to the control total, and the zone tables
-must agree with each other and with the "all" tables. The inside complexes are the phase 1 build's 65 complexes
-(outputs/build/station_assignments.csv); their IDs and the file's checksum are saved with the run.
-
-The values are averages per day of week, not totals. To get monthly or period totals, weight each day of week by
-the number of those days in the month (done in the analysis, not here).
-
-Each run writes a new folder, data/frozen_od/<UTC time>/, and never changes an earlier one. A run that stops partway
-can continue with --resume <folder>; months already saved are kept only if their checksums still match.
-"""
+# freeze mta subway origin-destination tables, one month and day of week at a time
+# full tables are ~120m rows and whole-month queries time out, so it pulls small grouped tables
+# flow classes (in or out of the zone) follow by subtraction; every slice is checked against a control
+# values are per-weekday averages, not totals. runs write data/frozen_od/<utc time>/; --resume continues
 
 from __future__ import annotations
 
@@ -43,16 +20,16 @@ from fetch_data import _chunk_is_intact, _metadata, _now, _write_csv_gz
 from fetch_data import _environment as _phase1_environment
 
 HOST = "data.ny.gov"
-DATASETS = {2023: "uhf3-t34z", 2024: "jsu2-fbtj", 2025: "y2qv-fytt", 2026: "28vm-gjqr"}  # 2026: "Beginning 2026"
-# 2024 and 2025 first: they carry the first toll year and its comparison year.
+DATASETS = {2023: "uhf3-t34z", 2024: "jsu2-fbtj", 2025: "y2qv-fytt", 2026: "28vm-gjqr"}  # 2026: beginning-2026 table
+# 2024 and 2025 first: the first toll year and its comparison year
 DEFAULT_YEARS = [2024, 2025, 2023]
 FROZEN_OD_DIR = WORKSPACE / "data" / "frozen_od"
 DEFAULT_ASSIGNMENTS = OUTPUT_DIR / "build" / "station_assignments.csv"
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-# A grouped slice returns about 10,200 rows (424 complexes x 24 hours), so one page usually holds it.
+# a slice is ~10,200 rows (424 complexes x 24 hours), so one page usually holds it
 PAGE_SIZE = 12_000
-QUICK_ATTEMPTS = 2  # tries before an hour range longer than one hour is split
-NAMES_HOUR = 8  # the names query covers one hour; every complex has trips at 8 AM
+QUICK_ATTEMPTS = 2  # tries before an hour range over one hour is split
+NAMES_HOUR = 8  # the names query covers one hour; every complex has trips at 8 am
 VALUE = "sum_avg_ridership"
 COUNT = "od_rows"
 KINDS = {
@@ -67,11 +44,7 @@ CONTROL_FIELDS = ["year", "month", "day_of_week", VALUE, COUNT]
 
 
 def _environment() -> dict:
-    """fetch_data's environment record, with the commit looked up in this repository.
-
-    fetch_data.py (frozen with phase 1) runs Git one folder above the project. That folder stopped being the
-    repository root on 2026-12-10, so it records no commit; the 2026 OD pull's manifest has git_commit null.
-    """
+    # looks the commit up here; fetch_data's lookup runs one folder up, outside the repo
     def git(*args: str) -> str:
         return subprocess.run(["git", "-C", str(PROJECT_DIR), *args], capture_output=True, text=True,
                               check=True).stdout.strip()
@@ -104,11 +77,7 @@ def _grouped_params(kind: str, inside_ids: list[int]) -> dict:
 
 
 def _query(dataset_id: str, params: dict, attempts: int = 6) -> tuple[list, str]:
-    """socrata_json, also retrying responses cut off mid-body.
-
-    common.request_bytes retries network errors, but http.client.IncompleteRead (the server closing a chunked
-    response early, seen 2026-12-10) isn't one of them. common.py stays unchanged because the phase 1 pull used it.
-    """
+    # socrata_json that also retries responses cut off mid-body (incompleteread)
     for attempt in range(attempts):
         try:
             return socrata_json(HOST, dataset_id, params, attempts=1)
@@ -133,11 +102,7 @@ def _paged(dataset_id: str, params: dict, attempts: int) -> tuple[list[dict], li
 
 def _grouped_split(dataset_id: str, params: dict, where: str, first_hour: int = 0,
                    end_hour: int = 24) -> tuple[list[dict], list[dict]]:
-    """Run a grouped query over hours [first_hour, end_hour). If the server keeps failing, halve the hour range.
-
-    A range longer than one hour gets QUICK_ATTEMPTS tries before it is split; a single hour gets the full retry
-    schedule and raises if it still fails. Failures are kept in the page record.
-    """
+    # halves the hour range when the server keeps failing; one hour gets full retries, then raises
     query = {key: value for key, value in params.items() if key != "filter"}
     clauses = [where] + ([params["filter"]] if "filter" in params else [])
     if (first_hour, end_hour) != (0, 24):
@@ -162,15 +127,12 @@ def _grouped_split(dataset_id: str, params: dict, where: str, first_hour: int = 
 
 
 def _close(a: Decimal, b: Decimal) -> bool:
-    """Server sums are decimal strings; allow only rounding-level differences."""
+    # server sums are decimal strings; allow rounding-level gaps
     return abs(a - b) <= Decimal("0.001") + abs(b) * Decimal("1e-12")
 
 
 def check_slice(label: str, control: dict, tables: dict[str, list[dict]], inside: set[int]) -> dict:
-    """Check that the grouped tables of one month-day slice agree with the control total and with each other.
-
-    Returns the flow-class sums for the slice. Raises ValueError on any mismatch.
-    """
+    # grouped tables must match the control and each other; returns flow-class sums
     def total(kind: str, zone: str | None = None) -> tuple[Decimal, int]:
         key = KINDS[kind][0]
         rows = [r for r in tables[kind]
@@ -284,7 +246,7 @@ def _load_assignments(path: Path) -> tuple[list[int], set[int]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="freeze the subway od tables", formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--years", type=int, nargs="+", default=DEFAULT_YEARS, choices=sorted(DATASETS))
     parser.add_argument("--months", type=int, nargs="+", default=list(range(1, 13)), choices=range(1, 13),
                         metavar="MONTH", help="Months to pull (default: all 12). For test runs.")
@@ -347,8 +309,7 @@ def main() -> None:
         pulled = sum(m["od_rows"] for m in months if m["dataset_id"] == dataset_id)
         coverage[dataset_id] = {
             "od_rows_pulled": pulled, "table_rows_in_metadata": start["column_non_null_rows"],
-            # True when the pull holds every row of the table (a year in progress has fewer than 12 months); None
-            # when only some months were pulled and the counts differ.
+            # true if the pull holds every row of the table; none if only some months were pulled
             "all_rows_covered": (True if pulled == start["column_non_null_rows"]
                                  else False if len(settings["months"]) == 12 else None),
             "rows_updated_at_start": start["rows_updated_at"], "rows_updated_at_end": meta.get("rowsUpdatedAt"),

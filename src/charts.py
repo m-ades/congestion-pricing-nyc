@@ -1,10 +1,5 @@
-"""Static charts (PNG) for the phase 1 results. Each chart has a CSV table beside it with the same numbers.
-
-Style follows the project's data-visualization rules: one y-axis, 2 px lines, markers of at least 8 px with a
-surface-colored ring, hairline solid gridlines, text in text inks (never series colors), a legend or direct labels
-for two series, and the validated categorical pair (slot 1 blue, slot 2 orange; orange is below 3:1 contrast on
-white, so its lines are direct-labeled).
-"""
+# phase 1 charts (png), each with a csv of the same numbers beside it
+# orange is under 3:1 contrast on white, so orange lines get direct labels
 
 from __future__ import annotations
 
@@ -37,7 +32,7 @@ plt.rcParams.update({
     "axes.titlelocation": "left", "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round",
 })
 def _signed_pct(value: float, _=None) -> str:
-    """Signed percent for axis ticks, with one decimal only when the tick needs it (+2.5%, +10%)."""
+    # +2.5%, +10%: one decimal only when the tick needs it
     if abs(value) < 1e-12:
         return "0%"
     text = f"{value * 100:+.1f}"
@@ -49,7 +44,7 @@ MARKER = {"marker": "o", "markersize": 6, "markeredgecolor": SURFACE, "markeredg
 
 
 def _finish(fig, ax, path: Path, note: str) -> None:
-    """Put the source note below the x-axis title, aligned with the left edge of the axis labels."""
+    # source note below the x-axis title, aligned with the axis labels
     fig.canvas.draw()
     box = ax.get_tightbbox(fig.canvas.get_renderer()).transformed(fig.transFigure.inverted())
     fig.text(box.x0, box.y0 - 0.02, textwrap.fill(note, 150), ha="left", va="top", color=INK_2, fontsize=7)
@@ -58,7 +53,7 @@ def _finish(fig, ax, path: Path, note: str) -> None:
 
 
 def _end_labels(ax, ends: list[tuple], fmt) -> None:
-    """Label line ends with name and value, unless two ends sit too close (then the legend carries identity)."""
+    # label line ends unless two sit too close; then the legend carries identity
     low, high = ax.get_ylim()
     values = sorted(v for _, _, v in ends)
     if any(b - a < 0.06 * (high - low) for a, b in zip(values, values[1:])):
@@ -71,7 +66,7 @@ def _end_labels(ax, ends: list[tuple], fmt) -> None:
 def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path,
                 title: str = "Subway entries inside the Congestion Relief Zone compared with outside, by quarter",
                 note: str = "") -> None:
-    # One definition for the whole orange series: each quarter against the same quarter a year earlier.
+    # orange series: each quarter vs the same quarter a year earlier
     yoy = yoy[yoy.compared_with_quarter == yoy.quarter - 4]
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     ax.axhline(0, color=AXIS, linewidth=0.8, zorder=1)
@@ -110,7 +105,7 @@ def event_study(events: pd.DataFrame, yoy: pd.DataFrame, path: Path,
 
 
 def _complete_months(monthly: pd.DataFrame) -> tuple[pd.DataFrame, str]:
-    """Months with data on every calendar day, and a note naming any partial month left out."""
+    # months with data on every day, plus a note naming any partial month left out
     complete = monthly.get("complete_month", pd.Series(True, index=monthly.index)).astype(bool)
     partial = monthly[~complete].drop_duplicates("month")
     note = "".join(f"{pd.Period(r.month, freq='M').strftime('%B %Y')} is left out: it has data on only "
