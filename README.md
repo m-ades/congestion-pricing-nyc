@@ -36,7 +36,12 @@ had outgrown them (trips within the zone by 8.5%), the same pre-toll catch-up as
 of station entries in five summer months of 2024 and 2025; scaling them to entries moves the main relative changes
 by at most 0.25 points (see `results/od/`).
 
-![Average daily subway trips by where they start and end, by month, 2023 to 2025](results/od/od_monthly_flows.png)
+The MTA's 2026 OD table runs through October. From January 5 to October 31, 2026, trips from outside the zone to
+inside rose 4.7% over the same days of 2025, and trips that start and end outside it rose 1.4%, so trips into the
+zone did 3.3% better relative to them (trips within the zone, 4.9% better). Like the secondary analysis of entries,
+this is a second look, not the headline.
+
+![Average daily subway trips by where they start and end, by month, 2023 to October 2026](results/od/od_monthly_flows.png)
 
 Bus results come with a caveat first. Bus boardings are estimates from automatic passenger counters (APCs), and
 their trend disagrees with the MTA's fare-based Daily Ridership: per day, APC boardings fell 1.1% from 2024 to 2025,
@@ -200,7 +205,7 @@ where they were uploaded.
 
 Phase 1, described here, is frozen. Extensions, each reported separately:
 
-- Subway origin-destination flows into, out of, and around the zone, for 2023 to 2025 (done: `src/fetch_od.py`,
+- Subway origin-destination flows into, out of, and around the zone, for 2023 to October 2026 (done: `src/fetch_od.py`,
   `src/analyze_od.py`, results in `results/od/`).
 - Bus ridership by stop, inside and outside the zone, for January 2024 to October 2026 (done:
   `src/assign_bus_stops.py`, `src/fetch_bus.py`, `src/analyze_bus.py`, results in `results/bus/`).
