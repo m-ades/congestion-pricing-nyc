@@ -36,3 +36,37 @@ def test_od_share_table_sums_complexes_by_nta():
     assert table.loc["A", "change_points_2023_2024"] == pytest.approx(5.0)
     assert table.loc["A", "change_points_2024_2025"] == pytest.approx(-5.0)
     assert table.loc["B", "change_points_2024_2025"] == pytest.approx(10.0)
+
+
+def test_bus_relative_table_divides_by_the_all_stop_change():
+    ntas = pd.DataFrame({"nta2020": ["A", "B", "C"]})
+    bus = pd.DataFrame({"nta2020": ["A", "B", "C"], "borough": ["Queens", "Bronx", "Bronx"],
+                        "daily_2024": [1000.0, 1000.0, 100.0], "daily_2025": [1100.0, 900.0, 200.0]})
+    table, all_change = mn.bus_relative_table(bus, ntas, min_daily=500)
+    assert all_change == pytest.approx(2200 / 2100 - 1)
+    table = table.set_index("nta2020")
+    assert table.loc["A", "relative_change_percent"] == pytest.approx(100 * (1.1 / (2200 / 2100) - 1))
+    assert table.loc["B", "relative_change_percent"] == pytest.approx(100 * (0.9 / (2200 / 2100) - 1))
+    assert table["small_base"].tolist() == [False, False, True]
+    assert table["queens_redesign"].tolist() == [True, False, False]
+    with pytest.raises(ValueError):
+        mn.bus_relative_table(bus.assign(nta2020=["A", "B", "Z"]), ntas)
+
+
+def test_bus_classes_follow_the_bus_edges():
+    values = pd.Series([-12.0, -10.0, -3.0, 0.0, 2.0, 7.0, 10.0])
+    assert mn.classify(values, mn.BUS_EDGES).tolist() == [0, 1, 2, 3, 4, 5, 6]
+
+
+def test_bus_change_map_renders(tmp_path):
+    ntas = pd.DataFrame({"nta2020": ["A", "B", "C"], "boroname": ["Manhattan", "Queens", "Bronx"],
+                         "geometry": [shapely.box(-74.00, 40.70, -73.98, 40.72),
+                                      shapely.box(-73.98, 40.70, -73.96, 40.72),
+                                      shapely.box(-73.96, 40.70, -73.94, 40.72)]})
+    bus = pd.DataFrame({"nta2020": ["A", "B", "C"], "borough": ["Manhattan", "Queens", "Bronx"],
+                        "daily_2024": [1000.0, 1000.0, 100.0], "daily_2025": [1100.0, 900.0, 200.0]})
+    table, all_change = mn.bus_relative_table(bus, ntas)
+    zone = mn._to_2263(np.array([shapely.box(-73.995, 40.705, -73.985, 40.715)]))[0]
+    path = tmp_path / "bus_map.png"
+    mn.bus_change_map(ntas, table, all_change, zone, path)
+    assert path.stat().st_size > 10_000

@@ -1,13 +1,20 @@
-"""Maps by neighborhood tabulation area (NTA): where the share of subway trips ending in the zone changed.
+"""Maps by neighborhood tabulation area (NTA): subway trips ending in the zone, and bus boardings.
 
 Reads the OD extension's per-complex table (outputs/od/od_origin_change.csv), the phase 1 station assignments (for
-complex coordinates), the 2020 NTA snapshot (`9nt8-h7nd`, checked against its manifest), and the frozen
-geofence. Writes outputs/maps/: a per-NTA table (CSV), the map (PNG), and maps_manifest.json.
+complex coordinates), the bus extension's per-NTA table (outputs/bus/bus_nta_change.csv), the 2020 NTA
+snapshot (`9nt8-h7nd`, checked against its manifest), and the frozen geofence. Writes outputs/maps/: a per-NTA table
+(CSV) and a map (PNG) for each, and maps_manifest.json.
 
 The measure is the share of an area's subway trips (by starting station) that end inside the Congestion Relief Zone,
 for January 5 to December 31 of each year, and its change in percentage points. A share needs no citywide growth
 adjustment, so zero means "no shift toward or away from the zone". NTAs describe where stations are, not where riders
 live: a station's trips count for the NTA that contains it. Areas without a subway station are left blank.
+
+The bus map shows each area's change in boardings per day, calendar 2025 vs. 2024, relative to the change at all
+stops in an NTA. The bus series has measurement shifts that move every area together, so levels over time aren't
+reliable; dividing by the all-stop change compares areas with each other. Areas with fewer than BUS_MIN_DAILY
+boardings a day in 2024 (mostly parks and cemeteries) are left blank, because small bases swing widely. Queens is
+outlined: its bus network redesign took effect June 29 and August 31, 2025.
 
 Colors follow the dataviz method: a diverging blue-red pair with a gray midpoint, the same number of steps per arm,
 classed bins, a legend with every class, and a note.
@@ -47,6 +54,12 @@ NO_DATA_EDGE = "#c2c2c2"
 # Class edges in percentage points; the middle class is the neutral band.
 EDGES = [-np.inf, -2.0, -1.0, -0.25, 0.25, 1.0, 2.0, np.inf]
 LABELS = ["-2 or less", "-2 to -1", "-1 to -0.25", "-0.25 to +0.25", "+0.25 to +1", "+1 to +2", "+2 or more"]
+# Bus map: class edges in percent (relative change), and the smallest 2024 base that gets a class.
+BUS_EDGES = [-np.inf, -10.0, -5.0, -2.0, 2.0, 5.0, 10.0, np.inf]
+BUS_LABELS = ["-10% or less", "-10% to -5%", "-5% to -2%", "-2% to +2%", "+2% to +5%", "+5% to +10%",
+              "+10% or more"]
+BUS_MIN_DAILY = 500.0
+ZOOM_PAD_FEET = 4000.0
 
 
 def _oklab(hex_color: str) -> np.ndarray:
@@ -150,9 +163,93 @@ def _path(geometry) -> MplPath:
     return MplPath(np.concatenate(vertices), np.concatenate(codes))
 
 
-def classify(values: pd.Series) -> pd.Series:
+def classify(values: pd.Series, edges: list[float] = EDGES) -> pd.Series:
     """Class index 0 to 6 for each value (NaN stays NaN)."""
-    return pd.cut(values, EDGES, labels=False, right=False)
+    return pd.cut(values, edges, labels=False, right=False)
+
+
+def bus_relative_table(bus_nta: pd.DataFrame, ntas: pd.DataFrame,
+                       min_daily: float = BUS_MIN_DAILY) -> tuple[pd.DataFrame, float]:
+    """Per NTA: the 2025 vs. 2024 change in bus boardings per day, relative to the change at all stops in an NTA.
+
+    Returns the table and the all-stop change. Areas below min_daily boardings a day in 2024 keep their numbers but
+    are marked small_base, and the map leaves them blank.
+    """
+    unknown = sorted(set(bus_nta["nta2020"]) - set(ntas["nta2020"]))
+    if unknown:
+        raise ValueError(f"NTA codes not in the NTA snapshot: {unknown[:5]}")
+    all_change = bus_nta["daily_2025"].sum() / bus_nta["daily_2024"].sum() - 1
+    out = bus_nta.copy()
+    ratio = out["daily_2025"] / out["daily_2024"].where(out["daily_2024"] > 0)
+    out["relative_change_percent"] = 100 * (ratio / (1 + all_change) - 1)
+    out["small_base"] = out["daily_2024"] < min_daily
+    out["queens_redesign"] = out["borough"] == "Queens"
+    return out, float(all_change)
+
+
+def _outline(ax, geometry, **style) -> None:
+    for polygon in getattr(geometry, "geoms", [geometry]):
+        x, y = polygon.exterior.xy
+        ax.plot(x, y, **style)
+
+
+def bus_change_map(ntas: pd.DataFrame, table: pd.DataFrame, all_change: float, zone_2263, path: Path) -> None:
+    """The whole city and a zoom on the zone, colored by each area's change relative to all stops."""
+    colors = diverging_colors()
+    geometries = _to_2263(ntas["geometry"].to_numpy())
+    shown = table[~table["small_base"]].set_index("nta2020")["relative_change_percent"]
+    classes = classify(ntas["nta2020"].map(shown), BUS_EDGES)
+    queens = shapely.union_all(geometries[(ntas["boroname"] == "Queens").to_numpy()])
+    city = shapely.total_bounds(geometries)
+    zx0, zy0, zx1, zy1 = shapely.total_bounds(np.array([zone_2263]))
+    half = max(zx1 - zx0, zy1 - zy0) / 2 + ZOOM_PAD_FEET
+    cx, cy = (zx0 + zx1) / 2, (zy0 + zy1) / 2
+    zoom = (cx - half, cy - half, cx + half, cy + half)
+    panels = [(city, "New York City"), (zoom, "Around the zone (the box on the city map)")]
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 5.9))
+    for ax, (bounds, title) in zip(axes, panels):
+        filled = [PathPatch(_path(g)) for g, c in zip(geometries, classes) if not pd.isna(c)]
+        empty = [PathPatch(_path(g)) for g, c in zip(geometries, classes) if pd.isna(c)]
+        ax.add_collection(PatchCollection(empty, facecolor=SURFACE, edgecolor=NO_DATA_EDGE, linewidth=0.3,
+                                          hatch="////", zorder=1))
+        ax.add_collection(PatchCollection(filled, facecolor=[colors[int(c)] for c in classes.dropna()],
+                                          edgecolor=OUTLINE, linewidth=0.3, zorder=2))
+        _outline(ax, queens, color=INK, linewidth=0.9, linestyle=(0, (3, 2)), zorder=3)
+        _outline(ax, zone_2263, color=INK, linewidth=1.0, zorder=4)
+        ax.set_title(title, fontsize=9.5, loc="left")
+        ax.set_xlim(bounds[0], bounds[2])
+        ax.set_ylim(bounds[1], bounds[3])
+        ax.set_aspect("equal")
+        ax.axis("off")
+    axes[0].add_patch(plt.Rectangle(zoom[:2], zoom[2] - zoom[0], zoom[3] - zoom[1], fill=False, edgecolor=INK_2,
+                                    linewidth=0.8, zorder=5))
+    plt.rcParams["hatch.color"] = NO_DATA_EDGE
+    keys = [Patch(facecolor=c, edgecolor="none", label=l) for c, l in zip(colors, BUS_LABELS)]
+    others = [Patch(facecolor=SURFACE, edgecolor=NO_DATA_EDGE, hatch="////",
+                    label=f"Fewer than {BUS_MIN_DAILY:,.0f} boardings a day in 2024, or no stops"),
+              plt.Line2D([], [], color=INK, linewidth=1.0, label="Congestion Relief Zone"),
+              plt.Line2D([], [], color=INK, linewidth=0.9, linestyle=(0, (3, 2)),
+                         label="Queens (bus network redesign, 2025)")]
+    fig.suptitle("Change in bus boardings by area in the first toll year, relative to all stops",
+                 x=0.01, y=0.995, ha="left", va="top", fontsize=11, fontweight="bold")
+    fig.text(0.01, 0.94, f"Boardings per day, 2025 vs. 2024, relative to the change at all stops ({all_change:+.1%}), "
+             "by the area of the stop", ha="left", va="top", fontsize=8.5, color=INK_2)
+    fig.legend(handles=keys, loc="lower center", ncol=len(keys), fontsize=7.5, frameon=False,
+               bbox_to_anchor=(0.5, 0.095), handlelength=1.6, columnspacing=1.2)
+    fig.legend(handles=others, loc="lower center", ncol=3, fontsize=7.5, frameon=False,
+               bbox_to_anchor=(0.5, 0.06), handlelength=1.6, columnspacing=2.0)
+    fig.tight_layout(rect=(0, 0.15, 1, 0.92))
+    note = ("Source: MTA Bus Stop Ridership Estimates (automatic passenger counts with imputation), calendar 2025 "
+            "vs. 2024; 2020 Neighborhood Tabulation Areas (NYC Department of City Planning). The bus series has "
+            "measurement shifts that move every area together, so each area is compared with all stops, not with "
+            "its own level a year earlier. The data start in January 2024, so there's no pre-toll year, and "
+            "January 2025 includes four days before tolling began on January 5. Areas show where stops are, not "
+            "where riders live; areas on the zone boundary mix stops inside and outside it. Blue: boardings grew "
+            "more than at all stops; red: less. The Queens bus network redesign took effect June 29 and August "
+            "31, 2025.")
+    fig.text(0.01, 0.035, textwrap.fill(note, 165), ha="left", va="top", fontsize=6.8, color=INK_2)
+    fig.savefig(path, dpi=DPI, bbox_inches="tight", facecolor=SURFACE)
+    plt.close(fig)
 
 
 def share_change_map(ntas: pd.DataFrame, table: pd.DataFrame, zone_2263, path: Path) -> None:
@@ -208,6 +305,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--od", type=Path, default=OUTPUT_DIR / "od")
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
+    parser.add_argument("--bus", type=Path, default=OUTPUT_DIR / "bus")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "maps")
     args = parser.parse_args()
     inputs = {}
@@ -222,6 +320,8 @@ def main() -> None:
     od_manifest = json.loads((args.od / "od_manifest.json").read_text())
     origin_path = checked(args.od / "od_origin_change.csv", od_manifest["outputs_sha256"]["od_origin_change.csv"])
     stations_path = checked(args.build / "station_assignments.csv")
+    bus_manifest = json.loads((args.bus / "bus_manifest.json").read_text())
+    bus_path = checked(args.bus / "bus_nta_change.csv", bus_manifest["outputs_sha256"]["bus_nta_change.csv"])
     checked(MASTER_MANIFEST)
     nta_path = checked(SNAPSHOTS / NTA_FILE, _manifest_sha256(NTA_FILE))
     run = sorted(p for p in FROZEN_DIR.iterdir() if (p / "manifest.json").is_file())[-1]
@@ -235,12 +335,18 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     table.to_csv(args.out / "nta_od_share_change.csv", index=False, lineterminator="\n", float_format="%.6f")
     share_change_map(ntas, table, zone_2263, args.out / "nta_od_share_change.png")
-    outputs = {name: sha256(args.out / name) for name in ("nta_od_share_change.csv", "nta_od_share_change.png")}
+    bus_table, all_change = bus_relative_table(pd.read_csv(bus_path, dtype={"nta2020": str}), ntas)
+    bus_table.to_csv(args.out / "nta_bus_change.csv", index=False, lineterminator="\n", float_format="%.6f")
+    bus_change_map(ntas, bus_table, all_change, zone_2263, args.out / "nta_bus_change.png")
+    names = ("nta_od_share_change.csv", "nta_od_share_change.png", "nta_bus_change.csv", "nta_bus_change.png")
+    outputs = {name: sha256(args.out / name) for name in names}
     write_json(args.out / "maps_manifest.json", {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "inputs_sha256": inputs,
         "class_edges_points": [e for e in EDGES if np.isfinite(e)], "colors": diverging_colors(),
-        "outputs_sha256": outputs})
-    print(f"{len(table)} NTAs with stations; wrote {args.out}")
+        "bus_class_edges_percent": [e for e in BUS_EDGES if np.isfinite(e)], "bus_min_daily_2024": BUS_MIN_DAILY,
+        "bus_all_stop_change": all_change, "outputs_sha256": outputs})
+    print(f"{len(table)} NTAs with stations; {int((~bus_table['small_base']).sum())} of {len(bus_table)} NTAs with "
+          f"bus stops shown; wrote {args.out}")
 
 
 if __name__ == "__main__":
