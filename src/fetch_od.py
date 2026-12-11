@@ -32,13 +32,15 @@ import argparse
 import csv
 import http.client
 import json
+import subprocess
 import time
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from common import OUTPUT_DIR, WORKSPACE, request_bytes, sha256, socrata_json, write_json
-from fetch_data import _chunk_is_intact, _environment, _metadata, _now, _write_csv_gz
+from common import OUTPUT_DIR, PROJECT_DIR, WORKSPACE, request_bytes, sha256, socrata_json, write_json
+from fetch_data import _chunk_is_intact, _metadata, _now, _write_csv_gz
+from fetch_data import _environment as _phase1_environment
 
 HOST = "data.ny.gov"
 DATASETS = {2023: "uhf3-t34z", 2024: "jsu2-fbtj", 2025: "y2qv-fytt", 2026: "28vm-gjqr"}  # 2026: "Beginning 2026"
@@ -62,6 +64,24 @@ KINDS = {
 NAME_FIELDS = ["year", "month", "origin_station_complex_id", "origin_station_complex_name", "origin_latitude",
                "origin_longitude", COUNT]
 CONTROL_FIELDS = ["year", "month", "day_of_week", VALUE, COUNT]
+
+
+def _environment() -> dict:
+    """fetch_data's environment record, with the commit looked up in this repository.
+
+    fetch_data.py (frozen with phase 1) runs Git one folder above the project. That folder stopped being the
+    repository root on 2026-12-10, so it records no commit; the 2026 OD pull's manifest has git_commit null.
+    """
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(PROJECT_DIR), *args], capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    try:
+        commit = git("rev-parse", "HEAD")
+        dirty = bool(git("status", "--porcelain", "--untracked-files=no", "--", str(PROJECT_DIR / "src")))
+    except (OSError, subprocess.CalledProcessError):
+        commit, dirty = None, None
+    return {**_phase1_environment(), "git_commit": commit, "src_has_uncommitted_changes": dirty}
 
 
 def _kind_fields(kind: str) -> list[str]:

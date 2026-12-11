@@ -40,8 +40,8 @@ from decimal import Decimal
 from pathlib import Path
 
 from common import OUTPUT_DIR, WORKSPACE, request_bytes, sha256, write_json
-from fetch_data import _chunk_is_intact, _environment, _metadata, _now, _write_csv_gz
-from fetch_od import _close, _query
+from fetch_data import _chunk_is_intact, _metadata, _now, _write_csv_gz
+from fetch_od import _close, _environment, _query
 
 HOST = "data.ny.gov"
 DATASET = "fvdm-uavx"

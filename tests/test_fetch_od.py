@@ -138,3 +138,17 @@ def test_query_retries_a_response_cut_off_mid_body(monkeypatch):
     monkeypatch.setattr(fetch_od.time, "sleep", sleeps.append)
     assert fetch_od._query("x", {}) == ([{"n": "1"}], "url")
     assert sleeps == [5]
+
+
+def test_environment_records_this_repository_commit():
+    """The frozen fetch_data lookup runs one folder up, which isn't the repository any more."""
+    import subprocess
+
+    from common import PROJECT_DIR
+    head = subprocess.run(["git", "-C", str(PROJECT_DIR), "rev-parse", "HEAD"], capture_output=True, text=True)
+    if head.returncode != 0:
+        pytest.skip("not run from a Git checkout")
+    env = fetch_od._environment()
+    assert env["git_commit"] == head.stdout.strip()
+    assert isinstance(env["src_has_uncommitted_changes"], bool)
+    assert "fetch_od.py" in env["script_sha256"]
