@@ -190,16 +190,19 @@ synthetic panel with a known effect, run pytest:
 ## Data archive
 
 The frozen inputs used for these results are packaged as a versioned archive by `src/package_archive.py`. Its
-checksums are in [`data_archive/`](data_archive/). The archive holds the subway pull
-(`data/frozen/20261210T155551Z`, January 1, 2022 to December 2, 2026), the station reference tables, and the two
-MTA benchmark documents.
+checksums are in [`data_archive/`](data_archive/). The current version, v1.1.0, holds the subway pull
+(`data/frozen/20261210T155551Z`, January 1, 2022 to December 2, 2026), the station reference tables, the two OD
+pulls (2023 to 2025, and January to October 2026), the bus pull (January 2024 to October 2026), the bus stop and
+NTA snapshots that the bus and map scripts check, and five MTA documents used as benchmarks.
 
-The public deposit holds only the open data from data.ny.gov: the subway pull and the reference tables. It's
-attached to this repository's [v1.0.0 release](https://github.com/m-ades/congestion-pricing-nyc/releases/tag/v1.0.0).
-To check a download, run `sha256sum -c SHA256SUMS` in the download folder. The two MTA documents (the station
-ridership workbook and the first evaluation report) are MTA publications, so the deposit lists their mta.info links
-and SHA-256 checksums instead of copies. `data_archive/v1.0.0.json` records which files are in the deposit and
-where they were uploaded.
+The deposit, the part meant for sharing, holds only the open data: everything except the MTA documents. It's
+attached to this repository's [v1.1.0 release](https://github.com/m-ades/congestion-pricing-nyc/releases/tag/v1.1.0).
+To check a download, run `sha256sum -c SHA256SUMS` in the download folder. The MTA documents (the station
+ridership workbook, the first evaluation report, the OD overview, and the bus overview and data dictionary) are MTA
+publications, so the deposit lists their links and SHA-256 checksums instead of copies. `data_archive/v1.1.0.json`
+records which files are in the deposit, where they were uploaded, and the commit each pull ran from. The
+[v1.0.0 release](https://github.com/m-ades/congestion-pricing-nyc/releases/tag/v1.0.0) holds the phase 1 inputs
+only; its two archives are byte-identical to the ones in v1.1.0.
 
 ## Scope and next steps
 

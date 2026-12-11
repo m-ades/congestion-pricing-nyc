@@ -125,7 +125,26 @@
       }
     ],
     "readme_sha256": "28c8d7994b897a9226dac37603cd6a0556d39688443c6fd21f8cf18b1d7fa64d",
-    "uploaded": false
+    "uploaded": true,
+    "upload": {
+      "host": "GitHub release (private repository)",
+      "url": "https://github.com/m-ades/congestion-pricing-nyc/releases/tag/v1.1.0",
+      "tag": "v1.1.0",
+      "tag_commit": "c43228e2760814e9a2530b36ce624194d1af9504",
+      "published_at_utc": "2026-12-11T04:23:36+00:00",
+      "assets": [
+        "cpn_subway_20261210T155551Z.tar.gz",
+        "cpn_reference_20261210T161123Z.tar.gz",
+        "cpn_od_20261210T191919Z.tar.gz",
+        "cpn_od_20261211T025609Z.tar.gz",
+        "cpn_bus_20261210T234144Z.tar.gz",
+        "cpn_covariates_20261210T154354Z.tar.gz",
+        "SHA256SUMS",
+        "EXTERNAL_DOCUMENTS.json",
+        "README.md"
+      ],
+      "verified": "downloaded the release assets; sha256sum -c SHA256SUMS passed and the other files match the local deposit byte for byte"
+    }
   },
   "source_commits": {
     "note": "The commit whose code made each pull. The 2026 OD pull's manifest records no commit because its lookup ran one folder above the repository; its script checksums match fc9a3b5.",
