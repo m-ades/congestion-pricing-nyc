@@ -84,13 +84,21 @@ def _month_name(month: str) -> str:
     return datetime.strptime(month, "%Y-%m").strftime("%B %Y")
 
 
+def _month_span(first: str, last: str) -> str:
+    """For example "January to October 2026", or "January 2024 to October 2026" across years."""
+    start, end = _month_name(first), _month_name(last)
+    if first[:4] == last[:4]:
+        start = start.rsplit(" ", 1)[0]
+    return f"{start} to {end}"
+
+
 def _od_row(item: dict) -> str:
     settings = json.loads((item["folder"] / "run_settings.json").read_text())
     years = sorted(settings["years"])
     datasets = ", ".join(f"{year} `{settings['datasets'][str(year)]}`" for year in years)
     months = sorted(settings["months"])
     span = (f"{years[0]} to {years[-1]}" if months == list(range(1, 13)) else
-            f"{_month_name(f'{years[0]}-{months[0]:02d}')} to {_month_name(f'{years[-1]}-{months[-1]:02d}')}")
+            _month_span(f"{years[0]}-{months[0]:02d}", f"{years[-1]}-{months[-1]:02d}"))
     return (f"| `{item['name']}` | MTA Subway Origin-Destination Ridership Estimate ({datasets}), {span}, summed on "
             f"the data.ny.gov server for each month and day of week by hour and origin or destination complex: all "
             f"trips, and trips to or from the 65 station complexes inside the zone; a control total for each slice; "
@@ -101,7 +109,7 @@ def _bus_row(item: dict) -> str:
     settings = json.loads((item["folder"] / "run_settings.json").read_text())
     months = sorted(settings["months"])
     return (f"| `{item['name']}` | MTA Bus Stop Ridership Estimates: Beginning 2024 (`{settings['dataset_id']}`), "
-            f"{_month_name(months[0])} to {_month_name(months[-1])}, summed on the data.ny.gov server for each month "
+            f"{_month_span(months[0], months[-1])}, summed on the data.ny.gov server for each month "
             f"into tables by weekday and hour, by stop, and by route and trip type, for all stops and for the stops "
             f"inside the zone; a control total for each month; dataset metadata; and `manifest.json`. |")
 

@@ -44,5 +44,5 @@ def test_deposit_readme_names_every_public_archive(tmp_path):
     for item in (subway, reference, od_years, od_2026, bus, covariates):
         assert f"`{item['name']}`" in text
     assert "2023 `uhf3-t34z`, 2024 `jsu2-fbtj`, 2025 `y2qv-fytt`), 2023 to 2025," in text
-    assert "(2026 `28vm-gjqr`), January 2026 to October 2026," in text
+    assert "(2026 `28vm-gjqr`), January to October 2026," in text
     assert "January 2024 to October 2026" in text and "2022-01-01 to 2026-12-02" in text

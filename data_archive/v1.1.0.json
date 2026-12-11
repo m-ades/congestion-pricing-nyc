@@ -1,0 +1,137 @@
+{
+  "version": "v1.1.0",
+  "created_at_utc": "2026-12-11T04:21:33+00:00",
+  "files": {
+    "cpn_subway_20261210T155551Z.tar.gz": {
+      "source_folder": "data/frozen/20261210T155551Z",
+      "sha256": "bc1719746f4cfe3d89ae763ac65ccd6a39b2f521ec8abc38d56b0d130595863d",
+      "bytes": 49504508,
+      "source_manifest_sha256": "20457e82e89000cb10eb34ed6700316ded3a1ce880aaf71e1fe5614549f07150"
+    },
+    "cpn_reference_20261210T161123Z.tar.gz": {
+      "source_folder": "data/reference/20261210T161123Z",
+      "sha256": "7b495e0f6e5d11058273d6a88fed330ce852860725d18408143196236e40550f",
+      "bytes": 70462,
+      "source_manifest_sha256": "2711165164aaa6da15f5474187915360065f526ff6f648a73345146bef6db246"
+    },
+    "cpn_benchmarks_20261210T162849Z.tar.gz": {
+      "source_folder": "data/benchmarks/20261210T162849Z",
+      "sha256": "06b3c151e09ed9ffc5eeee2feba7b879c521e0d494b3b83cd2f0673efe971b6e",
+      "bytes": 192740,
+      "source_manifest_sha256": "3a11e9d012257a8bd5c4781b3d9bc80daa86fd114142326265b50e8c7a74abaa"
+    },
+    "cpn_benchmarks_20261210T163948Z.tar.gz": {
+      "source_folder": "data/benchmarks/20261210T163948Z",
+      "sha256": "e94d96d771766cf8c311ef4a866fa479645895ad57e78d6d0d6410451a9af017",
+      "bytes": 13415344,
+      "source_manifest_sha256": "4c427fd892bb2df91327891f0dcde0d33fda79d9ab79721071a28efcf9d40088"
+    },
+    "cpn_benchmarks_20261210T192111Z.tar.gz": {
+      "source_folder": "data/benchmarks/20261210T192111Z",
+      "sha256": "c8bdd16cb5eb2f2e9f4a84c821127f7cc30b84ecb4c0e1b69e3a27f87c17d801",
+      "bytes": 140254,
+      "source_manifest_sha256": "0cc617a1bcb2c5ba6554178e8db669de17869cfd8588fcc7d6044edeef0ee431"
+    },
+    "cpn_benchmarks_20261210T194817Z.tar.gz": {
+      "source_folder": "data/benchmarks/20261210T194817Z",
+      "sha256": "5d870aa06662ad1ed0d7a566ede27fdcba1defb31279fb5abf365fa063ff6bd6",
+      "bytes": 213719,
+      "source_manifest_sha256": "ea4f1f487bd394aaa6f4485cba28992090960df7a0ea80967f7de0126919ab7a"
+    },
+    "cpn_benchmarks_20261210T194818Z.tar.gz": {
+      "source_folder": "data/benchmarks/20261210T194818Z",
+      "sha256": "ea0dc50136b8b0bd27dbb8513a328c3c13d9b1b799a1567e6f51bfbdddf3aa71",
+      "bytes": 190546,
+      "source_manifest_sha256": "10e110d4ccd557d9bfa00be6a1602c21b4220ba2e8c8d21590ebcfd2458a3764"
+    },
+    "cpn_od_20261210T191919Z.tar.gz": {
+      "source_folder": "data/frozen_od/20261210T191919Z",
+      "sha256": "fd381df0439c42c63291be5edbd44ca51846c59925c12d930c63750780ea6313",
+      "bytes": 83609773,
+      "source_manifest_sha256": "a13eedd83c3924e25359fd26e9f39662488bf3673a033f3215155280068d4ba3"
+    },
+    "cpn_od_20261211T025609Z.tar.gz": {
+      "source_folder": "data/frozen_od/20261211T025609Z",
+      "sha256": "73d2272f99ade79ce3d43c6660aa3423b4c29e852cac4fd4ae1b45d0e2fb236a",
+      "bytes": 23350441,
+      "source_manifest_sha256": "935bb0b70990d24f1b4fef8a9d9b47b113c02a1945f9f78c3b1e8991aa7e6640"
+    },
+    "cpn_bus_20261210T234144Z.tar.gz": {
+      "source_folder": "data/frozen_bus/20261210T234144Z",
+      "sha256": "a4d75f20eb1b38f1a743abf632a7d02ab70497f4bb29601e9342dd098cff0d1f",
+      "bytes": 21350163,
+      "source_manifest_sha256": "b4eadb6a06a5ec05c6adacb0c11ef463ad99ea5bb31ecff5ea678d78d4548d03"
+    },
+    "cpn_covariates_20261210T154354Z.tar.gz": {
+      "source_files": [
+        "data/covariates/snapshots/covariates_master_manifest_20261210T154354Z.json",
+        "data/covariates/snapshots/source_2ucp-7wg5_20261210T141451Z.csv.gz",
+        "data/covariates/snapshots/source_9nt8-h7nd_20261210T153831Z.csv.gz"
+      ],
+      "sha256": "f0ccd909923a336f55c80a1ba8e5059347f30d062d1aee3890fca15a0b778111",
+      "bytes": 103769203,
+      "source_manifest_sha256": "d07e37341c73392472387e20f63694b5cfcd8204d234db306022880e3c234a62"
+    }
+  },
+  "deposit": {
+    "files": [
+      "cpn_subway_20261210T155551Z.tar.gz",
+      "cpn_reference_20261210T161123Z.tar.gz",
+      "cpn_od_20261210T191919Z.tar.gz",
+      "cpn_od_20261211T025609Z.tar.gz",
+      "cpn_bus_20261210T234144Z.tar.gz",
+      "cpn_covariates_20261210T154354Z.tar.gz"
+    ],
+    "external_documents": [
+      {
+        "title": "MTA subway ridership by station, 2019-2025 (linked from mta.info/agency/new-york-city-transit/ridership/2025)",
+        "source_url": "https://www.mta.info/document/213556",
+        "file_name": "mta_subway_ridership_2019_2025_doc213556.xlsx",
+        "bytes": 198745,
+        "sha256": "bd0afde852cf7f26337ba53af1e702be8c64ebe10df8e7f3e0491b9566b42fed",
+        "in_local_archive": "cpn_benchmarks_20261210T162849Z.tar.gz"
+      },
+      {
+        "title": "MTA Bridges and Tunnels, Congestion Relief Zone Tolling First Evaluation Report (January 2026; PDF created 2025-12-31; original file name CBDTP_evaluationreport_FIN_v1-1_123125.pdf)",
+        "source_url": "https://www.mta.info/document/195631",
+        "file_name": "mta_crz_first_evaluation_report_2026-01_doc195631.pdf",
+        "bytes": 16275858,
+        "sha256": "ef33a9880713e50c2864db6f837cde2ebaaef972c6c26ec2eedca8f0fd4f5226",
+        "in_local_archive": "cpn_benchmarks_20261210T163948Z.tar.gz"
+      },
+      {
+        "title": "MTA Subway Origin-Destination Ridership Estimate: Overview (2024 dataset attachment)",
+        "source_url": "https://data.ny.gov/api/views/jsu2-fbtj/files/55495630-d2ca-4802-b400-db7199651b6b?download=true&filename=MTA_SubwayOriginDestinationRidershipEstimate2024_Overview.pdf",
+        "file_name": "mta_subway_od_overview_2024.pdf",
+        "bytes": 145512,
+        "sha256": "bb4bce664d890aab132047e77fdf6e847260aeb3f714a96ba468a26f4079bc50",
+        "in_local_archive": "cpn_benchmarks_20261210T192111Z.tar.gz"
+      },
+      {
+        "title": "MTA Bus Stop Ridership Estimates: Overview (fvdm-uavx attachment, version 2.0.0)",
+        "source_url": "https://data.ny.gov/api/views/fvdm-uavx/files/7970e6e9-44c1-4d52-a33e-ec0a64ffd184?download=true&filename=MTA_BusStopRidershipEstimates_Overview.pdf",
+        "file_name": "mta_bus_stop_ridership_overview.pdf",
+        "bytes": 239779,
+        "sha256": "faef6fe536d97b3955be5e68f32c7694a1041bb1737cdf20498305aaba256592",
+        "in_local_archive": "cpn_benchmarks_20261210T194817Z.tar.gz"
+      },
+      {
+        "title": "MTA Bus Stop Ridership Estimates: Data Dictionary (fvdm-uavx attachment)",
+        "source_url": "https://data.ny.gov/api/views/fvdm-uavx/files/f106f604-b700-4f5d-b3c9-932d5b6de56e?download=true&filename=MTA_BusStopRidershipEstimates_DataDictionary.pdf",
+        "file_name": "mta_bus_stop_ridership_data_dictionary.pdf",
+        "bytes": 215781,
+        "sha256": "1b160325d54f39eda8d1453bd8678cc9dd4a3c88eba6449c91a67affd2fbc32c",
+        "in_local_archive": "cpn_benchmarks_20261210T194818Z.tar.gz"
+      }
+    ],
+    "readme_sha256": "28c8d7994b897a9226dac37603cd6a0556d39688443c6fd21f8cf18b1d7fa64d",
+    "uploaded": false
+  },
+  "source_commits": {
+    "note": "The commit whose code made each pull. The 2026 OD pull's manifest records no commit because its lookup ran one folder above the repository; its script checksums match fc9a3b5.",
+    "cpn_subway_20261210T155551Z.tar.gz": "730ebb05b70513efd1f241024c23faef30c8a496",
+    "cpn_od_20261210T191919Z.tar.gz": "528c90572dedc38ffd56f16bde5a1076fe696e41",
+    "cpn_od_20261211T025609Z.tar.gz": "fc9a3b577e79e30ca9c0a6bc0b069f6119d71be8",
+    "cpn_bus_20261210T234144Z.tar.gz": "53fd2a813d04f026eac6331f843c3f058bb6f3dc"
+  }
+}
