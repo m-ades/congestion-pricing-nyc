@@ -10,6 +10,7 @@ pyproj==3.8.0
 pytest==9.2.0
 scikit-learn==1.10.0
 scipy==1.18.1
+statsmodels==0.15.0
 shapely==2.2.0
 jupyter==1.1.1
 nbconvert==7.18.0

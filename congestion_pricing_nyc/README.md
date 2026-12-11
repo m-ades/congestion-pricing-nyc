@@ -153,6 +153,16 @@ them against their manifest. The bus pull works like the OD pull and took about 
 .venv/bin/python src/publish_results.py
 ```
 
+The no-toll forecast trains Ridge and random forest models on pre-toll station-days only, backtests them on the
+last pre-toll year, and then forecasts the first toll year. It needs the phase 1 build in `../outputs/build/`, took
+about 9 minutes on a laptop in December 2026, and writes `../outputs/forecast/`. The station profiles cluster
+complexes by their 2024 hour-of-week departures and need the OD outputs:
+
+```bash
+.venv/bin/python src/forecast_entries.py
+.venv/bin/python src/station_profiles.py
+```
+
 To run the tests, which include a check of the two-way clustered variance against a hand-coded estimator and a
 synthetic panel with a known effect, run pytest:
 
@@ -182,7 +192,13 @@ Phase 1, described here, is frozen. Extensions, each reported separately:
   `src/analyze_od.py`, results in `results/od/`).
 - Bus ridership by stop, inside and outside the zone, for January 2024 to October 2026 (done:
   `src/assign_bus_stops.py`, `src/fetch_bus.py`, `src/analyze_bus.py`, results in `results/bus/`).
-- Maps by NTA (activity at facilities, not where residents live; in progress: `src/maps_nta.py`).
-- A descriptive forecast of no-toll ridership, trained on pre-toll data only.
+- Maps by NTA (activity at facilities, not where residents live; done: `src/maps_nta.py`, maps in
+  `../outputs/maps/`).
+- A descriptive forecast of no-toll entries, trained on pre-toll data only (done: `src/forecast_entries.py` and
+  `src/charts_forecast.py`, outputs in `../outputs/forecast/`). In the 2024 backtest, with no toll, observed
+  entries at inside complexes already ran 4.3% to 7.6% above each station-level model's forecast, relative to
+  outside ones, so the forecast's toll-year gaps aren't interpreted. The fixed-effects estimate stays the headline.
+- Station profiles (done: `src/station_profiles.py`): k-means on each complex's 2024 hour-of-week departures finds
+  a morning-departure group and an evening-departure group, which holds 64 of the 65 inside complexes.
 
 Traffic, emissions, and toll revenue are out of scope.
