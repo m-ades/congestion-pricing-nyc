@@ -380,10 +380,19 @@ def build(run_dir: Path, partial: bool, out: Path, charts: bool = True) -> dict:
     save("bus_coverage.csv", coverage(by_group))
     frozen_runs = sorted(p for p in FROZEN_DIR.iterdir() if (p / "manifest.json").is_file())
     daily_path = frozen_runs[-1] / "raw" / "mta_daily_ridership.csv.gz"
-    save("bus_daily_ridership_reconciliation.csv", daily_ridership_reconciliation(tables, daily_path))
+    reconciliation = daily_ridership_reconciliation(tables, daily_path)
+    save("bus_daily_ridership_reconciliation.csv", reconciliation)
+    by_year = reconciliation.assign(year=reconciliation["month"].str[:4]).groupby("year")[
+        ["apc_boardings", "daily_ridership"]].sum()
     results = {"generated_at_utc": _now(), "provenance": provenance, "full_years": years,
                "unassigned_stops": int(stops.loc[stops["group"] == "not_in_assignments", "stop_id"].nunique()),
-               "queens_redesign": QUEENS_REDESIGN}
+               "queens_redesign": QUEENS_REDESIGN,
+               "daily_ridership_ratio": {
+                   "note": "APC boardings / MTA Daily Ridership Bus. The MTA says not to compare the two directly; "
+                           "the ratio is reported because it moves, which limits comparisons of levels over time.",
+                   "monthly_min": float(reconciliation["ratio"].min()),
+                   "monthly_max": float(reconciliation["ratio"].max()),
+                   "by_year": (by_year["apc_boardings"] / by_year["daily_ridership"]).round(6).to_dict()}}
     if {2024, 2025} <= set(years):
         per_stop = stop_change(stops, days, 2024, 2025)
         save("bus_stop_change.csv", per_stop)

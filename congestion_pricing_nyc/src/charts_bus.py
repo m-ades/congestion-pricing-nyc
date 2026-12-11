@@ -26,6 +26,11 @@ SOURCE = ("Source: MTA Bus Stop Ridership Estimates (automatic passenger counts 
           "Tolling began January 5, 2025; January 2025 includes four days before it.")
 
 
+SHIFTS = ("All areas jump together in some months (for example September 2026), and the ratio of these boardings "
+          "to fare-based Daily Ridership moves between 1.6 and 2.0 from month to month: compare areas with each "
+          "other, not levels over time.")
+
+
 def _year_style(year: int) -> dict:
     if year == TOLL_YEAR:
         return {"color": ACCENT, "linestyle": "-", "linewidth": 2.0, "zorder": 3}
@@ -57,15 +62,15 @@ def monthly_boardings(monthly: pd.DataFrame, path: Path) -> None:
             # Redesign phases began June 29 and August 31, 2025: placed between the month points.
             for x in (6 + 14 / 30, 8 + 16 / 31):
                 ax.axvline(x, color=AXIS, linewidth=0.8, linestyle=(0, (1, 2)), zorder=1)
-            ax.annotate("2025 redesign phases", (8 + 16 / 31, ax.get_ylim()[1]), xytext=(4, -2),
-                        textcoords="offset points", fontsize=7, color=INK_2, va="top")
+            ax.annotate("2025 redesign phases", (6 + 14 / 30, ax.get_ylim()[1]), xytext=(-4, -2),
+                        textcoords="offset points", fontsize=7, color=INK_2, va="top", ha="right")
         _end_names(ax, ends)
     for ax in axes[:, 0]:
         ax.set_ylabel("Boardings per day")
     handles = [Line2D([], [], **{k: v for k, v in _year_style(y).items() if k != "zorder"}) for y in years]
     labels = [f"{y} (Jan to Oct)" if y > TOLL_YEAR else str(y) for y in years]
     _header(fig, "Average daily bus boardings by where the stop is, by month", handles, labels)
-    _finish(fig, axes[1, 0], path, SOURCE)
+    _finish(fig, axes[1, 0], path, SOURCE + " " + SHIFTS)
 
 
 def hourly_change(profile: pd.DataFrame, path: Path) -> pd.DataFrame:
@@ -87,7 +92,8 @@ def hourly_change(profile: pd.DataFrame, path: Path) -> pd.DataFrame:
     axes[0].set_ylabel("Change in boardings at that hour")
     handles = [Line2D([], [], **{k: v for k, v in s.items() if k not in ("zorder", "label")}) for s in styles.values()]
     _header(fig, "Change in bus boardings by hour, 2025 vs. 2024", handles, [s["label"] for s in styles.values()])
-    _finish(fig, axes[0], path, SOURCE + " Hours are the hour of boarding.")
+    _finish(fig, axes[0], path, SOURCE + " Hours are the hour of boarding. Overnight hours have few boardings, so "
+            "their changes swing widely.")
     return table.reset_index()
 
 
