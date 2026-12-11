@@ -1,8 +1,10 @@
 """Static charts (PNG) for the OD extension. Each chart has a CSV table beside it with the same numbers.
 
 Style follows the phase 1 charts (charts.py): one y-axis per panel, 2 px lines, hairline gridlines, text in text
-inks. The form is emphasis: the first toll year in the accent blue, earlier years in gray, told apart by line
-style (2024 solid, 2023 dashed) as well as by a legend and end labels, so identity never rests on shade alone.
+inks. The form is emphasis: the first toll year in the accent blue, the second toll year so far (2026) in a darker
+blue with long dashes, earlier years in gray, told apart by line style (2024 solid, 2023 dashed) as well as by a
+legend and end labels, so identity never rests on shade alone. The two blues pass the palette validator
+(normal-vision Delta E 16.0, worst color-vision-deficiency Delta E 15.2).
 """
 
 from __future__ import annotations
@@ -18,10 +20,13 @@ from charts import AXIS, INK, INK_2, INSIDE, PCT, SURFACE, _finish
 
 ACCENT = INSIDE  # categorical slot 1, the validated blue
 CONTEXT = "#8c8c8c"
+SECOND = "#0d4d9f"  # the second toll year: a darker step of the accent hue
 TOLL_YEAR = 2025
 PANELS = [("outside_to_inside", "Outside the zone to inside"), ("inside_to_inside", "Inside to inside"),
           ("inside_to_outside", "Inside to outside"), ("outside_to_outside", "Outside to outside")]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"]
 def _trips(value: float, _=None) -> str:
     """4.25M, 4.5M, 5M, 715K: as many decimals as the tick needs (up to two), so ticks are never rounded away."""
     number, suffix = (value / 1e6, "M") if abs(value) >= 1e6 else (value / 1e3, "K")
@@ -29,14 +34,24 @@ def _trips(value: float, _=None) -> str:
 
 
 TRIPS = FuncFormatter(_trips)
-SOURCE = ("Source: MTA Subway Origin-Destination Ridership Estimates, 2023 to 2025. Day-of-week averages weighted by "
-          "their days in each month. Zone: the 65 station complexes inside the Congestion Relief Zone. Tolling began "
-          "January 5, 2025; the January 2025 averages include four days before it.")
+def _source(span: str) -> str:
+    """The source line, naming the years the chart shows (for example "2023 to 2025" or "2023 to October 2026")."""
+    return (f"Source: MTA Subway Origin-Destination Ridership Estimates, {span}. Day-of-week averages weighted by "
+            "their days in each month. Zone: the 65 station complexes inside the Congestion Relief Zone. Tolling "
+            "began January 5, 2025; the January 2025 averages include four days before it.")
+
+
+def _monthly_span(monthly: pd.DataFrame) -> str:
+    first, last = int(monthly["year"].min()), int(monthly["year"].max())
+    last_month = int(monthly.loc[monthly["year"] == last, "month"].max())
+    return f"{first} to {last}" if last_month == 12 else f"{first} to {MONTH_NAMES[last_month - 1]} {last}"
 
 
 def _year_style(year: int) -> dict:
     if year == TOLL_YEAR:
         return {"color": ACCENT, "linestyle": "-", "linewidth": 2.0, "zorder": 3}
+    if year == TOLL_YEAR + 1:
+        return {"color": SECOND, "linestyle": (0, (6, 2)), "linewidth": 2.0, "zorder": 4}
     return {"color": CONTEXT, "linestyle": "-" if year == TOLL_YEAR - 1 else (0, (4, 3)), "linewidth": 1.5,
             "zorder": 2}
 
@@ -81,7 +96,7 @@ def monthly_flows(monthly: pd.DataFrame, path: Path, note: str = "") -> None:
     handles = [Line2D([], [], **{k: v for k, v in _year_style(y).items() if k != "zorder"}) for y in years]
     _header(fig, "Average daily subway trips by where they start and end, by month", handles,
             [str(y) for y in years])
-    _finish(fig, axes[1, 0], path, " ".join(filter(None, [note, SOURCE])))
+    _finish(fig, axes[1, 0], path, " ".join(filter(None, [note, _source(_monthly_span(monthly))])))
 
 
 def hourly_change(profile: pd.DataFrame, path: Path, day_type: str = "weekday") -> None:
@@ -103,7 +118,9 @@ def hourly_change(profile: pd.DataFrame, path: Path, day_type: str = "weekday") 
                for c, _ in series]
     _header(fig, f"Change in {day_type} subway trips by hour, January 5 to December 31 vs. a year earlier", handles,
             [name for _, name in series])
-    _finish(fig, axes[1, 0], path, SOURCE + " Hours are start hours of the trip (rounded down).")
+    years = sorted({int(year) for c, _ in series for year in c.split("_")[1:]})
+    _finish(fig, axes[1, 0], path, _source(f"{years[0]} to {years[-1]}")
+            + " Hours are start hours of the trip (rounded down).")
 
 
 def _shortfall_note(tables: dict[str, pd.DataFrame]) -> str:

@@ -1,7 +1,9 @@
 """Extension: subway trips into, out of, and within the Congestion Relief Zone, from the frozen OD tables.
 
-Reads a run folder written by fetch_od.py (data/frozen_od/<UTC time>/), the phase 1 station assignments, and the
+Reads run folders written by fetch_od.py (data/frozen_od/<UTC time>/), the phase 1 station assignments, and the
 phase 1 station-day panel, and writes tables (CSV), results.json, and od_manifest.json to outputs/od/ (or --out).
+Each year comes whole from the newest finished run that holds it: 2023 to 2025 from the first pull, 2026 (January to
+October, the months published so far) from a later one.
 
 What the OD values are: the MTA's estimated trips for an origin complex, destination complex, and hour, averaged
 over the days with that day of week in a calendar month. Destinations are inferred from the same card's next
@@ -16,6 +18,8 @@ Method:
 - Flow classes come from the origin side (all trips by origin, and trips to inside complexes by origin) and are
   checked against the destination side; the run stops if the two disagree.
 - Holidays stay in the averages of their day of week, as published. No adjustment is made.
+- The second toll year so far (2026) is compared on January 5 to October 31 with the same days of 2025, beside the
+  same comparison of 2025 with 2024, so the two toll years are read on matching months.
 """
 
 from __future__ import annotations
@@ -52,6 +56,7 @@ CLASS_LABELS = {
 # Windows within one calendar year. jan5_sep30 is the MTA report's window, calendar_year is PCAC's.
 WINDOWS = {
     "jan5_sep30": lambda year: (date(year, 1, 5), date(year, 9, 30)),
+    "jan5_oct31": lambda year: (date(year, 1, 5), date(year, 10, 31)),
     "jan5_dec31": lambda year: (date(year, 1, 5), date(year, 12, 31)),
     "calendar_year": lambda year: (date(year, 1, 1), date(year, 12, 31)),
 }
@@ -92,12 +97,27 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def latest_run(partial: bool = False) -> Path:
-    runs = sorted(p for p in FROZEN_OD_DIR.iterdir() if p.is_dir() and
-                  ((p / "manifest.json").is_file() or (partial and (p / "run_settings.json").is_file())))
+def latest_runs(partial: bool = False, folder: Path | None = None) -> list[Path]:
+    """The newest finished run for each year (oldest run first). A run that adds no new year isn't used."""
+    folder = folder or FROZEN_OD_DIR
+    runs = sorted((p for p in folder.iterdir() if p.is_dir() and
+                   ((p / "manifest.json").is_file() or (partial and (p / "run_settings.json").is_file()))),
+                  reverse=True)
     if not runs:
-        raise FileNotFoundError(f"No OD run in {FROZEN_OD_DIR}")
-    return runs[-1]
+        raise FileNotFoundError(f"No OD run in {folder}")
+    chosen, covered = [], set()
+    for run in runs:
+        years = set(json.loads((run / "run_settings.json").read_text())["years"]) - covered
+        if years:
+            chosen.append(run)
+            covered |= years
+    return sorted(chosen)
+
+
+def comparison_label(after_year: int) -> str:
+    if after_year < 2025:
+        return "before the toll"
+    return {2025: "first toll year", 2026: "second toll year"}.get(after_year, f"toll year {after_year - 2024}")
 
 
 def load_run(run_dir: Path, partial: bool = False) -> tuple[dict[str, pd.DataFrame], dict, dict]:
@@ -125,6 +145,35 @@ def load_run(run_dir: Path, partial: bool = False) -> tuple[dict[str, pd.DataFra
                   "od_run_complete": complete, "months": [c["month"] for c in chunks],
                   "manifest_sha256": sha256(manifest_path) if complete else None}
     return tables, settings, provenance
+
+
+def load_runs(run_dirs: list[Path], partial: bool = False) -> tuple[dict[str, pd.DataFrame], dict, dict]:
+    """Combine runs: each year comes from the newest run (latest folder name) that holds it. The runs must share the
+    station assignments and inside complexes."""
+    parts: dict[str, list[pd.DataFrame]] = {kind: [] for kind in KIND_FILES}
+    runs, covered, settings = [], set(), None
+    for run_dir in sorted(run_dirs, reverse=True):
+        tables, run_settings, provenance = load_run(run_dir, partial)
+        if settings is None:
+            settings = run_settings
+        elif (run_settings["assignments"]["sha256"] != settings["assignments"]["sha256"]
+              or run_settings["inside_complex_ids"] != settings["inside_complex_ids"]):
+            raise ValueError(f"{run_dir} used different station assignments from the newer OD run")
+        years = sorted(set(run_settings["years"]) - covered)
+        if not years:
+            continue
+        covered |= set(years)
+        for kind in KIND_FILES:
+            parts[kind].append(tables[kind][tables[kind]["year"].isin(years)])
+        runs.append({**provenance, "years": years,
+                     "months": [m for m in provenance["months"] if int(m[:4]) in years]})
+    if settings is None:
+        raise FileNotFoundError("No OD run given")
+    combined = {kind: pd.concat(frames, ignore_index=True) for kind, frames in parts.items()}
+    runs.sort(key=lambda r: r["od_run"])
+    provenance = {"od_runs": runs, "od_run_complete": all(r["od_run_complete"] for r in runs),
+                  "months": sorted(m for r in runs for m in r["months"])}
+    return combined, settings, provenance
 
 
 def day_counts(start: date, end: date) -> pd.DataFrame:
@@ -228,7 +277,7 @@ def changes(windows: pd.DataFrame) -> pd.DataFrame:
             ratio = values[after] / values[before]
             rows.append({
                 "window": window, "filter": name, "class": cls, "from_year": before, "to_year": after,
-                "comparison": "first toll year" if after == 2025 else "before the toll",
+                "comparison": comparison_label(after),
                 "trips_per_day_from": values[before], "trips_per_day_to": values[after],
                 "change": ratio - 1, "increase_per_day": values[after] - values[before],
                 "increase_in_window": values[after] * days[(window, name, after)]
@@ -421,15 +470,16 @@ def scaled_flows(flows: pd.DataFrame, scale: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--run", type=Path, help="OD run folder. Default: the newest finished run.")
+    parser.add_argument("--run", type=Path, nargs="+",
+                        help="OD run folders. Default: the newest finished run for each year.")
     parser.add_argument("--partial", action="store_true",
                         help="Allow an unfinished run (development only; outputs are labeled partial).")
     parser.add_argument("--build", type=Path, default=OUTPUT_DIR / "build")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR / "od")
     parser.add_argument("--no-charts", action="store_true")
     args = parser.parse_args()
-    run_dir = (args.run or latest_run(args.partial)).resolve()
-    tables, settings, provenance = load_run(run_dir, args.partial)
+    run_dirs = [p.resolve() for p in (args.run or latest_runs(args.partial))]
+    tables, settings, provenance = load_runs(run_dirs, args.partial)
 
     assignments_path = args.build / "station_assignments.csv"
     if sha256(assignments_path) != settings["assignments"]["sha256"]:
@@ -491,6 +541,11 @@ def main() -> None:
         "class_labels": CLASS_LABELS,
         "headline_first_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2024, 2025) for cls in CLASSES},
         "pre_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2023, 2024) for cls in CLASSES},
+        "second_toll_year_so_far": {
+            "window": "January 5 to October 31, 2026 vs. the same days of 2025",
+            "changes": {cls: pick("jan5_oct31", "all_days", cls, 2025, 2026) for cls in CLASSES},
+            "first_toll_year_same_window": {cls: pick("jan5_oct31", "all_days", cls, 2024, 2025) for cls in CLASSES},
+        } if 2026 in years else None,
         "sensitivity_scaled_to_entries": {
             "note": "Each class scaled by its origin zone's entries / OD factor for each month and day of week, "
                     "so origin totals equal phase 1 entries. Assumes the trips missing from the OD averages had "
@@ -500,7 +555,9 @@ def main() -> None:
             "first_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2024, 2025, scaled_changes)
                                 for cls in CLASSES},
             "pre_toll_year": {cls: pick("jan5_dec31", "all_days", cls, 2023, 2024, scaled_changes)
-                              for cls in CLASSES}},
+                              for cls in CLASSES},
+            "second_toll_year_so_far": ({cls: pick("jan5_oct31", "all_days", cls, 2025, 2026, scaled_changes)
+                                         for cls in CLASSES} if 2026 in years else None)},
         "entries_reconciliation": {
             "complex_months_compared": int(len(complete)),
             "overall_ratio": float(complete["od_trips"].sum() / complete["entries"].sum()) if len(complete) else None,
@@ -514,7 +571,9 @@ def main() -> None:
             "Holidays stay in the averages of their day of week.",
             "Destinations are inferred from the next swipe or tap; bus legs and walking aren't seen.",
             "Changes are descriptive. Phase 1 found inside-vs-outside pretrends, so before-toll changes are shown "
-            "beside the first toll year."],
+            "beside the first toll year.",
+            "2026 holds January to October, the months published so far; windows that need later months are "
+            "skipped for 2026."],
     }
     write_json(args.out / "results.json", results)
     files = sorted(p.name for p in args.out.iterdir() if p.is_file() and p.name != "od_manifest.json")
@@ -527,7 +586,7 @@ def main() -> None:
     if headline:
         print(f"Trips ending inside, January 5 to December 31, 2025 vs. 2024: {headline['change']:+.2%}")
     if skipped:
-        print(f"Skipped {len(skipped)} windows without data (partial run)")
+        print(f"Skipped {len(skipped)} year-windows that need months the data don't have yet")
     print(f"Wrote {args.out}")
 
 

@@ -1,10 +1,10 @@
 """Freeze the subway origin-destination (OD) source data for the flow extension.
 
-The MTA's OD tables (2023, 2024, 2025) hold one row per origin complex x destination complex x month x day of week
-x hour. Each value is the estimated ridership for that pair and hour, averaged over the days with that day of week
-in the calendar month. A full table is about 116 to 121 million rows, too many to download, and the server times
-out on grouped queries over a whole month (tested 2026-12-10). This script therefore asks the server for small
-grouped tables, one month and one day of week at a time:
+The MTA's OD tables (2023, 2024, 2025, and 2026 so far) hold one row per origin complex x destination complex x
+month x day of week x hour. Each value is the estimated ridership for that pair and hour, averaged over the days
+with that day of week in the calendar month. A full table is about 116 to 121 million rows, too many to download,
+and the server times out on grouped queries over a whole month (tested 2026-12-10). This script therefore asks the
+server for small grouped tables, one month and one day of week at a time:
 
 - control: the ungrouped sum and row count of the slice.
 - origin_all: sum by origin complex and hour, all destinations.
@@ -41,7 +41,7 @@ from common import OUTPUT_DIR, WORKSPACE, request_bytes, sha256, socrata_json, w
 from fetch_data import _chunk_is_intact, _environment, _metadata, _now, _write_csv_gz
 
 HOST = "data.ny.gov"
-DATASETS = {2023: "uhf3-t34z", 2024: "jsu2-fbtj", 2025: "y2qv-fytt"}
+DATASETS = {2023: "uhf3-t34z", 2024: "jsu2-fbtj", 2025: "y2qv-fytt", 2026: "28vm-gjqr"}  # 2026: "Beginning 2026"
 # 2024 and 2025 first: they carry the first toll year and its comparison year.
 DEFAULT_YEARS = [2024, 2025, 2023]
 FROZEN_OD_DIR = WORKSPACE / "data" / "frozen_od"
@@ -327,7 +327,10 @@ def main() -> None:
         pulled = sum(m["od_rows"] for m in months if m["dataset_id"] == dataset_id)
         coverage[dataset_id] = {
             "od_rows_pulled": pulled, "table_rows_in_metadata": start["column_non_null_rows"],
-            "all_rows_covered": pulled == start["column_non_null_rows"] if len(settings["months"]) == 12 else None,
+            # True when the pull holds every row of the table (a year in progress has fewer than 12 months); None
+            # when only some months were pulled and the counts differ.
+            "all_rows_covered": (True if pulled == start["column_non_null_rows"]
+                                 else False if len(settings["months"]) == 12 else None),
             "rows_updated_at_start": start["rows_updated_at"], "rows_updated_at_end": meta.get("rowsUpdatedAt"),
             "unchanged_during_run": start["rows_updated_at"] == meta.get("rowsUpdatedAt")}
     manifest = {

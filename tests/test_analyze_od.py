@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import pandas as pd
@@ -167,3 +168,81 @@ def test_scaling_to_entries_restores_short_month_weekdays():
     hit = (flows.index.get_level_values("month") == 7) & (flows.index.get_level_values("day_of_week") == "Friday")
     assert (scaled[hit] / flows[hit]).stack().tolist() == pytest.approx([1.25] * int(hit.sum()) * len(od.CLASSES))
     assert scaled[~hit].to_numpy() == pytest.approx(flows[~hit].to_numpy())
+
+
+def _write_run(folder, years, months, tables, assignments_sha="abc", complete=True):
+    """A run folder in fetch_od.py's layout: one CSV per kind and month, listed with checksums in the manifest."""
+    (folder / "raw").mkdir(parents=True)
+    (folder / "run_settings.json").write_text(json.dumps(
+        {"years": list(years), "assignments": {"sha256": assignments_sha}, "inside_complex_ids": sorted(INSIDE)}))
+    chunks = []
+    for year in years:
+        for month in months:
+            files = {}
+            for kind in od.KIND_FILES:
+                path = folder / "raw" / f"{kind}_{year}-{month:02d}.csv"
+                table = tables[kind]
+                table[(table["year"] == year) & (table["month"] == month)].to_csv(path, index=False)
+                files[kind] = {"path": str(path.relative_to(folder)), "sha256": od.sha256(path)}
+            chunks.append({"month": f"{year}-{month:02d}", "files": files})
+    if complete:
+        (folder / "manifest.json").write_text(json.dumps({"monthly_chunks": chunks}))
+    return folder
+
+
+def test_latest_runs_take_each_year_from_the_newest_finished_run(tmp_path):
+    def run(name, years, complete=True):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "run_settings.json").write_text(json.dumps({"years": years}))
+        if complete:
+            (folder / "manifest.json").write_text("{}")
+        return folder
+
+    older = run("20261201T000000Z", [2024])
+    main = run("20261210T191919Z", [2024, 2025, 2023])
+    later = run("20261211T025609Z", [2026])
+    run("20261212T000000Z", [2026], complete=False)
+    assert od.latest_runs(folder=tmp_path) == [main, later]
+    assert older not in od.latest_runs(folder=tmp_path)
+
+
+def test_comparison_labels_name_each_toll_year():
+    assert [od.comparison_label(y) for y in (2024, 2025, 2026)] == ["before the toll", "first toll year",
+                                                                    "second toll year"]
+
+
+def test_runs_combine_and_2026_is_compared_on_matching_months(tmp_path):
+    pairs = _pairs(years=(2024, 2025, 2026))
+    pairs = pairs[(pairs["year"] < 2026) | (pairs["month"] <= 10)]
+    tables = _tables(pairs)
+    first = _write_run(tmp_path / "20261210T191919Z", [2024, 2025], range(1, 13), tables)
+    second = _write_run(tmp_path / "20261211T025609Z", [2026], range(1, 11), tables)
+    combined, settings, provenance = od.load_runs([first, second])
+    assert sorted(combined["origin_all"]["year"].unique()) == [2024, 2025, 2026]
+    assert [r["years"] for r in provenance["od_runs"]] == [[2024, 2025], [2026]]
+    assert provenance["od_run_complete"] and len(provenance["months"]) == 34
+    windows, skipped = od.window_table(od.flow_table(combined, GROUPS), [2024, 2025, 2026])
+    assert any(item.startswith("jan5_dec31 all_days 2026") for item in skipped)
+    rows = od.changes(windows).set_index(["window", "filter", "class", "to_year"])
+    second_year = rows.loc[("jan5_oct31", "all_days", "outside_to_inside", 2026)]
+    assert second_year["comparison"] == "second toll year"
+    assert second_year["change"] == pytest.approx(1 / 1.10 - 1)
+    assert rows.loc[("jan5_oct31", "all_days", "outside_to_outside", 2026), "change"] == pytest.approx(0.0)
+
+
+def test_runs_with_different_assignments_are_refused(tmp_path):
+    tables = _tables(_pairs(years=(2025,)))
+    first = _write_run(tmp_path / "a", [2025], range(1, 13), tables, assignments_sha="one")
+    second = _write_run(tmp_path / "b", [2026], [], tables, assignments_sha="two")
+    with pytest.raises(ValueError):
+        od.load_runs([first, second])
+
+
+def test_chart_source_names_the_years_shown():
+    from charts_od import _monthly_span
+
+    full = pd.DataFrame({"year": [2023] * 12 + [2025] * 12, "month": list(range(1, 13)) * 2})
+    partial = pd.concat([full, pd.DataFrame({"year": [2026] * 10, "month": range(1, 11)})])
+    assert _monthly_span(full) == "2023 to 2025"
+    assert _monthly_span(partial) == "2023 to October 2026"

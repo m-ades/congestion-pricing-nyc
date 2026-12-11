@@ -1,9 +1,90 @@
 {
-  "generated_at_utc": "2026-12-10T23:44:27+00:00",
+  "generated_at_utc": "2026-12-11T03:47:33+00:00",
   "provenance": {
-    "od_run": "data/frozen_od/20261210T191919Z",
+    "od_runs": [
+      {
+        "od_run": "data/frozen_od/20261210T191919Z",
+        "od_run_complete": true,
+        "months": [
+          "2024-01",
+          "2024-02",
+          "2024-03",
+          "2024-04",
+          "2024-05",
+          "2024-06",
+          "2024-07",
+          "2024-08",
+          "2024-09",
+          "2024-10",
+          "2024-11",
+          "2024-12",
+          "2025-01",
+          "2025-02",
+          "2025-03",
+          "2025-04",
+          "2025-05",
+          "2025-06",
+          "2025-07",
+          "2025-08",
+          "2025-09",
+          "2025-10",
+          "2025-11",
+          "2025-12",
+          "2023-01",
+          "2023-02",
+          "2023-03",
+          "2023-04",
+          "2023-05",
+          "2023-06",
+          "2023-07",
+          "2023-08",
+          "2023-09",
+          "2023-10",
+          "2023-11",
+          "2023-12"
+        ],
+        "manifest_sha256": "a13eedd83c3924e25359fd26e9f39662488bf3673a033f3215155280068d4ba3",
+        "years": [
+          2023,
+          2024,
+          2025
+        ]
+      },
+      {
+        "od_run": "data/frozen_od/20261211T025609Z",
+        "od_run_complete": true,
+        "months": [
+          "2026-01",
+          "2026-02",
+          "2026-03",
+          "2026-04",
+          "2026-05",
+          "2026-06",
+          "2026-07",
+          "2026-08",
+          "2026-09",
+          "2026-10"
+        ],
+        "manifest_sha256": "935bb0b70990d24f1b4fef8a9d9b47b113c02a1945f9f78c3b1e8991aa7e6640",
+        "years": [
+          2026
+        ]
+      }
+    ],
     "od_run_complete": true,
     "months": [
+      "2023-01",
+      "2023-02",
+      "2023-03",
+      "2023-04",
+      "2023-05",
+      "2023-06",
+      "2023-07",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
       "2024-01",
       "2024-02",
       "2024-03",
@@ -28,29 +109,34 @@
       "2025-10",
       "2025-11",
       "2025-12",
-      "2023-01",
-      "2023-02",
-      "2023-03",
-      "2023-04",
-      "2023-05",
-      "2023-06",
-      "2023-07",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12"
-    ],
-    "manifest_sha256": "a13eedd83c3924e25359fd26e9f39662488bf3673a033f3215155280068d4ba3"
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ]
   },
   "label": "Extension (descriptive): subway trips by origin and inferred destination, from MTA OD estimates.",
   "partial_run": false,
   "years": [
     2023,
     2024,
-    2025
+    2025,
+    2026
   ],
-  "skipped_windows": [],
+  "skipped_windows": [
+    "jan5_dec31 all_days 2026: No OD data for 2026-11, 2026-12",
+    "jan5_dec31 weekday_5_to_10am 2026: No OD data for 2026-11, 2026-12",
+    "jan5_dec31 weekend_9am_to_9pm 2026: No OD data for 2026-11, 2026-12",
+    "calendar_year all_days 2026: No OD data for 2026-11, 2026-12",
+    "calendar_year weekday_5_to_10am 2026: No OD data for 2026-11, 2026-12",
+    "calendar_year weekend_9am_to_9pm 2026: No OD data for 2026-11, 2026-12"
+  ],
   "complexes_in_od": 426,
   "complexes_not_in_assignments": [],
   "class_labels": {
@@ -291,13 +377,244 @@
       "change_relative_to_outside_to_outside": 0.0
     }
   },
+  "second_toll_year_so_far": {
+    "window": "January 5 to October 31, 2026 vs. the same days of 2025",
+    "changes": {
+      "all_trips": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "all_trips",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 3514238.157635,
+        "trips_per_day_to": 3656946.2676856667,
+        "change": 0.04060854832522387,
+        "increase_per_day": 142708.1100506666,
+        "increase_in_window": 42812433.01520002,
+        "change_relative_to_outside_to_outside": 0.02588903684291166
+      },
+      "ending_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "ending_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 1488289.105748667,
+        "trips_per_day_to": 1569379.8829656667,
+        "change": 0.05448590391730912,
+        "increase_per_day": 81090.77721699979,
+        "increase_in_window": 24327233.16509992,
+        "change_relative_to_outside_to_outside": 0.03957009585900728
+      },
+      "inside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "inside_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 651524.8774360002,
+        "trips_per_day_to": 693018.8663256667,
+        "change": 0.06368749732621293,
+        "increase_per_day": 41493.98888966651,
+        "increase_in_window": 12448196.66689998,
+        "change_relative_to_outside_to_outside": 0.048641531813356176
+      },
+      "outside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "outside_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 836764.2283126668,
+        "trips_per_day_to": 876361.0166399999,
+        "change": 0.04732132061522276,
+        "increase_per_day": 39596.78832733317,
+        "increase_in_window": 11879036.49819997,
+        "change_relative_to_outside_to_outside": 0.03250685630078176
+      },
+      "manhattan_outside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "manhattan_outside_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 229075.11675466673,
+        "trips_per_day_to": 238808.87820799995,
+        "change": 0.042491570412502844,
+        "increase_per_day": 9733.761453333223,
+        "increase_in_window": 2920128.4359999746,
+        "change_relative_to_outside_to_outside": 0.027745423395358904
+      },
+      "other_boroughs_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "other_boroughs_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 607689.111558,
+        "trips_per_day_to": 637552.1384319998,
+        "change": 0.0491419482528439,
+        "increase_per_day": 29863.026873999857,
+        "increase_in_window": 8958908.06219998,
+        "change_relative_to_outside_to_outside": 0.03430173097927147
+      },
+      "inside_to_outside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "inside_to_outside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 804585.0647803333,
+        "trips_per_day_to": 848678.2009546666,
+        "change": 0.05480232992688161,
+        "increase_per_day": 44093.13617433328,
+        "increase_in_window": 13227940.852299988,
+        "change_relative_to_outside_to_outside": 0.03988204599118217
+      },
+      "outside_to_outside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "outside_to_outside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 1221363.9871059998,
+        "trips_per_day_to": 1238888.1837653334,
+        "change": 0.014348054179046832,
+        "increase_per_day": 17524.19665933354,
+        "increase_in_window": 5257258.997800052,
+        "change_relative_to_outside_to_outside": 0.0
+      }
+    },
+    "first_toll_year_same_window": {
+      "all_trips": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "all_trips",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 3242941.8171701,
+        "trips_per_day_to": 3514238.157635,
+        "change": 0.08365748007827123,
+        "increase_per_day": 271296.34046490025,
+        "increase_in_window": 78145960.32229996,
+        "change_relative_to_outside_to_outside": -0.014677890524655068
+      },
+      "ending_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "ending_inside",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 1387247.4019488373,
+        "trips_per_day_to": 1488289.105748667,
+        "change": 0.07283610959219233,
+        "increase_per_day": 101041.70379982959,
+        "increase_in_window": 28925263.738000035,
+        "change_relative_to_outside_to_outside": -0.024517287004424015
+      },
+      "inside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "inside_to_inside",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 609665.5475820599,
+        "trips_per_day_to": 651524.8774360002,
+        "change": 0.06865949703071594,
+        "increase_per_day": 41859.32985394029,
+        "increase_in_window": 11948133.408600003,
+        "change_relative_to_outside_to_outside": -0.02831489720431668
+      },
+      "outside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "outside_to_inside",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 777581.8543667776,
+        "trips_per_day_to": 836764.2283126668,
+        "change": 0.0761107960705747,
+        "increase_per_day": 59182.37394588918,
+        "increase_in_window": 16977130.329399973,
+        "change_relative_to_outside_to_outside": -0.021539758543570264
+      },
+      "manhattan_outside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "manhattan_outside_to_inside",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 214521.90720797342,
+        "trips_per_day_to": 229075.11675466673,
+        "change": 0.06784020213182407,
+        "increase_per_day": 14553.20954669331,
+        "increase_in_window": 4151440.956800014,
+        "change_relative_to_outside_to_outside": -0.02905984603999512
+      },
+      "other_boroughs_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "other_boroughs_to_inside",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 563059.9471588039,
+        "trips_per_day_to": 607689.111558,
+        "change": 0.07926183459575564,
+        "increase_per_day": 44629.164399196045,
+        "increase_in_window": 12825689.37259999,
+        "change_relative_to_outside_to_outside": -0.018674657731046818
+      },
+      "inside_to_outside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "inside_to_outside",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 745161.8324299002,
+        "trips_per_day_to": 804585.0647803333,
+        "change": 0.07974540531237317,
+        "increase_per_day": 59423.23235043313,
+        "increase_in_window": 17081807.872700036,
+        "change_relative_to_outside_to_outside": -0.018234968136006446
+      },
+      "outside_to_outside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "outside_to_outside",
+        "from_year": 2024,
+        "to_year": 2025,
+        "comparison": "first toll year",
+        "trips_per_day_from": 1110532.5827913622,
+        "trips_per_day_to": 1221363.9871059998,
+        "change": 0.09980022741526318,
+        "increase_per_day": 110831.40431463765,
+        "increase_in_window": 32138888.711599946,
+        "change_relative_to_outside_to_outside": 0.0
+      }
+    }
+  },
   "sensitivity_scaled_to_entries": {
     "note": "Each class scaled by its origin zone's entries / OD factor for each month and day of week, so origin totals equal phase 1 entries. Assumes the trips missing from the OD averages had the same destinations as the rest.",
     "factor_range": [
       0.9988386452640773,
       1.3521086359182743
     ],
-    "month_weekdays_off_by_more_than_1pct": 22,
+    "month_weekdays_off_by_more_than_1pct": 23,
     "first_toll_year": {
       "all_trips": {
         "window": "jan5_dec31",
@@ -525,17 +842,131 @@
         "increase_in_window": 5056091.50229311,
         "change_relative_to_outside_to_outside": 0.0
       }
+    },
+    "second_toll_year_so_far": {
+      "all_trips": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "all_trips",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 3550694.0951666664,
+        "trips_per_day_to": 3658964.656,
+        "change": 0.03049278758784535,
+        "increase_per_day": 108270.56083333353,
+        "increase_in_window": 32481168.25,
+        "change_relative_to_outside_to_outside": 0.02521877308731546
+      },
+      "ending_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "ending_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 1503954.4605417126,
+        "trips_per_day_to": 1570239.5851332145,
+        "change": 0.044073890753066,
+        "increase_per_day": 66285.1245915019,
+        "increase_in_window": 19885537.377450526,
+        "change_relative_to_outside_to_outside": 0.038730368793687964
+      },
+      "inside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "inside_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 658708.3099280796,
+        "trips_per_day_to": 693317.3992319145,
+        "change": 0.052540842102954066,
+        "increase_per_day": 34609.089303834946,
+        "increase_in_window": 10382726.79115048,
+        "change_relative_to_outside_to_outside": 0.047153986677556325
+      },
+      "outside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "outside_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 845246.1506136335,
+        "trips_per_day_to": 876922.1859012999,
+        "change": 0.037475515581668395,
+        "increase_per_day": 31676.035287666484,
+        "increase_in_window": 9502810.586299926,
+        "change_relative_to_outside_to_outside": 0.03216576380171632
+      },
+      "manhattan_outside_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "manhattan_outside_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 231292.70975722178,
+        "trips_per_day_to": 238961.41492047752,
+        "change": 0.033155844692663416,
+        "increase_per_day": 7668.705163255741,
+        "increase_in_window": 2300611.5489767194,
+        "change_relative_to_outside_to_outside": 0.027868200788846442
+      },
+      "other_boroughs_to_inside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "other_boroughs_to_inside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 613953.4408564117,
+        "trips_per_day_to": 637960.7709808224,
+        "change": 0.03910285133498492,
+        "increase_per_day": 24007.330124410684,
+        "increase_in_window": 7202199.037323207,
+        "change_relative_to_outside_to_outside": 0.033784770925794794
+      },
+      "inside_to_outside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "inside_to_outside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 813406.0962385872,
+        "trips_per_day_to": 849046.916934752,
+        "change": 0.04381676122293365,
+        "increase_per_day": 35640.820696164854,
+        "increase_in_window": 10692246.20884946,
+        "change_relative_to_outside_to_outside": 0.03847455524061716
+      },
+      "outside_to_outside": {
+        "window": "jan5_oct31",
+        "filter": "all_days",
+        "class": "outside_to_outside",
+        "from_year": 2025,
+        "to_year": 2026,
+        "comparison": "second toll year",
+        "trips_per_day_from": 1233333.538386366,
+        "trips_per_day_to": 1239678.153932033,
+        "change": 0.005144282019580837,
+        "increase_per_day": 6344.615545667009,
+        "increase_in_window": 1903384.6637001038,
+        "change_relative_to_outside_to_outside": 0.0
+      }
     }
   },
   "entries_reconciliation": {
-    "complex_months_compared": 14813,
-    "overall_ratio": 0.9950261948516064,
+    "complex_months_compared": 18981,
+    "overall_ratio": 0.9960554094807713,
     "ratio_quantiles": {
-      "0.01": 0.9280164083808113,
-      "0.05": 0.9587164709716047,
-      "0.5": 1.0000893564142834,
-      "0.95": 1.0007871453488484,
-      "0.99": 1.0023306698903858
+      "0.01": 0.9288315730425546,
+      "0.05": 0.9617189857946058,
+      "0.5": 1.0000024240747842,
+      "0.95": 1.0006968693203635,
+      "0.99": 1.001997938366015
     },
     "note": "The MTA scales each origin's trips to its ridership, so the ratio should be near 1."
   },
@@ -545,6 +976,7 @@
     "The AM peak uses hours 5 to 9 (5:00 to 9:59 AM); PCAC's ends at 9:30 AM.",
     "Holidays stay in the averages of their day of week.",
     "Destinations are inferred from the next swipe or tap; bus legs and walking aren't seen.",
-    "Changes are descriptive. Phase 1 found inside-vs-outside pretrends, so before-toll changes are shown beside the first toll year."
+    "Changes are descriptive. Phase 1 found inside-vs-outside pretrends, so before-toll changes are shown beside the first toll year.",
+    "2026 holds January to October, the months published so far; windows that need later months are skipped for 2026."
   ]
 }

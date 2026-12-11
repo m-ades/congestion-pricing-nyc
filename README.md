@@ -143,11 +143,13 @@ To rebuild every result from the newest frozen data and execute the notebook, ru
 ```
 
 The OD extension has its own pull and analysis. The pull asks the server for grouped tables one month and day of
-week at a time, checks each against the server's totals, and took about 4 hours in December 2026; the analysis
-needs the phase 1 build in `outputs/build/`:
+week at a time, checks each against the server's totals, and took about 4 hours for 2023 to 2025 in December 2026.
+The 2026 table, published so far for January to October, is a second pull. The analysis takes each year from the
+newest finished pull that holds it, and needs the phase 1 build in `outputs/build/`:
 
 ```bash
 .venv/bin/python src/fetch_od.py
+.venv/bin/python src/fetch_od.py --years 2026 --months 1 2 3 4 5 6 7 8 9 10
 .venv/bin/python src/analyze_od.py
 .venv/bin/python src/publish_results.py
 ```
