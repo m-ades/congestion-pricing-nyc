@@ -1,0 +1,298 @@
+{
+  "generated_at_utc": "2026-12-11T01:27:09+00:00",
+  "primary_model": "forest",
+  "chosen": {
+    "ridge": {
+      "trend": false,
+      "alpha": 0.1
+    },
+    "forest": {
+      "criterion": "poisson",
+      "max_features": 1.0,
+      "max_samples": 0.25,
+      "min_samples_leaf": 20
+    },
+    "ridge_plus_forest": {
+      "alpha": 0.1,
+      "trend": false,
+      "max_features": 0.5,
+      "min_samples_leaf": 100
+    },
+    "seasonal_naive": {}
+  },
+  "tuning_mae_log": {
+    "seasonal_naive": 0.2712906212292403,
+    "ridge": 0.23772939731593662,
+    "forest": 0.23374035864065767,
+    "ridge_plus_forest": 0.2356516409862882
+  },
+  "backtest_mae_log": {
+    "seasonal_naive": 0.2850175693478849,
+    "ridge": 0.247750445071297,
+    "forest": 0.22425524222876672,
+    "ridge_plus_forest": 0.24765525186639828
+  },
+  "beats_seasonal_naive_in_backtest": {
+    "ridge": true,
+    "forest": true,
+    "ridge_plus_forest": true
+  },
+  "seasonal_naive_sources_backtest": {
+    "lag_364": 153400,
+    "lag_728": 1058,
+    "weekday_mean": 20
+  },
+  "reading_rule": {
+    "seasonal_naive": {
+      "backtest_inside_relative": 0.04326589433301731,
+      "interval": [
+        0.027354742498536984,
+        0.06040364550326046
+      ],
+      "interpreted": false
+    },
+    "ridge": {
+      "backtest_inside_relative": 0.0752920215386661,
+      "interval": [
+        0.06034700185995387,
+        0.09155487167449569
+      ],
+      "interpreted": false
+    },
+    "forest": {
+      "backtest_inside_relative": 0.07628130498666774,
+      "interval": [
+        0.057091752199298365,
+        0.09439424760417298
+      ],
+      "interpreted": false
+    },
+    "ridge_plus_forest": {
+      "backtest_inside_relative": 0.07507191279525083,
+      "interval": [
+        0.059410777148923684,
+        0.0903926009491517
+      ],
+      "interpreted": false
+    }
+  },
+  "gaps": [
+    {
+      "window": "backtest_2024",
+      "model": "seasonal_naive",
+      "measure": "gap_inside",
+      "value": 0.0630320358766312,
+      "ci_low": 0.052767047470076774,
+      "ci_high": 0.07375691280702157,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "seasonal_naive",
+      "measure": "gap_outside",
+      "value": 0.018946408246433455,
+      "ci_low": -0.0020011620509574114,
+      "ci_high": 0.03966623021565425,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "seasonal_naive",
+      "measure": "inside_relative",
+      "value": 0.04326589433301731,
+      "ci_low": 0.027354742498536984,
+      "ci_high": 0.06040364550326046,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "ridge",
+      "measure": "gap_inside",
+      "value": 0.06953194793552697,
+      "ci_low": 0.05509910204434847,
+      "ci_high": 0.08601033195077767,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "ridge",
+      "measure": "gap_outside",
+      "value": -0.005356752852026969,
+      "ci_low": -0.023017437080311447,
+      "ci_high": 0.011253146823284118,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "ridge",
+      "measure": "inside_relative",
+      "value": 0.0752920215386661,
+      "ci_low": 0.06034700185995387,
+      "ci_high": 0.09155487167449569,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "forest",
+      "measure": "gap_inside",
+      "value": 0.14122148354872044,
+      "ci_low": 0.12795886089747732,
+      "ci_high": 0.15631798772192884,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "forest",
+      "measure": "gap_outside",
+      "value": 0.06033755140144992,
+      "ci_low": 0.04547696358255793,
+      "ci_high": 0.07529904538335208,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "forest",
+      "measure": "inside_relative",
+      "value": 0.07628130498666774,
+      "ci_low": 0.057091752199298365,
+      "ci_high": 0.09439424760417298,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "ridge_plus_forest",
+      "measure": "gap_inside",
+      "value": 0.07146322744424682,
+      "ci_low": 0.060029790003192,
+      "ci_high": 0.08479375040613729,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "ridge_plus_forest",
+      "measure": "gap_outside",
+      "value": -0.0033566920575770487,
+      "ci_low": -0.016784822292708855,
+      "ci_high": 0.009938277749366259,
+      "days": 365
+    },
+    {
+      "window": "backtest_2024",
+      "model": "ridge_plus_forest",
+      "measure": "inside_relative",
+      "value": 0.07507191279525083,
+      "ci_low": 0.059410777148923684,
+      "ci_high": 0.0903926009491517,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "seasonal_naive",
+      "measure": "gap_inside",
+      "value": 0.07404184247134049,
+      "ci_low": 0.06270159938119835,
+      "ci_high": 0.0844617417155388,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "seasonal_naive",
+      "measure": "gap_outside",
+      "value": 0.08501781162654831,
+      "ci_low": 0.06628385828315869,
+      "ci_high": 0.10365671509736515,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "seasonal_naive",
+      "measure": "inside_relative",
+      "value": -0.01011593453821169,
+      "ci_low": -0.02026125449599788,
+      "ci_high": -1.8271229933748184e-05,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "ridge",
+      "measure": "gap_inside",
+      "value": 0.09274862349047952,
+      "ci_low": 0.07919842097964258,
+      "ci_high": 0.10781168696593715,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "ridge",
+      "measure": "gap_outside",
+      "value": 0.061475231412381426,
+      "ci_low": 0.04661435921678315,
+      "ci_high": 0.07660012792690057,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "ridge",
+      "measure": "inside_relative",
+      "value": 0.02946219671700323,
+      "ci_low": 0.01310906865109604,
+      "ci_high": 0.04553577207596916,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "forest",
+      "measure": "gap_inside",
+      "value": 0.16720698564928393,
+      "ci_low": 0.1503828659949497,
+      "ci_high": 0.18345625642428576,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "forest",
+      "measure": "gap_outside",
+      "value": 0.12480972433785253,
+      "ci_low": 0.11070039358991347,
+      "ci_high": 0.1390156083064376,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "forest",
+      "measure": "inside_relative",
+      "value": 0.03769282963515419,
+      "ci_low": 0.028493118870436762,
+      "ci_high": 0.04751632376461459,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "ridge_plus_forest",
+      "measure": "gap_inside",
+      "value": 0.09231970644096243,
+      "ci_low": 0.0759379794203275,
+      "ci_high": 0.10715943720991511,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "ridge_plus_forest",
+      "measure": "gap_outside",
+      "value": 0.06177886270407562,
+      "ci_low": 0.04663841227467912,
+      "ci_high": 0.07667272605802011,
+      "days": 365
+    },
+    {
+      "window": "forecast_2025",
+      "model": "ridge_plus_forest",
+      "measure": "inside_relative",
+      "value": 0.02876384604145077,
+      "ci_low": 0.01464299748501397,
+      "ci_high": 0.04520562754711801,
+      "days": 365
+    }
+  ],
+  "note": "Descriptive: observed / forecast - 1. Not evidence that the toll caused anything; the phase 1 fixed-effects comparison is the main result."
+}

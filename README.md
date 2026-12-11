@@ -67,8 +67,8 @@ same months of 2025, so the first-year gain didn't persist (see `results/bus/`).
 
 The curated results are in [`results/`](results/): tables as CSV, charts as PNG, and `results.json`. The notebook
 [`notebooks/results.ipynb`](notebooks/results.ipynb) reads only that folder and shows the main tables and every
-chart, for phase 1 and for the OD and bus extensions, with short explanations. `results/CHECKSUMS.sha256` and `results/SOURCES.json` tie each file to the run that produced
-it.
+chart, for phase 1 and for the OD, bus, and forecast extensions, with short explanations. `results/CHECKSUMS.sha256`
+and `results/SOURCES.json` tie each file to the run that produced it.
 
 | File | Contents |
 | --- | --- |
@@ -89,6 +89,10 @@ it.
 | `bus/bus_daily_ridership_reconciliation.csv`, `bus/bus_coverage.csv` | APC boardings vs. MTA Daily Ridership `Bus` by month, and the share of rows with counter data. |
 | `bus/bus_monthly.csv`, `bus/bus_hourly_profile.csv`, `bus/bus_hourly_change.csv` | Boardings per day by area and month, and by hour. |
 | `bus/bus_route_change.csv`, `bus/bus_trip_type_change.csv`, `bus/bus_nta_change.csv` | 2025 vs. 2024 changes by route, service type, and neighborhood tabulation area (NTA). |
+| `forecast/forecast_gaps.csv`, `forecast/forecast_balanced_totals.csv` | Forecast extension: observed vs. forecast entries by zone for the 2024 backtest and the first toll year, for each station-level model and for SARIMA on zone totals. |
+| `forecast/forecast_backtest_metrics.csv`, `forecast/forecast_gap_by_group.csv`, `forecast/forecast_monthly_gap.csv`, `forecast/forecast_station_gap.csv` | Forecast errors by model and group, and gaps by month and by complex. |
+| `forecast/forecast_tuning*.csv`, `forecast/forecast_learning_curve.csv`, `forecast/forecast_residual_acf.csv`, and the other `forecast/` tables | Tuning, diagnostics, and data checks; `forecast/results.json` holds the chosen settings and the reading rule. |
+| `profiles/profile_cluster_summary.csv`, `profiles/profile_cluster_change.csv`, `profiles/profile_clusters.csv` | Station profiles: groups of complexes by weekly timing, and each group's inside vs. outside change. |
 
 ## Method in brief
 
@@ -173,11 +177,13 @@ them against their manifest. The bus pull works like the OD pull and took about 
 The no-toll forecast trains Ridge and random forest models on pre-toll station-days only, backtests them on the
 last pre-toll year, and then forecasts the first toll year. It needs the phase 1 build in `outputs/build/`, took
 about 9 minutes on a laptop in December 2026, and writes `outputs/forecast/`. The station profiles cluster
-complexes by their 2024 hour-of-week departures and need the OD outputs:
+complexes by their 2024 hour-of-week departures and need the OD outputs. The publish step copies both into
+`results/`:
 
 ```bash
 .venv/bin/python src/forecast_entries.py
 .venv/bin/python src/station_profiles.py
+.venv/bin/python src/publish_results.py
 ```
 
 To run the tests, which include a check of the two-way clustered variance against a hand-coded estimator and a
@@ -215,11 +221,11 @@ Phase 1, described here, is frozen. Extensions, each reported separately:
 - Maps by NTA (activity at facilities, not where residents live; done: `src/maps_nta.py`, maps in the
   workspace's `outputs/maps/`).
 - A descriptive forecast of no-toll entries, trained on pre-toll data only (done: `src/forecast_entries.py` and
-  `src/charts_forecast.py`, outputs in the workspace's `outputs/forecast/`). In the 2024 backtest, with no toll,
-  observed entries at inside complexes already ran 4.3% to 7.6% above each station-level model's forecast, relative
-  to outside ones, so the forecast's toll-year gaps aren't interpreted. The fixed-effects estimate stays the
-  headline.
-- Station profiles (done: `src/station_profiles.py`): k-means on each complex's 2024 hour-of-week departures finds
-  a morning-departure group and an evening-departure group, which holds 64 of the 65 inside complexes.
+  `src/charts_forecast.py`, results in `results/forecast/`). In the 2024 backtest, with no toll, observed entries at
+  inside complexes already ran 4.3% to 7.6% above each station-level model's forecast, relative to outside ones, so
+  the forecast's toll-year gaps aren't interpreted. The fixed-effects estimate stays the headline.
+- Station profiles (done: `src/station_profiles.py`, results in `results/profiles/`): k-means on each complex's
+  2024 hour-of-week departures finds a morning-departure group and an evening-departure group, which holds 64 of
+  the 65 inside complexes.
 
 Traffic, emissions, and toll revenue are out of scope.

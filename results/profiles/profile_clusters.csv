@@ -1,0 +1,425 @@
+station_complex_id,cluster,station_complex,borough,zone
+1,1,"Astoria-Ditmars Blvd (N,W)",Queens,outside
+10,2,"49 St (N,R,W)",Manhattan,inside
+100,2,"Hewes St (M,J)",Brooklyn,outside
+101,2,"Marcy Av (M,J,Z)",Brooklyn,outside
+103,2,"Bowery (J,Z)",Manhattan,inside
+107,2,"Broad St (J,Z)",Manhattan,inside
+108,1,Middle Village-Metropolitan Av (M),Queens,outside
+109,1,Fresh Pond Rd (M),Queens,outside
+110,1,Forest Av (M),Queens,outside
+111,1,Seneca Av (M),Queens,outside
+113,1,Knickerbocker Av (M),Brooklyn,outside
+114,1,Central Av (M),Brooklyn,outside
+118,2,3 Av (L),Manhattan,inside
+119,2,1 Av (L),Manhattan,inside
+120,2,Bedford Av (L),Brooklyn,outside
+122,1,Graham Av (L),Brooklyn,outside
+123,2,Grand St (L),Brooklyn,outside
+124,2,Montrose Av (L),Brooklyn,outside
+125,2,Morgan Av (L),Brooklyn,outside
+126,2,Jefferson St (L),Brooklyn,outside
+127,1,DeKalb Av (L),Brooklyn,outside
+129,1,Halsey St (L),Queens,outside
+13,2,"28 St (R,W)",Manhattan,inside
+130,1,Wilson Av (L),Brooklyn,outside
+131,1,Bushwick Av-Aberdeen St (L),Brooklyn,outside
+133,1,Atlantic Av (L),Brooklyn,outside
+134,1,Sutter Av (L),Brooklyn,outside
+135,1,Livonia Av (L),Brooklyn,outside
+136,1,New Lots Av (L),Brooklyn,outside
+137,1,East 105 St (L),Brooklyn,outside
+138,1,Canarsie-Rockaway Pkwy (L),Brooklyn,outside
+14,2,"23 St (R,W)",Manhattan,inside
+141,1,Park Pl (S),Brooklyn,outside
+143,1,Inwood-207 St (A),Manhattan,outside
+144,1,Dyckman St (A),Manhattan,outside
+145,1,190 St (A),Manhattan,outside
+146,1,181 St (A),Manhattan,outside
+147,1,175 St (A),Manhattan,outside
+149,1,163 St-Amsterdam Av (C),Manhattan,outside
+150,1,155 St (C),Manhattan,outside
+151,1,"145 St (A,C,B,D)",Manhattan,outside
+152,2,"135 St (C,B)",Manhattan,outside
+153,2,"125 St (A,C,B,D)",Manhattan,outside
+154,1,"116 St (C,B)",Manhattan,outside
+155,1,"Cathedral Pkwy (110 St) (C,B)",Manhattan,outside
+156,1,"103 St (C,B)",Manhattan,outside
+157,2,"96 St (C,B)",Manhattan,outside
+158,2,"86 St (C,B)",Manhattan,outside
+159,2,"81 St-Museum of Natural History (C,B)",Manhattan,outside
+16,2,"8 St-NYU (R,W)",Manhattan,inside
+160,2,"72 St (C,B)",Manhattan,outside
+162,2,"50 St (C,E)",Manhattan,inside
+164,2,"34 St-Penn Station (A,C,E)",Manhattan,inside
+165,2,"23 St (C,E)",Manhattan,inside
+167,2,"W 4 St-Wash Sq (A,C,E,B,D,F,M)",Manhattan,inside
+168,2,"Spring St (C,E)",Manhattan,inside
+169,2,"Canal St (A,C,E)",Manhattan,inside
+17,2,"Prince St (R,W)",Manhattan,inside
+173,2,"High St (A,C)",Brooklyn,outside
+175,2,"Hoyt-Schermerhorn Sts (A,C,G)",Brooklyn,outside
+176,2,Lafayette Av (C),Brooklyn,outside
+177,1,Clinton-Washington Avs (C),Brooklyn,outside
+179,1,"Nostrand Av (A,C)",Brooklyn,outside
+180,1,Kingston-Throop Avs (C),Brooklyn,outside
+181,1,"Utica Av (A,C)",Brooklyn,outside
+182,1,Ralph Av (C),Brooklyn,outside
+183,1,Rockaway Av (C),Brooklyn,outside
+185,1,Liberty Av (C),Brooklyn,outside
+186,1,Van Siclen Av (C),Brooklyn,outside
+187,1,Shepherd Av (C),Brooklyn,outside
+188,1,"Euclid Av (A,C)",Brooklyn,outside
+189,1,Grant Av (A),Brooklyn,outside
+190,1,80 St (A),Queens,outside
+191,1,88 St (A),Queens,outside
+192,1,Rockaway Blvd (A),Queens,outside
+193,1,104 St (A),Queens,outside
+194,1,111 St (A),Queens,outside
+195,1,Ozone Park-Lefferts Blvd (A),Queens,outside
+196,2,Aqueduct Racetrack (A),Queens,outside
+197,1,Aqueduct-N Conduit Av (A),Queens,outside
+198,2,Howard Beach-JFK Airport (A),Queens,outside
+199,1,"Broad Channel (A,S)",Queens,outside
+2,1,"Astoria Blvd (N,W)",Queens,outside
+20,2,"City Hall (R,W)",Manhattan,inside
+200,1,"Beach 90 St (A,S)",Queens,outside
+201,1,"Beach 98 St (A,S)",Queens,outside
+202,2,"Beach 105 St (A,S)",Queens,outside
+203,1,"Rockaway Park-Beach 116 St (A,S)",Queens,outside
+204,1,Beach 67 St (A),Queens,outside
+205,1,Beach 60 St (A),Queens,outside
+206,1,Beach 44 St (A),Queens,outside
+207,1,Beach 36 St (A),Queens,outside
+208,1,Beach 25 St (A),Queens,outside
+209,1,Far Rockaway-Mott Av (A),Queens,outside
+210,1,Norwood-205 St (D),Bronx,outside
+211,1,"Bedford Park Blvd (B,D)",Bronx,outside
+212,1,"Kingsbridge Rd (B,D)",Bronx,outside
+213,1,"Fordham Rd (B,D)",Bronx,outside
+214,1,"182-183 Sts (B,D)",Bronx,outside
+215,1,"Tremont Av (B,D)",Bronx,outside
+216,1,"174-175 Sts (B,D)",Bronx,outside
+217,1,"170 St (B,D)",Bronx,outside
+218,1,"167 St (B,D)",Bronx,outside
+22,2,"Rector St (R,W)",Manhattan,inside
+220,1,"155 St (B,D)",Manhattan,outside
+221,1,21 St-Queensbridge (F),Queens,outside
+222,1,Roosevelt Island (F),Manhattan,outside
+223,2,"Lexington Av/63 St (F,Q)",Manhattan,outside
+224,2,57 St (F),Manhattan,inside
+225,2,"47-50 Sts-Rockefeller Ctr (B,D,F,M)",Manhattan,inside
+228,2,"23 St (F,M)",Manhattan,inside
+231,2,"Grand St (B,D)",Manhattan,inside
+232,2,2 Av (F),Manhattan,inside
+234,2,East Broadway (F),Manhattan,inside
+235,2,York St (F),Brooklyn,outside
+236,2,"Bergen St (F,G)",Brooklyn,outside
+237,2,"Carroll St (F,G)",Brooklyn,outside
+238,2,"Smith-9 Sts (F,G)",Brooklyn,outside
+240,2,"7 Av (F,G)",Brooklyn,outside
+241,1,"15 St-Prospect Park (F,G)",Brooklyn,outside
+242,1,"Fort Hamilton Pkwy (F,G)",Brooklyn,outside
+243,1,"Church Av (F,G)",Brooklyn,outside
+244,1,Ditmas Av (F),Brooklyn,outside
+245,1,18 Av (F),Brooklyn,outside
+246,2,Avenue I (F),Brooklyn,outside
+247,1,Bay Pkwy (F),Brooklyn,outside
+248,1,Avenue N (F),Brooklyn,outside
+249,1,Avenue P (F),Brooklyn,outside
+250,1,Kings Hwy (F),Brooklyn,outside
+251,1,Avenue U (F),Brooklyn,outside
+252,1,Avenue X (F),Brooklyn,outside
+253,1,Neptune Av (F),Brooklyn,outside
+254,1,Jamaica-179 St (F),Queens,outside
+255,1,169 St (F),Queens,outside
+256,1,Parsons Blvd (F),Queens,outside
+257,1,Sutphin Blvd (F),Queens,outside
+258,1,"Briarwood (E,F)",Queens,outside
+259,1,"Kew Gardens-Union Tpke (E,F)",Queens,outside
+26,2,"DeKalb Av (B,Q,R)",Brooklyn,outside
+260,1,"75 Av (E,F)",Queens,outside
+261,1,"Forest Hills-71 Av (E,F,M,R)",Queens,outside
+262,1,"67 Av (M,R)",Queens,outside
+263,1,"63 Dr-Rego Park (M,R)",Queens,outside
+264,1,"Woodhaven Blvd (M,R)",Queens,outside
+265,1,"Grand Av-Newtown (M,R)",Queens,outside
+266,1,"Elmhurst Av (M,R)",Queens,outside
+268,1,"65 St (M,R)",Queens,outside
+269,1,"Northern Blvd (M,R)",Queens,outside
+270,1,"46 St (M,R)",Queens,outside
+271,1,"Steinway St (M,R)",Queens,outside
+272,2,"36 St (M,R)",Queens,outside
+273,2,"Queens Plaza (E,M,R)",Queens,outside
+276,2,"5 Av/53 St (E,M)",Manhattan,inside
+277,2,"7 Av (E,B,D)",Manhattan,inside
+278,1,"Jamaica Center-Parsons/Archer (E,J,Z)",Queens,outside
+279,1,"Sutphin Blvd-Archer Av-JFK Airport (E,J,Z)",Queens,outside
+28,2,Union St (R),Brooklyn,outside
+280,1,Jamaica-Van Wyck (E),Queens,outside
+282,2,21 St (G),Queens,outside
+283,2,Greenpoint Av (G),Brooklyn,outside
+284,2,Nassau Av (G),Brooklyn,outside
+286,2,Broadway (G),Brooklyn,outside
+287,2,Flushing Av (G),Brooklyn,outside
+288,1,Myrtle-Willoughby Avs (G),Brooklyn,outside
+289,1,Bedford-Nostrand Avs (G),Brooklyn,outside
+290,1,Classon Av (G),Brooklyn,outside
+291,2,Clinton-Washington Avs (G),Brooklyn,outside
+292,2,Fulton St (G),Brooklyn,outside
+293,1,Van Cortlandt Park-242 St (1),Bronx,outside
+294,1,238 St (1),Bronx,outside
+295,1,231 St (1),Bronx,outside
+296,1,Marble Hill-225 St (1),Manhattan,outside
+297,1,215 St (1),Manhattan,outside
+298,1,207 St (1),Manhattan,outside
+299,1,Dyckman St (1),Manhattan,outside
+3,1,"30 Av (N,W)",Queens,outside
+30,1,Prospect Av (R),Brooklyn,outside
+300,1,191 St (1),Manhattan,outside
+301,1,181 St (1),Manhattan,outside
+303,1,157 St (1),Manhattan,outside
+304,1,145 St (1),Manhattan,outside
+305,1,137 St-City College (1),Manhattan,outside
+306,2,125 St (1),Manhattan,outside
+307,2,116 St-Columbia University (1),Manhattan,outside
+308,2,Cathedral Pkwy (110 St) (1),Manhattan,outside
+309,2,103 St (1),Manhattan,outside
+31,1,25 St (R),Brooklyn,outside
+310,2,"96 St (1,2,3)",Manhattan,outside
+311,2,86 St (1),Manhattan,outside
+312,2,79 St (1),Manhattan,outside
+313,2,"72 St (1,2,3)",Manhattan,outside
+314,2,66 St-Lincoln Center (1),Manhattan,outside
+316,2,50 St (1),Manhattan,inside
+318,1,"34 St-Penn Station (1,2,3)",Manhattan,inside
+319,2,28 St (1),Manhattan,inside
+32,2,"36 St (D,N,R)",Brooklyn,outside
+320,2,23 St (1),Manhattan,inside
+321,2,18 St (1),Manhattan,inside
+323,2,Christopher St-Sheridan Sq (1),Manhattan,inside
+324,2,Houston St (1),Manhattan,inside
+325,2,Canal St (1),Manhattan,inside
+326,2,Franklin St (1),Manhattan,inside
+327,2,"Chambers St (1,2,3)",Manhattan,inside
+328,2,WTC Cortlandt (1),Manhattan,inside
+329,2,Rector St (1),Manhattan,inside
+33,1,45 St (R),Brooklyn,outside
+333,2,"Wall St (2,3)",Manhattan,inside
+334,2,"Clark St (2,3)",Brooklyn,outside
+336,2,"Hoyt St (2,3)",Brooklyn,outside
+337,2,"Nevins St (2,3,4,5)",Brooklyn,outside
+339,1,"Bergen St (2,3)",Brooklyn,outside
+34,1,53 St (R),Brooklyn,outside
+340,2,"Grand Army Plaza (2,3)",Brooklyn,outside
+341,2,"Eastern Pkwy-Brooklyn Museum (2,3)",Brooklyn,outside
+343,1,Nostrand Av (3),Brooklyn,outside
+344,1,Kingston Av (3),Brooklyn,outside
+345,1,"Crown Hts-Utica Av (3,4)",Brooklyn,outside
+346,1,Sutter Av-Rutland Rd (3),Brooklyn,outside
+347,1,Saratoga Av (3),Brooklyn,outside
+348,1,Rockaway Av (3),Brooklyn,outside
+349,1,Junius St (3),Brooklyn,outside
+35,1,"59 St (N,R)",Brooklyn,outside
+350,1,Pennsylvania Av (3),Brooklyn,outside
+351,1,Van Siclen Av (3),Brooklyn,outside
+352,1,New Lots Av (3),Brooklyn,outside
+353,1,"President St-Medgar Evers College (2,5)",Brooklyn,outside
+354,1,"Sterling St (2,5)",Brooklyn,outside
+355,1,"Winthrop St (2,5)",Brooklyn,outside
+356,1,"Church Av (2,5)",Brooklyn,outside
+357,1,"Beverly Rd (2,5)",Brooklyn,outside
+358,1,"Newkirk Av-Little Haiti (2,5)",Brooklyn,outside
+359,1,"Flatbush Av-Brooklyn College (2,5)",Brooklyn,outside
+36,1,Bay Ridge Av (R),Brooklyn,outside
+360,1,Pelham Bay Park (6),Bronx,outside
+361,1,Buhre Av (6),Bronx,outside
+362,1,Middletown Rd (6),Bronx,outside
+363,1,Westchester Sq-E Tremont Av (6),Bronx,outside
+364,1,Zerega Av (6),Bronx,outside
+365,1,Castle Hill Av (6),Bronx,outside
+366,1,Parkchester (6),Bronx,outside
+367,1,St Lawrence Av (6),Bronx,outside
+368,1,Morrison Av-Soundview (6),Bronx,outside
+369,1,Elder Av (6),Bronx,outside
+37,1,77 St (R),Brooklyn,outside
+370,1,Whitlock Av (6),Bronx,outside
+371,1,Hunts Point Av (6),Bronx,outside
+372,1,Longwood Av (6),Bronx,outside
+373,1,E 149 St (6),Bronx,outside
+374,2,E 143 St-St Mary's St (6),Bronx,outside
+375,1,Cypress Av (6),Bronx,outside
+376,1,Brook Av (6),Bronx,outside
+377,1,3 Av-138 St (6),Bronx,outside
+378,1,Woodlawn (4),Bronx,outside
+379,1,Mosholu Pkwy (4),Bronx,outside
+38,1,86 St (R),Brooklyn,outside
+380,1,Bedford Park Blvd-Lehman College (4),Bronx,outside
+381,1,Kingsbridge Rd (4),Bronx,outside
+382,1,Fordham Rd (4),Bronx,outside
+383,1,183 St (4),Bronx,outside
+384,1,Burnside Av (4),Bronx,outside
+385,1,176 St (4),Bronx,outside
+386,1,Mt Eden Av (4),Bronx,outside
+387,1,170 St (4),Bronx,outside
+388,1,167 St (4),Bronx,outside
+39,1,Bay Ridge-95 St (R),Brooklyn,outside
+391,1,"138 St-Grand Concourse (4,5)",Bronx,outside
+392,2,"125 St (4,5,6)",Manhattan,outside
+393,2,116 St (6),Manhattan,outside
+394,1,110 St (6),Manhattan,outside
+395,2,103 St (6),Manhattan,outside
+396,2,96 St (6),Manhattan,outside
+397,2,"86 St (4,5,6)",Manhattan,outside
+398,2,77 St (6),Manhattan,outside
+399,2,68 St-Hunter College (6),Manhattan,outside
+4,1,"Broadway (N,W)",Queens,outside
+403,2,33 St (6),Manhattan,inside
+404,2,28 St (6),Manhattan,inside
+405,2,23 St (6),Manhattan,inside
+407,2,Astor Pl (6),Manhattan,inside
+409,2,Spring St (6),Manhattan,inside
+41,1,"7 Av (B,Q)",Brooklyn,outside
+413,2,"Wall St (4,5)",Manhattan,inside
+414,2,"Bowling Green (4,5)",Manhattan,inside
+416,1,Wakefield-241 St (2),Bronx,outside
+417,1,"Nereid Av (2,5)",Bronx,outside
+418,1,"233 St (2,5)",Bronx,outside
+419,1,"225 St (2,5)",Bronx,outside
+42,1,"Prospect Park (B,Q,S)",Brooklyn,outside
+420,1,"219 St (2,5)",Bronx,outside
+421,1,"Gun Hill Rd (2,5)",Bronx,outside
+422,1,"Burke Av (2,5)",Bronx,outside
+423,1,"Allerton Av (2,5)",Bronx,outside
+424,1,"Pelham Pkwy (2,5)",Bronx,outside
+425,1,"Bronx Park East (2,5)",Bronx,outside
+426,1,"E 180 St (2,5)",Bronx,outside
+427,1,"West Farms Sq-E Tremont Av (2,5)",Bronx,outside
+428,1,"174 St (2,5)",Bronx,outside
+429,1,"Freeman St (2,5)",Bronx,outside
+43,1,Parkside Av (Q),Brooklyn,outside
+430,1,"Simpson St (2,5)",Bronx,outside
+431,1,"Intervale Av (2,5)",Bronx,outside
+432,1,"Prospect Av (2,5)",Bronx,outside
+433,1,"Jackson Av (2,5)",Bronx,outside
+434,1,"3 Av-149 St (2,5)",Bronx,outside
+436,1,Harlem-148 St (3),Manhattan,outside
+437,1,145 St (3),Manhattan,outside
+438,1,"135 St (2,3)",Manhattan,outside
+439,2,"125 St (2,3)",Manhattan,outside
+44,1,"Church Av (B,Q)",Brooklyn,outside
+440,1,"116 St (2,3)",Manhattan,outside
+441,1,"Central Park North (110 St) (2,3)",Manhattan,outside
+442,1,Eastchester-Dyre Av (5),Bronx,outside
+443,1,Baychester Av (5),Bronx,outside
+444,1,Gun Hill Rd (5),Bronx,outside
+445,1,Pelham Pkwy (5),Bronx,outside
+446,1,Morris Park (5),Bronx,outside
+447,1,Flushing-Main St (7),Queens,outside
+448,2,Mets-Willets Point (7),Queens,outside
+449,1,111 St (7),Queens,outside
+45,1,Beverley Rd (Q),Brooklyn,outside
+450,1,103 St-Corona Plaza (7),Queens,outside
+451,1,Junction Blvd (7),Queens,outside
+452,1,90 St-Elmhurst Av (7),Queens,outside
+453,1,82 St-Jackson Hts (7),Queens,outside
+455,1,69 St (7),Queens,outside
+456,1,61 St-Woodside (7),Queens,outside
+457,1,52 St (7),Queens,outside
+458,1,46 St-Bliss St (7),Queens,outside
+459,1,40 St-Lowery St (7),Queens,outside
+46,1,Cortelyou Rd (Q),Brooklyn,outside
+460,2,33 St-Rawson St (7),Queens,outside
+461,2,"Queensboro Plaza (7,N,W)",Queens,outside
+463,2,Hunters Point Av (7),Queens,outside
+464,1,Vernon Blvd-Jackson Av (7),Queens,outside
+47,1,"Newkirk Plaza (B,Q)",Brooklyn,outside
+471,2,34 St-Hudson Yards (7),Manhattan,inside
+475,1,96 St (Q),Manhattan,outside
+476,2,86 St (Q),Manhattan,outside
+477,2,72 St (Q),Manhattan,outside
+48,1,Avenue H (Q),Brooklyn,outside
+49,1,Avenue J (Q),Brooklyn,outside
+5,1,"36 Av (N,W)",Queens,outside
+50,1,Avenue M (Q),Brooklyn,outside
+51,1,"Kings Hwy (B,Q)",Brooklyn,outside
+52,1,Avenue U (Q),Brooklyn,outside
+53,1,Neck Rd (Q),Brooklyn,outside
+54,1,"Sheepshead Bay (B,Q)",Brooklyn,outside
+55,1,"Brighton Beach (B,Q)",Brooklyn,outside
+56,1,Ocean Pkwy (Q),Brooklyn,outside
+57,2,"W 8 St-NY Aquarium (F,Q)",Brooklyn,outside
+58,1,"Coney Island-Stillwell Av (D,F,N,Q)",Brooklyn,outside
+59,1,9 Av (D),Brooklyn,outside
+6,2,"39 Av-Dutch Kills (N,W)",Queens,outside
+60,1,Fort Hamilton Pkwy (D),Brooklyn,outside
+601,2,"14 St (F,M,1,2,3)/6 Av (L)",Manhattan,inside
+602,2,"14 St-Union Sq (L,N,Q,R,W,4,5,6)",Manhattan,inside
+603,2,"149 St-Grand Concourse (2,4,5)",Bronx,outside
+604,2,"161 St-Yankee Stadium (B,D,4)",Bronx,outside
+605,2,"168 St (A,C,1)",Manhattan,outside
+606,2,"Court Sq (E,G,M,7)",Queens,outside
+607,2,"34 St-Herald Sq (B,D,F,M,N,Q,R,W)",Manhattan,inside
+608,2,"4 Av (F,G)/9 St (R)",Brooklyn,outside
+609,2,"Bryant Pk (B,D,F,M)/5 Av (7)",Manhattan,inside
+61,2,50 St (D),Brooklyn,outside
+610,2,"Grand Central-42 St (S,4,5,6,7)",Manhattan,inside
+611,2,"Times Sq-42 St (N,Q,R,W,S,1,2,3,7)/42 St (A,C,E)",Manhattan,inside
+612,2,"Lexington Av-53 St (E,M)/51 St (6)",Manhattan,inside
+613,2,"Lexington Av (N,R,W)/59 St (4,5,6)",Manhattan,inside
+614,2,"59 St-Columbus Circle (A,B,C,D,1)",Manhattan,inside
+615,1,New Utrecht Av (N)/62 St (D),Brooklyn,outside
+616,1,"74-Broadway (7)/Jackson Hts-Roosevelt Av (E,F,M,R)",Queens,outside
+617,2,"Atlantic Av-Barclays Ctr (B,D,N,Q,R,2,3,4,5)",Brooklyn,outside
+618,2,"14 St (A,C,E)/8 Av (L)",Manhattan,inside
+619,2,"Broadway-Lafayette St (B,D,F,M)/Bleecker St (6)",Manhattan,inside
+62,2,55 St (D),Brooklyn,outside
+620,2,"Borough Hall/Court St (2,3,4,5,R)",Brooklyn,outside
+621,1,"Broadway Junction (A,C,J,L,Z)",Brooklyn,outside
+622,2,"Brooklyn Bridge-City Hall (4,5,6)/Chambers St (J,Z)",Manhattan,inside
+623,2,"Canal St (J,N,Q,R,W,Z,6)",Manhattan,inside
+624,2,"Chambers St (A,C)/WTC (E)/Park Pl (2,3)/Cortlandt (R,W)",Manhattan,inside
+625,2,"Delancey St (F)/Essex St (J,M,Z)",Manhattan,inside
+626,1,"Franklin Av (2,3,4,5)/Botanic Garden (S)",Brooklyn,outside
+627,2,"Franklin Av (C,S)",Brooklyn,outside
+628,2,"Fulton St (A,C,J,Z,2,3,4,5)",Manhattan,inside
+629,2,Lorimer St (L)/Metropolitan Av (G),Brooklyn,outside
+630,1,"Myrtle-Wyckoff Avs (L,M)",Brooklyn,outside
+635,2,"South Ferry (1)/Whitehall St (R,W)",Manhattan,inside
+636,2,"Jay St-MetroTech (A,C,F,R)",Brooklyn,outside
+64,1,71 St (D),Brooklyn,outside
+65,1,79 St (D),Brooklyn,outside
+66,1,18 Av (D),Brooklyn,outside
+67,1,20 Av (D),Brooklyn,outside
+68,1,Bay Pkwy (D),Brooklyn,outside
+69,1,25 Av (D),Brooklyn,outside
+70,1,Bay 50 St (D),Brooklyn,outside
+71,1,8 Av (N),Brooklyn,outside
+72,1,Fort Hamilton Pkwy (N),Brooklyn,outside
+74,1,18 Av (N),Brooklyn,outside
+75,1,20 Av (N),Brooklyn,outside
+76,1,Bay Pkwy (N),Brooklyn,outside
+77,1,Kings Hwy (N),Brooklyn,outside
+78,1,Avenue U (N),Brooklyn,outside
+79,1,86 St (N),Brooklyn,outside
+8,2,"5 Av/59 St (N,R,W)",Manhattan,inside
+80,1,"121 St (J,Z)",Queens,outside
+81,1,111 St (J),Queens,outside
+82,1,"104 St (J,Z)",Queens,outside
+83,1,"Woodhaven Blvd (J,Z)",Queens,outside
+84,1,85 St-Forest Pkwy (J),Queens,outside
+85,1,"75 St-Elderts Ln (J,Z)",Queens,outside
+86,1,Cypress Hills (J),Brooklyn,outside
+87,1,"Crescent St (J,Z)",Brooklyn,outside
+88,1,"Norwood Av (J,Z)",Brooklyn,outside
+89,1,Cleveland St (J),Brooklyn,outside
+9,2,"57 St-7 Av (N,Q,R,W)",Manhattan,inside
+90,1,"Van Siclen Av (J,Z)",Brooklyn,outside
+91,2,Alabama Av (J),Brooklyn,outside
+93,1,"Chauncey St (J,Z)",Brooklyn,outside
+94,1,Halsey St (J),Brooklyn,outside
+95,1,"Gates Av (J,Z)",Brooklyn,outside
+96,1,Kosciuszko St (J),Brooklyn,outside
+97,1,"Myrtle Av (M,J,Z)",Brooklyn,outside
+98,2,"Flushing Av (M,J)",Brooklyn,outside
+99,2,"Lorimer St (M,J)",Brooklyn,outside

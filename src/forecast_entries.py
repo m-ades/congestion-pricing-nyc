@@ -32,6 +32,7 @@ import json
 import math
 import time
 from datetime import date, datetime, timedelta, timezone
+from importlib.metadata import version
 from pathlib import Path
 
 import joblib
@@ -924,7 +925,8 @@ def main() -> None:
         **config, "stage": "complete", "started_at_utc": started, "finished_at_utc": _now(),
         "provenance": provenance, "models_sha256": final["models_sha256"],
         "versions": {"python_packages": {"scikit-learn": sklearn.__version__, "pandas": pd.__version__,
-                                         "numpy": np.__version__, "joblib": joblib.__version__}},
+                                         "numpy": np.__version__, "joblib": joblib.__version__,
+                                         "statsmodels": version("statsmodels")}},
         "outputs_sha256": outputs})
     log("done")
 

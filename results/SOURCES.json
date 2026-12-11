@@ -1,5 +1,5 @@
 {
-  "published_at_utc": "2026-12-11T03:47:34+00:00",
+  "published_at_utc": "2026-12-11T04:25:58+00:00",
   "steps": {
     "build": {
       "manifest": "build_manifest.json",
@@ -162,6 +162,23 @@
       "inputs_sha256": {
         "assignments": "5d8fd95e81e38ba58392ecae82e07e6e0cbe9550b96ae0a3467898feb93db615",
         "daily_ridership": "a3d1df53d7823c319de769d2e95e9118d2a02ef420205edb6b222de9de528cb6"
+      }
+    },
+    "forecast": {
+      "manifest": "forecast_manifest.json",
+      "manifest_sha256": "c5cead6df956976413b57d72279bbb9e78705fc1f2213e2280d0ab1b20ca0735",
+      "inputs_sha256": {
+        "station_day.csv.gz": "4778114d81fba8cc6e413995370ec73c776e43326d9554f62a5ed2f83bcc234f",
+        "station_assignments.csv": "6ac06fcbac06121a15390c2d89ed1d1e4d803144d0b489b236cc91733b4ac85c"
+      }
+    },
+    "profiles": {
+      "manifest": "profiles_manifest.json",
+      "manifest_sha256": "aad95c382f24e8c7ae21053615f44523977c3be9fa18525b8f1085a6a7c3ba14",
+      "inputs_sha256": {
+        "outputs/od/station_hour_of_week_2024.csv": "6ee6c902149cb1f5abe38cca25a93be699d0e998833666de034dda8b3319711a",
+        "station_day.csv.gz": "4778114d81fba8cc6e413995370ec73c776e43326d9554f62a5ed2f83bcc234f",
+        "station_assignments.csv": "6ac06fcbac06121a15390c2d89ed1d1e4d803144d0b489b236cc91733b4ac85c"
       }
     }
   }

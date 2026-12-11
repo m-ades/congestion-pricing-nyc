@@ -2,8 +2,9 @@
 
 results/ holds only finished tables (CSV), charts (PNG), and small JSON summaries, a few MB in total, plus
 CHECKSUMS.sha256 and SOURCES.json, which tie each file to the outputs and frozen inputs it came from. The results
-notebook reads only this folder. Extension results go in subfolders (results/od/, results/bus/), so their
-file names can't collide with phase 1's.
+notebook reads only this folder. Extension results go in subfolders (results/od/, results/bus/,
+results/forecast/, results/profiles/), so their file names can't collide with phase 1's. The forecast and profile
+steps publish every output their manifests list (not the fitted models).
 """
 
 from __future__ import annotations
@@ -34,10 +35,22 @@ SELECTED = {
             "bus_daily_ridership_reconciliation.csv", "bus_trip_type_change.csv", "bus_route_change.csv",
             "bus_hourly_change.csv", "bus_hourly_profile.csv", "bus_nta_change.csv", "results.json",
             "bus_monthly_boardings.png", "bus_hourly_change.png"],
+    "forecast": ["results.json", "forecast_gaps.csv", "forecast_gap_by_group.csv", "forecast_monthly_gap.csv",
+                 "forecast_station_gap.csv", "forecast_balanced_totals.csv", "forecast_backtest_metrics.csv",
+                 "forecast_tuning.csv", "forecast_tuning_folds.csv", "forecast_learning_curve.csv",
+                 "forecast_permutation_importance.csv", "forecast_partial_dependence.csv",
+                 "forecast_residual_acf.csv", "forecast_station_volume.csv", "forecast_anomalies.csv",
+                 "forecast_quick_look.csv", "forecast_daily_total_correlation.csv", "forecast_monthly_gap.png",
+                 "forecast_backtest_errors.png", "forecast_station_gap_map.png", "forecast_learning_curve.png",
+                 "forecast_residual_acf.png", "forecast_station_volume.png"],
+    "profiles": ["profile_clusters.csv", "profile_cluster_summary.csv", "profile_cluster_change.csv",
+                 "profile_silhouette.csv", "profile_pca_variance.csv", "profile_clusters.png"],
 }
 MANIFESTS = {"build": "build_manifest.json", "analysis": "analysis_manifest.json",
-             "benchmarks": "benchmark_manifest.json", "od": "od_manifest.json", "bus": "bus_manifest.json"}
-SUBFOLDERS = {"od": "od", "bus": "bus"}  # steps whose files go in a subfolder of results/
+             "benchmarks": "benchmark_manifest.json", "od": "od_manifest.json", "bus": "bus_manifest.json",
+             "forecast": "forecast_manifest.json", "profiles": "profiles_manifest.json"}
+# Steps whose files go in a subfolder of results/.
+SUBFOLDERS = {"od": "od", "bus": "bus", "forecast": "forecast", "profiles": "profiles"}
 
 
 def main() -> None:
@@ -52,7 +65,9 @@ def main() -> None:
         folder.mkdir(exist_ok=True)
         manifest = json.loads((args.outputs / step / manifest_name).read_text())
         sources[step] = {"manifest": manifest_name, "manifest_sha256": sha256(args.outputs / step / manifest_name),
-                         "inputs_sha256": manifest.get("inputs_sha256")}
+                         # The forecast manifest keeps them under provenance.
+                         "inputs_sha256": (manifest.get("inputs_sha256")
+                                           or manifest.get("provenance", {}).get("inputs_sha256"))}
         for name in names:
             source = args.outputs / step / name
             if name in manifest.get("outputs_sha256", {}) and sha256(source) != manifest["outputs_sha256"][name]:
